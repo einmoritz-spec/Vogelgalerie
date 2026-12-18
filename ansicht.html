@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vogelgalerie</title>
+<style>
+html,body{margin:0;background:#1b1b1b}
+main{max-width:1600px;margin:0 auto;padding:48px 48px 60px}
+@media (max-width:700px){main{padding:24px 0 40px}}
+</style>
+</head>
+<body>
+<main id="ort"></main>
+<script src="einbetten.js"></script>
+<script>
+{
+  const ort = document.getElementById('ort');
+  const slug = new URLSearchParams(location.search).get('g');
+  let aktiv = null;
+  if (slug) {
+    Vogelgalerie.laden(slug).then(d => { document.title = (d.titel || 'Galerie') + ' – Vogelgalerie'; aktiv = Vogelgalerie.mount(ort, d, { slug }); })
+      .catch(e => { ort.textContent = e.message; ort.style.cssText += ';color:#888;font:14px sans-serif;text-align:center'; });
+  }
+  // Vorschau aus dem Editor
+  addEventListener('message', e => {
+    if (e.origin !== location.origin || !e.data || e.data.typ !== 'vg-vorschau') return;
+    if (aktiv) aktiv.schliessen();
+    const neu = document.createElement('div');
+    ort.replaceChildren(neu);
+    aktiv = Vogelgalerie.mount(neu, e.data.daten, { vorschau: true, start: e.data.start || 0, slug: 'vorschau' });
+  });
+  if (!slug && parent !== window) parent.postMessage({ typ: 'vg-bereit' }, location.origin);
+}
+</script>
+</body>
+</html>

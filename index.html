@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<title>Vogelgalerie – Editor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:ital,wght@1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="editor.css">
+</head>
+<body>
+<header class="kopf">
+  <div class="wahl">
+    <button class="galknopf" id="galKnopf" aria-haspopup="true"><span id="galName">Galerie</span><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></button>
+    <div class="pop galpop" id="galPop" hidden>
+      <input type="search" id="galSuche" placeholder="Galerie suchen" autocomplete="off">
+      <div id="galListe"></div>
+      <button class="neu" id="galNeu">+ Neue Galerie</button>
+    </div>
+  </div>
+  <input class="titel" id="titel" placeholder="Titel der Galerie" aria-label="Titel">
+  <span class="status" id="status"></span>
+  <div class="sp"></div>
+  <button class="ic" id="bZurueck" data-tipp="Rückgängig (Strg+Z)" aria-label="Rückgängig"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button>
+  <button class="ic" id="bVor" data-tipp="Wiederholen (Strg+Y)" aria-label="Wiederholen"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg></button>
+  <button class="ic" id="bVorschau" data-tipp="Vorschau" aria-label="Vorschau"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+  <div class="wahl">
+    <button class="ic" id="bCode" data-tipp="Einbettcode" aria-label="Einbettcode"><svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg></button>
+    <div class="pop codepop" id="codePop" hidden>
+      <p class="klein">Diesen Code in einen Code-Baustein auf deiner Pixieset-Seite einfügen.</p>
+      <pre id="code"></pre>
+      <div class="zeile"><span class="klein" id="codeHinweis"></span><button class="knopf" id="codeKopie">Kopieren</button></div>
+    </div>
+  </div>
+  <div class="wahl">
+    <button class="ic" id="bEinst" data-tipp="Einstellungen" aria-label="Einstellungen"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
+    <div class="pop einstpop" id="einstPop" hidden>
+      <label>Ort<input id="eOrt" placeholder="z. B. Texel, Westküste"></label>
+      <label>Jahr<input id="eJahr" inputmode="numeric" placeholder="2025"></label>
+      <hr>
+      <label>GitHub-Zugang<input id="eToken" type="password" autocomplete="off" placeholder="github_pat_…"></label>
+      <a class="klein" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Zugang erstellen</a>
+      <label>Repo<input id="eRepo" placeholder="einmoritz-spec/vogelgalerie"></label>
+      <hr>
+      <div class="lz"><a id="lesezeichen" class="lzlink" href="#">Bilder holen</a><span class="klein">in die Lesezeichenleiste ziehen</span></div>
+    </div>
+  </div>
+  <button class="knopf dunkel" id="bVeroeff">Veröffentlichen</button>
+</header>
+
+<aside class="bib" id="bib">
+  <div class="bibkopf">
+    <span id="bibZahl">Bilder</span>
+    <label class="schalter"><input type="checkbox" id="nurFrei"><i></i>Nur unbenutzte</label>
+  </div>
+  <div class="auswahl" id="auswahl" hidden>
+    <span id="auswahlZahl"></span>
+    <button class="knopf" id="aFolie">Als Folie</button>
+    <button class="knopf" id="aEinzeln">Je eine Folie</button>
+    <button class="ic klein" id="aWeg" aria-label="Auswahl aufheben"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div id="bibListe"></div>
+</aside>
+
+<main class="folien" id="folienBereich">
+  <div id="folien"></div>
+  <div class="neuzone" id="neuZone">Bilder hierher ziehen für eine neue Folie</div>
+</main>
+
+<div class="vorschau" id="vorschau" hidden>
+  <div class="vkopf">
+    <div class="geraete" id="geraete">
+      <button data-b="100%" class="an">Rechner</button><button data-b="820px">Tablet</button><button data-b="390px">Handy</button>
+    </div>
+    <button class="ic hell" id="vZu" aria-label="Vorschau schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="vrahmen"><iframe id="vFrame" title="Vorschau"></iframe></div>
+</div>
+
+<datalist id="namen"></datalist>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="lib/Sortable.min.js"></script>
+<script src="einbetten.js"></script>
+<script src="editor.js"></script>
+</body>
+</html>
