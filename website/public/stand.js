@@ -10,7 +10,8 @@ function datenSetzen({ fotos, arten, alle }) {
   if (fotos) FOTOS = fotos.filter(f => ALLEID[f.art]); FOTO = Object.fromEntries(FOTOS.map(f => [f.id, f])); const da = new Set(FOTOS.map(f => f.art)); ARTEN = ALLE.filter(a => da.has(a.id)); ART = Object.fromEntries(ARTEN.map(a => [a.id, a])); GRUPPEN = [...new Set(ARTEN.map(a => a.gruppe))].sort(nachGruppe);
   // Für die Tafel wird je Art das neueste gemessene Foto vorgeschlagen, auf dem der Vogel ganz zu sehen ist
   for (const a of ARTEN) a.foto = FOTOS.find(f => f.art === a.id && f.t && f.ok && !f.ab)?.id || null;
-  GRUND.reihe = FOTOS.map(f => f.id); S.reihe = [...GRUND.reihe.filter(i => !S.reihe.includes(i)), ...S.reihe.filter(i => FOTO[i])]; S.weg = S.weg.filter(i => FOTO[i]);
+  // Grundordnung: erst von jeder Art das neueste Foto, dann das zweite und so weiter – sonst stünden ganze Serien nebeneinander
+  const wievielt = {}; GRUND.reihe = FOTOS.map((f, i) => [wievielt[f.art] = (wievielt[f.art] || 0) + 1, i, f.id]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]); S.reihe = [...GRUND.reihe.filter(i => !S.reihe.includes(i)), ...S.reihe.filter(i => FOTO[i])]; S.weg = S.weg.filter(i => FOTO[i]);
 }
 const bildK = f => `/bild/${f.id}/${f.k}`, bildG = f => `/bild/${f.id}/${f.g}`, bildT = f => `/bild/${f.id}/${f.t}`;
 // Alle Größen eines Fotos; der Browser nimmt die kleinste, die auf dem Bildschirm noch scharf ist
