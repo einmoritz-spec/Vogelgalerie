@@ -84,7 +84,7 @@ function inhalt() {
       teile.push(schieber('Größe', -2, 2, 1, S.gross, v => gleit(s => { s.gross = v; })), schieber('Abstand', 0, 40, 1, S.abstand, v => gleit(s => { s.abstand = v; }), v => v), schieber('Ecken', 0, 24, 1, S.ecken, v => gleit(s => { s.ecken = v; }), v => v));
     }
   }
-  if (offen === 'ansicht' && besitzer() && seite === 'bilder') { const b = neu('button', 'kzeile'); b.append(neu('span', '', 'Bühne auf der Startseite'), neu('span', 'z', S.buehne.an ? 'An' : 'Aus')); b.insertAdjacentHTML('beforeend', I.rechts); b.onclick = buehneAuf; teile.push(b); }
+  if (offen === 'ansicht' && besitzer() && seite === 'bilder') { const b = neu('button', 'kzeile'); b.append(neu('span', '', 'Bühne auf der Startseite'), neu('span', 'z', S.buehne.an ? 'An' : 'Aus')); b.insertAdjacentHTML('beforeend', I.rechts); b.onclick = buehneAuf; teile.push(b, geschichtenSchalter()); }
   if (offen === 'ansicht') teile.push(...kontoTeile());
   f.replaceChildren(...teile); fertigText(); f.scrollTop = hoch; if (fokus) f.querySelector('#suchfeld')?.focus();
 }

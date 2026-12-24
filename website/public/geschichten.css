@@ -1,0 +1,12 @@
+/* Geschichte zum Bild in der Großansicht */
+#text .gesch{flex:0 0 100%;margin-top:4px}
+#text .gesch p{font-size:16px;line-height:1.5;max-width:74ch;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#text .gfuss{display:flex;align-items:center;gap:14px;font-size:14px;min-height:20px;margin-top:4px}
+#text .gfuss button{pointer-events:auto;font:inherit;color:#fff;padding:12px 14px;margin:-12px -14px;text-decoration:underline;text-underline-offset:3px}[data-thema=hell] #text .gfuss button{color:#191713}
+#text .gfuss button[hidden]{display:none}#text .gfuss small{font-size:14px;opacity:.75}
+#schau.pur #text *{pointer-events:none}
+#band figure.mitg{padding-bottom:186px}
+#text.gauf{isolation:isolate}#text.gauf::before{content:"";position:absolute;inset:-56px -28px -24px;z-index:-1;background:linear-gradient(#0c0c0b00,#0c0c0bf2 56px)}[data-thema=hell] #text.gauf::before{background:linear-gradient(#fff0,#fffffff2 56px)}
+#text.gauf .gesch p{display:block;white-space:pre-line;max-height:46dvh;overflow-y:auto;overscroll-behavior:contain;pointer-events:auto;color:#efece6}[data-thema=hell] #text.gauf .gesch p{color:#191713}
+@media(max-width:900px){#band figure.mitg{padding-bottom:206px}#text.gauf::before{inset:-56px -16px -26px}}
+#fenster .fe textarea{max-height:40dvh}
