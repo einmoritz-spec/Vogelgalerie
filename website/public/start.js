@@ -5,7 +5,7 @@ async function laden() {
   datenSetzen({ fotos: d.fotos, arten: d.arten, alle: laden.alle }); Speicher.laden(d.stand); datenSetzen({});
 }
 (async () => {
-  try { await laden(); } catch (e) { document.body.classList.add('bereit'); melden(e.message); return; } document.body.classList.add('bereit'); document.body.classList.toggle('mein', besitzer()); geh(ausHash(), false);
+  try { await laden(); } catch (e) { document.body.classList.add('bereit'); melden(e.message); return; } document.body.classList.add('bereit'); document.body.classList.toggle('mein', besitzer()); document.body.classList.toggle('gast', !besitzer()); await linkAusAdresse(); geh(ausHash(), false);
   Promise.all(['16px "Old Standard"', 'italic 16px "Old Standard"'].map(x => document.fonts?.load(x))).then(() => { gelegt.clear(); if (seite === 'tafel') tafel(true); });
   if (besitzer()) { nachholen(); if (location.hash === '#passwort') { history.replaceState(null, '', '/'); passwortFenster(); } }
   // Neues von anderen Geräten holen, wenn die Seite wieder nach vorn kommt

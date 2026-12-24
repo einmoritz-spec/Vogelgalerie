@@ -1,0 +1,7 @@
+/* Freigabe-Links */
+.links{margin:0 -8px}.lz{width:100%;min-height:44px;display:flex;align-items:center;gap:10px;padding:0 8px;border-radius:4px}.lz span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lz small{margin-left:auto;font-size:14px;color:var(--leise);white-space:nowrap}.lz svg{flex:none;color:var(--leise)}.lz.vorbei span{color:var(--leise)}
+@media(hover:hover){.lz:hover{background:var(--hauch)}}
+/* Bilderschutz für Gäste: langes Drücken am Handy, Markieren, Herausziehen, Drucken */
+.gast,.gast *{-webkit-touch-callout:none}.gast :not(input,textarea){-webkit-user-select:none;user-select:none}.gast img{-webkit-user-drag:none;pointer-events:none}
+.gast #schau #aendern{display:none}
+@media print{.gast{display:none}}

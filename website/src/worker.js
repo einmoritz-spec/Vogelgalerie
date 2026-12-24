@@ -23,27 +23,34 @@ let bereit = null, stand = null, standZeit = 0;
 const tabellen = env => bereit ||= env.DB.batch([
   'CREATE TABLE IF NOT EXISTS fotos (id TEXT PRIMARY KEY, daten TEXT NOT NULL, angelegt INTEGER NOT NULL, bytes INTEGER NOT NULL DEFAULT 0)',
   'CREATE TABLE IF NOT EXISTS arten (id TEXT PRIMARY KEY, daten TEXT NOT NULL)',
-  'CREATE TABLE IF NOT EXISTS werte (name TEXT PRIMARY KEY, wert TEXT NOT NULL)'
+  'CREATE TABLE IF NOT EXISTS werte (name TEXT PRIMARY KEY, wert TEXT NOT NULL)',
+  // Freigabe-Links: nr wird nie neu vergeben, bis = 0 heißt ohne Ende (sonst Sekunden)
+  'CREATE TABLE IF NOT EXISTS links (nr INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, geheim TEXT NOT NULL UNIQUE, angelegt INTEGER NOT NULL, bis INTEGER NOT NULL DEFAULT 0)'
 ].map(s => env.DB.prepare(s))).catch(e => { bereit = null; throw e; });
 async function zugang(env, frisch) {
   if (stand && !frisch && Date.now() - standZeit < 60000) return stand; await tabellen(env);
   const z = Object.fromEntries((await env.DB.prepare("SELECT name, wert FROM werte WHERE name IN ('gastcode','gast_v','besitzer','besitzer_v')").all()).results.map(r => [r.name, r.wert]));
   if (!z.gastcode) { z.gastcode = neuerCode(); await setze(env, { gastcode: z.gastcode }); }
-  stand = { gastcode: z.gastcode, gast_v: +(z.gast_v || 1), besitzer: z.besitzer || '', besitzer_v: +(z.besitzer_v || 1) }; standZeit = Date.now(); return stand;
+  const links = new Map((await env.DB.prepare('SELECT nr, bis FROM links').all()).results.map(l => [l.nr, l.bis]));
+  stand = { links, gastcode: z.gastcode, gast_v: +(z.gast_v || 1), besitzer: z.besitzer || '', besitzer_v: +(z.besitzer_v || 1) }; standZeit = Date.now(); return stand;
 }
 const setze = async (env, o) => { await tabellen(env); await env.DB.batch(Object.entries(o).map(([n, w]) => env.DB.prepare('INSERT INTO werte (name, wert) VALUES (?1, ?2) ON CONFLICT(name) DO UPDATE SET wert = ?2').bind(n, String(w)))); };
 // Ohne verwechselbare Zeichen (0/O, 1/I/L)
 function neuerCode() { const Z = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let s = ''; while (s.length < 8) { const b = crypto.getRandomValues(new Uint8Array(1))[0]; if (b < Z.length * 8) s += Z[b % Z.length]; } return s; }
 const hm = async (env, t) => { if (!env.SCHLUESSEL) throw new Halt(503, 'Die Seite wird gerade eingerichtet.'); const k = await crypto.subtle.importKey('raw', enc.encode(env.SCHLUESSEL), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']); return b64(await crypto.subtle.sign('HMAC', k, enc.encode(t))); };
 const gleich = async (env, a, b) => await hm(env, 'vgl|' + a) === await hm(env, 'vgl|' + b);
-async function keks(env, rolle) { const z = await zugang(env, true), t = `${rolle}.${rolle === 'b' ? z.besitzer_v : z.gast_v}.${Math.floor(Date.now() / 1000)}`; return `__Host-vogel=${t}.${await hm(env, 'keks|' + t)}; Path=/; Max-Age=${GUELTIG}; HttpOnly; Secure; SameSite=Lax`; }
+const linkGilt = (z, nr) => z.links.has(nr) && (!z.links.get(nr) || z.links.get(nr) > Date.now() / 1000);
+// Rollen im Keks: b = Besitzer, g = Gast mit Code, l = Gast über einen Freigabe-Link (dann steht dessen Nummer an zweiter Stelle)
+async function keks(env, rolle, link) { const z = await zugang(env, true), t = `${rolle}.${rolle === 'b' ? z.besitzer_v : rolle === 'l' ? link : z.gast_v}.${Math.floor(Date.now() / 1000)}`; return `__Host-vogel=${t}.${await hm(env, 'keks|' + t)}; Path=/; Max-Age=${GUELTIG}; HttpOnly; Secure; SameSite=Lax`; }
 async function werIstDa(req, env) {
-  const m = (req.headers.get('cookie') || '').match(/(?:^|;\s*)__Host-vogel=(([bg])\.(\d+)\.(\d+))\.([\w-]+)/); if (!m) return null; if (await hm(env, 'keks|' + m[1]) !== m[5] || +m[4] + GUELTIG < Date.now() / 1000) return null;
-  const z = await zugang(env); return +m[3] === (m[2] === 'b' ? z.besitzer_v : z.gast_v) ? { rolle: m[2], alt: Date.now() / 1000 - m[4] } : null;
+  const m = (req.headers.get('cookie') || '').match(/(?:^|;\s*)__Host-vogel=(([bgl])\.(\d+)\.(\d+))\.([\w-]+)/); if (!m) return null; if (await hm(env, 'keks|' + m[1]) !== m[5] || +m[4] + GUELTIG < Date.now() / 1000) return null;
+  let z = await zugang(env); const alt = Date.now() / 1000 - m[4]; if (m[2] === 'l') { const nr = +m[3]; if (!z.links.has(nr)) z = await zugang(env, true); return linkGilt(z, nr) ? { rolle: 'g', link: nr, alt } : null; }
+  return +m[3] === (m[2] === 'b' ? z.besitzer_v : z.gast_v) ? { rolle: m[2], alt } : null;
 }
 async function anmelden(req, env) {
   const { success } = await env.GRENZE.limit({ key: req.headers.get('cf-connecting-ip') || 'x' }); if (!success) throw new Halt(429, 'Zu viele Versuche. Warte eine Minute.');
-  const { code = '', start = '' } = await req.json(), z = await zugang(env, true); let rolle = null;
+  const { code = '', start = '', link = '' } = await req.json(), z = await zugang(env, true); let rolle = null;
+  if (link) { const l = typeof link === 'string' && await env.DB.prepare('SELECT nr FROM links WHERE geheim = ?1').bind(link).first(); if (!l || !linkGilt(z, l.nr)) throw new Halt(403, 'Dieser Link gilt nicht mehr.'); return json({ rolle: 'g' }, 200, { 'set-cookie': await keks(env, 'l', l.nr) }); }
   if (start) { if (env.START && !z.besitzer && await gleich(env, start, env.START)) rolle = 'b'; else throw new Halt(403, 'Dieser Link gilt nicht mehr.'); }
   else if (typeof code === 'string' && code) { if (await gleich(env, code.toUpperCase().replace(/[\s-]/g, ''), z.gastcode)) rolle = 'g'; else if (z.besitzer) { const [salz, h] = z.besitzer.split('|'); if (await hm(env, `pw|${salz}|${code}`) === h) rolle = 'b'; } }
   if (!rolle) throw new Halt(403, 'Der Code stimmt nicht.'); return json({ rolle }, 200, { 'set-cookie': await keks(env, rolle) });
@@ -56,9 +63,9 @@ async function wege(req, env, ctx) {
   if (p === '/api/anmelden' && m === 'POST') return anmelden(req, env); if (OFFEN.has(p)) return env.ASSETS.fetch(req);
   const wer = await werIstDa(req, env);
   if (!wer) { if (p.startsWith('/api/') || p.startsWith('/bild/')) throw new Halt(401, 'Bitte neu anmelden.'); return /text\/html/.test(req.headers.get('accept') || '') || p === '/' ? env.ASSETS.fetch(new Request(u.origin + '/anmelden', req)) : new Response('', { status: 404 }); }
-  if (p.startsWith('/bild/')) return bild(req, env, p); if (!p.startsWith('/api/')) return env.ASSETS.fetch(req);
+  if (p.startsWith('/bild/')) return bild(req, env, p, wer.rolle === 'b'); if (!p.startsWith('/api/')) return env.ASSETS.fetch(req);
   const b = wer.rolle === 'b', w = p.slice(5).split('/'), nurB = () => { if (!b) throw new Halt(403, 'Das geht nur mit deinem eigenen Zugang.'); };
-  if (w[0] === 'daten' && m === 'GET') { const r = await daten(env, b, ctx); if (wer.alt > 30 * TAG) r.headers.append('set-cookie', await keks(env, wer.rolle)); return r; }
+  if (w[0] === 'daten' && m === 'GET') { const r = await daten(env, b, ctx); if (wer.alt > 30 * TAG) r.headers.append('set-cookie', await keks(env, wer.link ? 'l' : wer.rolle, wer.link)); return r; }
   if (w[0] === 'abmelden' && m === 'POST') return json({ ok: 1 }, 200, { 'set-cookie': '__Host-vogel=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax' });
   if (w[0] === 'stand' && m === 'GET') return json(await wert(env, 'stand') || 'null');
   nurB();
@@ -71,11 +78,19 @@ async function wege(req, env, ctx) {
   if (w[0] === 'holen' && m === 'GET') return holen(u.searchParams.get('u'));
   if (w[0] === 'groesse' && m === 'GET') return json(await groesse(u.searchParams));
   if (w[0] === 'zugang' && m === 'GET') { const z = await zugang(env, true), s = await env.DB.prepare('SELECT COUNT(*) n FROM fotos').first(); return json({ code: z.gastcode, passwort: !!z.besitzer, bilder: s.n, ...await speicher(env) }); }
+  if (w[0] === 'links' && m === 'GET') return json(await linkListe(env));
+  if (w[0] === 'links' && m === 'POST') {
+    const { name = '', tage = 0 } = JSON.parse(await text(req, 1000)); if (typeof name !== 'string' || ![0, 1, 7, 30].includes(tage)) throw new Halt(400, 'Ungültig.'); await tabellen(env);
+    if ((await env.DB.prepare('SELECT COUNT(*) n FROM links').first()).n >= 100) throw new Halt(409, 'Zu viele Links. Beende zuerst alte.');
+    const jetzt = Math.floor(Date.now() / 1000), r = await env.DB.prepare('INSERT INTO links (name, geheim, angelegt, bis) VALUES (?1, ?2, ?3, ?4) RETURNING nr, name, geheim, bis').bind(name.trim().slice(0, 60), zufall(16), jetzt, tage ? jetzt + tage * TAG : 0).first(); stand = null; return json(r);
+  }
+  if (w[0] === 'links' && m === 'DELETE') { if (!/^\d{1,9}$/.test(w[1] || '')) throw new Halt(400, 'Ungültig.'); await tabellen(env); await env.DB.prepare('DELETE FROM links WHERE nr = ?1').bind(+w[1]).run(); stand = null; return json({ ok: 1 }); }
   if (w[0] === 'zugang' && m === 'POST') { const z = await zugang(env, true), c = neuerCode(); await setze(env, { gastcode: c, gast_v: z.gast_v + 1 }); stand = null; return json({ code: c }); }
   if (w[0] === 'grenze' && m === 'POST') { const { gb } = await req.json(); if (typeof gb !== 'number' || !(gb >= 1 && gb <= 1000)) throw new Halt(400, 'Bitte 1 bis 1.000 GB.'); await setze(env, { grenze: gb }); return json(await speicher(env)); }
   if (w[0] === 'passwort' && m === 'POST') { const { passwort = '' } = await req.json(); if (typeof passwort !== 'string' || passwort.length < 8 || passwort.length > 200) throw new Halt(400, 'Mindestens 8 Zeichen.'); const z = await zugang(env, true), salz = zufall(12); await setze(env, { besitzer: salz + '|' + await hm(env, `pw|${salz}|${passwort}`), besitzer_v: z.besitzer_v + 1 }); stand = null; return json({ ok: 1 }, 200, { 'set-cookie': await keks(env, 'b') }); }
   throw new Halt(404, 'Gibt es nicht.');
 }
+const linkListe = async env => { await tabellen(env); return (await env.DB.prepare('SELECT nr, name, geheim, bis FROM links ORDER BY nr DESC').all()).results; };
 const kennung = s => { if (!/^[a-z0-9_]{2,60}$/.test(s || '')) throw new Halt(400, 'Ungültig.'); return s; };
 const text = async (req, max) => { const t = await req.text(); if (t.length > max) throw new Halt(413, 'Zu groß.'); return t; };
 const wert = async (env, n) => { await tabellen(env); return (await env.DB.prepare('SELECT wert FROM werte WHERE name = ?1').bind(n).first())?.wert; };
@@ -85,9 +100,9 @@ async function aufraeumen(env) {
   const l = (await env.DB.prepare("SELECT id FROM fotos WHERE daten = '' AND angelegt < ?1 LIMIT 20").bind(Date.now() - TAG * 1000).all()).results;
   for (const { id } of l) { const o = (await env.BILDER.list({ prefix: `b/${id}/` })).objects; if (o.length) await env.BILDER.delete(o.map(x => x.key)); await env.DB.prepare("DELETE FROM fotos WHERE id = ?1 AND daten = ''").bind(id).run(); }
 }
-// Die Angaben liegen schon als fertiger Text vor und werden nur aneinandergehängt
+// Die Angaben liegen schon als fertiger Text vor und werden nur aneinandergehängt. Gäste bekommen sie ohne die Koordinaten der Aufnahme (wo)
 async function daten(env, b, ctx) {
-  await tabellen(env); const [f, a, s] = await env.DB.batch([env.DB.prepare("SELECT daten FROM fotos WHERE daten != '' ORDER BY angelegt DESC, id"), env.DB.prepare('SELECT daten FROM arten'), env.DB.prepare("SELECT wert FROM werte WHERE name = 'stand'")]);
+  await tabellen(env); const [f, a, s] = await env.DB.batch([env.DB.prepare(`SELECT ${b ? 'daten' : "json_remove(daten, '$.wo') daten"} FROM fotos WHERE daten != '' ORDER BY angelegt DESC, id`), env.DB.prepare('SELECT daten FROM arten'), env.DB.prepare("SELECT wert FROM werte WHERE name = 'stand'")]);
   if (b) ctx.waitUntil(aufraeumen(env).catch(e => console.error('Aufräumen', e.message)));
   return json(`{"rolle":"${b ? 'b' : 'g'}","stand":${s.results[0]?.wert || 'null'},"arten":[${a.results.map(r => r.daten).join(',')}],"fotos":[${f.results.map(r => r.daten).join(',')}]}`);
 }
@@ -104,9 +119,11 @@ async function speicher(env) {
 
 // ---------- Bilder ----------
 const NAME = /^[kgmt]\d{0,6}\.(webp|jpg|png)$/, ART = { webp: 'image/webp', jpg: 'image/jpeg', png: 'image/png' };
-async function bild(req, env, p) {
+// Gäste bekommen Bilder nur innerhalb der Seite, nicht als eigene Adresse im Browser. „vary“ sorgt dafür, dass auch der Zwischenspeicher das nicht umgeht.
+async function bild(req, env, p, b) {
+  const ziel = req.headers.get('sec-fetch-dest'), von = req.headers.get('sec-fetch-site'); if (!b && (ziel && ziel !== 'image' || von && von !== 'same-origin')) throw new Halt(403, 'Bilder gibt es nur auf der Seite.');
   const [, , id, n] = p.split('/'); if (!NAME.test(n || '')) throw new Halt(404, 'Gibt es nicht.'); const o = await env.BILDER.get(`b/${kennung(id)}/${n}`, { onlyIf: req.headers }); if (!o) throw new Halt(404, 'Gibt es nicht.');
-  const h = { 'cache-control': 'private, max-age=31536000, immutable', etag: o.httpEtag, 'content-type': o.httpMetadata?.contentType || 'image/jpeg' }; return o.body ? new Response(o.body, { headers: { ...h, 'content-length': String(o.size) } }) : new Response(null, { status: 304, headers: h });
+  const h = { 'cache-control': 'private, max-age=31536000, immutable', etag: o.httpEtag, 'content-type': o.httpMetadata?.contentType || 'image/jpeg', 'cross-origin-resource-policy': 'same-origin', ...(b ? {} : { vary: 'sec-fetch-dest, sec-fetch-site' }) }; return o.body ? new Response(o.body, { headers: { ...h, 'content-length': String(o.size) } }) : new Response(null, { status: 304, headers: h });
 }
 async function ablegen(req, env, id, n) {
   if (!NAME.test(n || '')) throw new Halt(400, 'Ungültig.'); const l = +req.headers.get('content-length'); if (!(l > 0 && l < 15e6)) throw new Halt(413, 'Das Bild ist zu groß.'); await tabellen(env);

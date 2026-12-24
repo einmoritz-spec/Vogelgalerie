@@ -19,6 +19,7 @@ Antworten auf Deutsch, kurz, er liest meist am Handy. Aufbau und Datenquellen st
 bash website/pruefen/start.sh      # Seite auf http://localhost:8787, leere Datenbank, ohne Cloudflare
 python3 website/pruefen/seite.py   # anmelden, Testbilder hochladen, alle Ansichten ablichten (/tmp/pruefung)
 python3 website/pruefen/qualitaet.py   # Qualitätsstufen, Speicheranzeige, Upload-Grenze (nach seite.py)
+python3 website/pruefen/freigabe.py # nach seite.py: Freigabe-Links und was Gäste dürfen
 node website/pruefen/groesse.mjs; node website/pruefen/lebensraum.mjs
 ```
 Zustand im Browser lesen: `S` (gespeicherter Stand), `FOTOS`, `ARTEN`, `ALLEID`, `geh('tafel')`. Playwrights `wait_for_function` geht wegen der CSP nicht, stattdessen `evaluate` in einer Schleife.
