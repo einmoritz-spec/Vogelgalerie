@@ -4,6 +4,7 @@ Private Galerie auf Cloudflare. Sie läuft im Zweig `website`, das frühere Pixi
 
 - `src/worker.js`: Anmeldung, Bilder (R2), Angaben (D1), Freistellen (Cloudflare Images)
 - `public/`: die Seite. `daten/arten.json` (Vögel), `arten-tiere.json` und `arten-pflanzen.json` sind das Artenverzeichnis, erzeugt in `verzeichnis/`
+- Plakate: `vorlagen.js` beschreibt jedes Blatt als Liste von Bildern, Texten und Flächen in Millimetern (gedacht für 297 mm kurze Seite). `plakat.js` zeichnet sie als SVG, `pdf.js` schreibt dieselbe Liste als PDF. `satz.js` setzt die Buchstaben mit den Maßen aus `schrift/schriften.json`, erzeugt mit `verzeichnis/schriften.py`. Gespeichert werden Plakate im Stand unter `plakate`
 - Online geht die Seite über Cloudflare Workers Builds (Worker `natur`, Zweig `website`, Ordner `website`). Nach einem Push den Build dort anstoßen, falls er nicht von selbst startet
 
 Im Repo liegen keine Fotos und keine Zugangsdaten.
@@ -13,3 +14,5 @@ Insekten, Pflanzen und alles Übrige: deutsche und lateinische Namen aus Naturbl
 Lebensräume (Vorgabe für die Kategorien): Vögel nach Storchová & Hořák 2018, für Mitteleuropa ergänzt in `verzeichnis/lebensraum.txt`, eingetragen mit `verzeichnis/lebensraum.py` (nach `voegel.py` laufen lassen). Bei allen übrigen Arten liest `src/lebensraum.js` sie aus dem Artikel der deutschen Wikipedia.
 
 Testen ohne Cloudflare: `bash website/pruefen/start.sh`, dann `python3 website/pruefen/seite.py`. Arbeitsregeln stehen in `CLAUDE.md`.
+
+Schriften: Old Standard TT und Mona Sans, beide SIL Open Font License.

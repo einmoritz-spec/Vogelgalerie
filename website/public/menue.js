@@ -3,11 +3,12 @@ let offen = null, aufgeklappt = new Set(), suche = '', nurOffen = false;
 const mobil = () => innerWidth <= 900;
 // Vögel, Insekten, Pflanzen …: erscheint erst, wenn es Bilder aus mehr als einem Bereich gibt
 function reiche() {
-  const R = $('reiche'), da = klassenDa().filter(k => seite !== 'tafel' || k !== 'l'); R.hidden = da.length < 2; if (R.hidden) return R.replaceChildren();
+  const R = $('reiche'), da = klassenDa().filter(k => seite !== 'tafel' || k !== 'l'); R.hidden = da.length < 2 || seite === 'plakat'; if (R.hidden) return R.replaceChildren();
   R.replaceChildren(...(seite === 'tafel' ? da : ['', ...da]).map(k => { const b = neu('button', '', k ? KLASSEN[k] : 'Alle'); if (Reich === k) b.setAttribute('aria-current', 'true'); b.onclick = () => { klasse = k; wahl.art.clear(); cm.von = cm.bis = null; schliess(false); vogelwahl = null; neuzeichnen(); }; return b; }));
   const an = R.querySelector('[aria-current]'); if (an && R.scrollWidth > R.clientWidth) R.scrollLeft = an.offsetLeft - (R.clientWidth - an.offsetWidth) / 2;
 }
 function leiste() {
+  if (seite === 'plakat') return pLeiste();
   const l = [], sym = (id, bild, name, an, tu) => { const b = neu('button', 'sym' + (an ? ' an' : '')); b.id = id; b.innerHTML = bild; b.title = name; b.setAttribute('aria-label', name); b.onclick = () => tu(b); return b; };
   if (!mobil()) {
     for (const k of ['art', 'kat', 'cm', 'ort', 'zeit']) {
@@ -67,7 +68,7 @@ function inhalt() {
   const sort = () => [...Object.entries(SORT).map(([k, n]) => haken(n, S.sort === k, () => still(s => { if (k === 'zufall') s.saat++; if (s.layout === 'frei' && k !== 'eigen') s.layout = 'mosaik'; s.sort = k; }), null, true))];
   const gruppe = () => wahlreihe([['', 'Keine'], ['art', 'Art'], ['kat', 'Kategorie'], ['ort', 'Ort'], ['zeit', 'Zeit']], S.gruppe, k => still(s => { s.gruppe = k; if (k && s.layout === 'frei') s.layout = 'mosaik'; }));
   const sucher = t => { const s = neu('div', 'suche'), i = feld || neu('input'); i.id = 'suchfeld'; i.type = 'search'; i.placeholder = t; i.setAttribute('aria-label', t); i.oninput = () => { suche = i.value; inhalt(); }; s.append(i); return s; };
-  if (offen === 'art') teile.push(sucher('Art oder Gruppe suchen'), ...arten()); else if (offen === 'cm') teile.push(groessenwahl()); else if (offen === 'voegel') { const n = artenHier().reduce((s, a) => s + tafelfotos(a).length, 0); const ohne = artenHier().filter(a => !a.ohne && !tafelfotos(a).length).length; teile.push(sucher('Art oder Gruppe suchen')); if (ohne) { const c = neu('div', 'chips oben'), b = neu('button', 'chip' + (nurOffen ? ' an' : ''), 'Noch nicht auf der Tafel: ' + ohne); b.setAttribute('aria-pressed', nurOffen); b.onclick = () => { nurOffen = !nurOffen; inhalt(); }; c.append(b); teile.push(c); } else nurOffen = false; teile.push(...auswahl()); const u = neu('div', 'wfuss'), j = neu('button', 'ja', 'Fertig'); j.onclick = () => schliess(); u.append(neu('span', '', n + ' auf der Tafel'), j); teile.push(u); } else if (offen === 'kat') teile.push(...katListe(''), ...(besitzer() ? [katFuss()] : [])); else if (offen === 'ort') teile.push(...orte()); else if (offen === 'zeit') teile.push(...zeiten());
+  if (PFELD[offen]) teile.push(...PFELD[offen](f, sucher, q)); else if (offen === 'art') teile.push(sucher('Art oder Gruppe suchen'), ...arten()); else if (offen === 'cm') teile.push(groessenwahl()); else if (offen === 'voegel') { const n = artenHier().reduce((s, a) => s + tafelfotos(a).length, 0); const ohne = artenHier().filter(a => !a.ohne && !tafelfotos(a).length).length; teile.push(sucher('Art oder Gruppe suchen')); if (ohne) { const c = neu('div', 'chips oben'), b = neu('button', 'chip' + (nurOffen ? ' an' : ''), 'Noch nicht auf der Tafel: ' + ohne); b.setAttribute('aria-pressed', nurOffen); b.onclick = () => { nurOffen = !nurOffen; inhalt(); }; c.append(b); teile.push(c); } else nurOffen = false; teile.push(...auswahl()); const u = neu('div', 'wfuss'), j = neu('button', 'ja', 'Fertig'); j.onclick = () => schliess(); u.append(neu('span', '', n + ' auf der Tafel'), j); teile.push(u); } else if (offen === 'kat') teile.push(...katListe(''), ...(besitzer() ? [katFuss()] : [])); else if (offen === 'ort') teile.push(...orte()); else if (offen === 'zeit') teile.push(...zeiten());
   else if (offen === 'sort') teile.push(...sort(), neu('h3', '', 'Überschriften'), gruppe());
   else if (offen === 'alle') {
     teile.push(sucher('Art, Kategorie oder Ort suchen')); if (q) teile.push(...katListe(q), ...arten(), ...orte()); else teile.push(...klapp('art', 'Art', wahl.art.size || '', arten), ...(S.kat.length || besitzer() ? klapp('kat', 'Kategorie', wahl.kat.size || '', () => [...katListe(''), ...(besitzer() ? [katFuss()] : [])]) : []), ...klapp('cm', 'Größe', cmAn() ? cmText() : '', () => [groessenwahl()]), ...klapp('ort', 'Ort', wahl.ort.size || '', orte), ...klapp('zeit', 'Zeit', wahl.zeit.size || '', zeiten), ...(seite === 'bilder' ? [...klapp('sort', 'Sortieren', '', sort), ...klapp('ub', 'Überschriften', '', () => [gruppe()])] : []));
@@ -84,7 +85,7 @@ function inhalt() {
     }
   }
   if (offen === 'ansicht') teile.push(...kontoTeile());
-  f.replaceChildren(...teile); fertigText(); f.scrollTop = hoch; if (fokus) f.querySelector('#suchfeld').focus();
+  f.replaceChildren(...teile); fertigText(); f.scrollTop = hoch; if (fokus) f.querySelector('#suchfeld')?.focus();
 }
 
 // ---------- Bearbeiten ----------

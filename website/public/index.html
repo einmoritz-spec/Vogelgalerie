@@ -12,6 +12,7 @@
 <link rel="preload" href="mona.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="stil.css">
 <link rel="stylesheet" href="verwalten.css">
+<link rel="stylesheet" href="plakat.css">
 </head>
 <body data-seite="bilder">
 <header id="kopf">
@@ -19,6 +20,7 @@
   <nav aria-label="Ansicht">
     <button data-geh="bilder">Bilder</button>
     <button data-geh="tafel">Echte Größe</button>
+    <button data-geh="plakat" class="nurmein">Plakate</button>
   </nav>
   <div class="werkz" id="werkz"></div>
 </header>
@@ -30,6 +32,13 @@
     <p id="leer" hidden><span></span> <button id="alle"></button></p>
   </section>
   <section id="tafel" hidden><div class="blatt"><div class="rahmen" id="blatt"></div></div></section>
+  <section id="plakat" hidden>
+    <div id="pbuehne">
+      <div id="pseite"><svg id="pblatt" role="img" aria-label="Plakat"></svg><div id="pziel" hidden></div><div id="prahmen" hidden><i data-e="0"></i><i data-e="1"></i><i data-e="2"></i><i data-e="3"></i></div></div>
+    </div>
+    <div id="pwerk" hidden></div>
+    <div id="pleiste"><div id="pfelder"></div><div id="pfuss"></div></div>
+  </section>
 </main>
 <div id="feld" hidden></div>
 <div id="dock" hidden></div>
@@ -54,7 +63,11 @@
 <script src="hochladen.js"></script>
 <script src="konto.js"></script>
 <script src="kategorien.js"></script>
+<script src="satz.js"></script>
+<script src="vorlagen.js"></script>
+<script src="pdf.js"></script>
 <script src="menue.js"></script>
+<script src="plakat.js"></script>
 <script src="seite.js"></script>
 <script src="start.js"></script>
 </body>

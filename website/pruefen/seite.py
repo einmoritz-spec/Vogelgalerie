@@ -23,5 +23,14 @@ with sync_playwright() as p:
     for n,b_,h,m in [('pc',1440,900,False),('tablet',1024,768,False),('handy',390,844,True)]:
         c,g=seite(b_,h,m,'/tmp/zustand-test.json');g.goto(U);g.wait_for_timeout(1200);s(g,n+'-bilder');g.evaluate("geh('tafel')");g.wait_for_timeout(1500);s(g,n+'-tafel')
         if g.evaluate("document.documentElement.scrollWidth>innerWidth+1"): F.append(n+': Seite ist breiter als der Bildschirm')
+        g.evaluate("geh('plakat')")
+        for v in ['tafel','raster','fotos','titel']:
+            g.evaluate("v=>PL()&&PL().vorlage!==v&&pVorlage(v)",v);g.wait_for_timeout(600)
+            while g.evaluate("!PStand||$('pbuehne').classList.contains('rechnet')"): g.wait_for_timeout(200)
+            s(g,f'{n}-plakat-{v}')
+            if n=='pc':
+                with g.expect_download() as d: g.click('#ppdf')
+                d.value.save_as(f'{Z}/plakat-{v}.pdf');g.wait_for_timeout(300)
+        if g.evaluate("document.documentElement.scrollWidth>innerWidth+1"): F.append(n+': Plakate breiter als der Bildschirm')
         c.close()
     print('Fehler:',F or 'keine');b.close();sys.exit(bool(F))

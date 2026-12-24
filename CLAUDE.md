@@ -46,7 +46,7 @@ Dauer 40 bis 90 Sekunden, Stand unter `/builds/workers/{tag}/builds` (`build_out
 Schlicht, professionell, dunkel als Vorgabe und umstellbar. Fotos stehen im Vordergrund, Bedienung ohne Erklärtexte. „Echte Größe“ und Plakate sehen aus wie alte Bestimmungstafeln (Old Standard, Papier, feiner Rahmen). Größen müssen fachlich stimmen, Quelle ist das Artenverzeichnis, nie geschätzt. Alles gilt für Vögel, Insekten, Pflanzen und den Rest gleichermaßen. Lange Listen haben Suche und zuklappbare Gruppen.
 
 ## Code
-Reines JavaScript ohne Bibliotheken und Bauschritt, deutsche Namen. CSP: nur eigene Dateien, kein `eval`, keine fremden Adressen. Änderungen am Stand laufen über `stand.js`, Schreiben darf nur der Besitzer (`worker.js` prüft das). Neue Bilder sehen Gäste genauso, Bearbeiten-Knöpfe nie.
+Reines JavaScript ohne Bibliotheken und Bauschritt, deutsche Namen. CSP: nur eigene Dateien, kein `eval`, keine fremden Adressen. Änderungen am Stand laufen über `stand.js`, Schreiben darf nur der Besitzer (`worker.js` prüft das). Neue Bilder sehen Gäste genauso, Bearbeiten-Knöpfe nie. Plakate sind nur für den Besitzer. Eine Änderung am Aussehen eines Plakats gehört in `vorlagen.js`, dann stimmen Vorschau, kleine Vorschaubilder und PDF von selbst überein.
 
 ## Offen
 - Von Pixieset fehlen noch: Buntspecht-Nachwuchs, Plothen, Taunus, beide Erfurt-Galerien, einzelne Texel-Bilder. Er lädt sie selbst hoch.

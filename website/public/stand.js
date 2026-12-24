@@ -34,7 +34,7 @@ const I = Object.fromEntries(Object.entries({
   spiegel: '<path d="M12 3v18" stroke-dasharray="2 2.5"/><path d="M9 7L3 17h6zM15 7l6 10h-6z"/>',
   vorn: '<path d="M12 20V6M6 11l6-6 6 6"/><path d="M4 3h16"/>',
   voegel: '<path d="M4 5h7v7H4zM13.500 5h6.500M13.500 9h6.500M4 15h7v5H4zM13.500 16h6.500M13.500 20h4"/>', neu: '<path d="M20 11a8 8 0 1 0-2.300 6"/><path d="M20.500 5v6h-6"/>',
-  mosaik: '<path d="M3 4h11v16H3zM17 4h4v7h-4zM17 14h4v6h-4z"/>', raster: '<path d="M3 4h8v7H3zM13.500 4h7.500v7h-7.500zM3 13.500h8v7H3zM13.500 13.500h7.500v7h-7.500z"/>',
+  doppelt: '<path d="M8 8h12v12H8z"/><path d="M16 8V4H4v12h4"/>', mosaik: '<path d="M3 4h11v16H3zM17 4h4v7h-4zM17 14h4v6h-4z"/>', raster: '<path d="M3 4h8v7H3zM13.500 4h7.500v7h-7.500zM3 13.500h8v7H3zM13.500 13.500h7.500v7h-7.500z"/>',
   ganz: '<path d="M3 4h12v7H3zM17.500 4H21v7h-3.500zM3 13.500h5v7H3zM10.500 13.500H21v7H10.500z"/>', frei: '<path d="M3 4h7v16H3z"/><path d="M13 4h8v8h-8z" stroke-dasharray="2.500 2"/><path d="M17 15v6M14 18h6"/>',
 }).map(([k, v]) => [k, `<svg viewBox="0 0 24 24" class="i24">${v}</svg>`])));
 
@@ -46,7 +46,8 @@ const GRUND = {
   // Kategorien: g = ganze Gruppen, a = einzelne Arten, f = einzelne Fotos, jeweils 1 dabei oder 0 nicht dabei. Ohne Eintrag gilt der Lebensraum der Art.
   kat: RAUM.map(([id, name]) => ({ id, name, g: {}, a: {}, f: {} })),
   // fotos = gewählte Fotos je Art (ohne Eintrag: das vorgeschlagene, leer: nicht auf der Tafel), fest = von Hand gelegte Tafeln je Auswahl
-  tafel: { fotos: {}, spiegel: {}, vorn: [], fest: {}, lage: 'frei', lat: true, cm: true, leiste: true }
+  tafel: { fotos: {}, spiegel: {}, vorn: [], fest: {}, lage: 'frei', lat: true, cm: true, leiste: true },
+  plakate: []
 };
 const ergaenzt = s => { if ((s.v || 1) < 2) { s = { ...s, v: 2 }; delete s.tafel; } const n = { ...kopie(GRUND), ...s }; n.ut = { ...GRUND.ut, ...(s.ut || {}) }; n.tafel = { ...kopie(GRUND.tafel), ...(s.tafel || {}) }; n.reihe = [...GRUND.reihe.filter(i => !n.reihe.includes(i)), ...n.reihe.filter(i => FOTO[i])]; for (const c of n.kat) for (const i in c.f) if (!FOTO[i]) delete c.f[i]; return n; };
 let S = kopie(GRUND);
