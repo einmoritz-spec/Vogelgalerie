@@ -1,0 +1,53 @@
+# Moritz' Foto-Website „natur“
+
+Private Galerie für seine Tier- und Pflanzenfotos, Ersatz für Pixieset. Adresse: https://natur.einmoritz.workers.dev, nur mit Zugang (Besitzer oder Familienlink).
+Antworten auf Deutsch, kurz, er liest meist am Handy. Aufbau und Datenquellen stehen in `website/README.md`.
+
+## Zweige
+- `website`: die Seite, alles in `website/`. **Das ist der Ausgangspunkt für jede Arbeit.**
+- `main`: altes Pixieset-Werkzeug, läuft über GitHub Pages. Nicht verändern.
+
+## Mehrere Threads gleichzeitig
+1. Eigener Zweig: `git fetch origin && git switch -c website-<thema> origin/website`. Nicht von `main` abzweigen.
+2. Nur anfassen, was zum Thema gehört. Neue Funktionen in neue Dateien (`public/<thema>.js`), in `index.html` einhängen.
+3. Fertig heißt: Rundgang unten ohne Fehler, eigene Bilder angesehen (PC, Tablet, Handy).
+4. Online stellen: `git fetch origin && git rebase origin/website`, noch einmal testen, `git push origin HEAD:website`, dann Build anstoßen. Wird der Push abgelehnt, war ein anderer Thread schneller: neu rebasen, nie mit `--force`.
+5. Danach `website-<thema>` auf GitHub löschen, falls dort angelegt.
+
+## Testen
+```bash
+bash website/pruefen/start.sh      # Seite auf http://localhost:8787, leere Datenbank, ohne Cloudflare
+python3 website/pruefen/seite.py   # anmelden, Testbilder hochladen, alle Ansichten ablichten (/tmp/pruefung)
+node website/pruefen/groesse.mjs; node website/pruefen/lebensraum.mjs
+```
+Zustand im Browser lesen: `S` (gespeicherter Stand), `FOTOS`, `ARTEN`, `ALLEID`, `geh('tafel')`. Playwrights `wait_for_function` geht wegen der CSP nicht, stattdessen `evaluate` in einer Schleife.
+
+## Online stellen
+Ein Push startet den Build **nicht** von selbst. Mit dem Cloudflare-Connector (`execute`):
+```js
+async () => {
+  const k = `/accounts/${accountId}`, w = (await cloudflare.request({ method: 'GET', path: `${k}/workers/scripts` })).result.find(s => s.id === 'natur');
+  const t = (await cloudflare.request({ method: 'GET', path: `${k}/builds/workers/${w.tag}/triggers` })).result[0];
+  return (await cloudflare.request({ method: 'POST', path: `${k}/builds/triggers/${t.trigger_uuid}/builds`, body: { branch: 'website' } })).result.build_uuid;
+}
+```
+Dauer 40 bis 90 Sekunden, Stand unter `/builds/workers/{tag}/builds` (`build_outcome: success`). Danach online ansehen.
+
+## Feste Regeln
+- Das Repo ist öffentlich: **keine Fotos, keine Zugangsdaten, keine Einladungslinks**. Zum Testen die gezeichneten Bilder aus `pruefen/bilder.py`.
+- Im Cloudflare-Konto nur `natur`, die D1 `vogelwebsite` und den R2-Bucket `vogelwebsite-bilder` anfassen. Alles andere gehört zu seinen anderen Werkzeugen.
+- Nichts darf Geld kosten. Bremsen: 7 GB Speicher, 5.000 Umwandlungen im Monat bei Cloudflare Images (etwa 2 je Foto).
+- Keine Passwörter eintippen oder erfragen. Das Besitzer-Passwort legt er auf der Seite selbst fest.
+- Bilder lädt er selbst hoch. Keine Bilder für ihn übernehmen, außer er bittet darum.
+- Commits ohne Claude-Zeilen (kein „Co-Authored-By“, kein Sitzungslink), Autor `einmoritz-spec <einmoritz-spec@users.noreply.github.com>`.
+- Zu sichtbaren Änderungen immer Bilder schicken, vorher selbst auf Lücken, Überlappungen und Abgeschnittenes prüfen. Gestaltungsideen als gerenderte Bilder zeigen.
+
+## Gestaltung
+Schlicht, professionell, dunkel als Vorgabe und umstellbar. Fotos stehen im Vordergrund, Bedienung ohne Erklärtexte. „Echte Größe“ und Plakate sehen aus wie alte Bestimmungstafeln (Old Standard, Papier, feiner Rahmen). Größen müssen fachlich stimmen, Quelle ist das Artenverzeichnis, nie geschätzt. Alles gilt für Vögel, Insekten, Pflanzen und den Rest gleichermaßen. Lange Listen haben Suche und zuklappbare Gruppen.
+
+## Code
+Reines JavaScript ohne Bibliotheken und Bauschritt, deutsche Namen. CSP: nur eigene Dateien, kein `eval`, keine fremden Adressen. Änderungen am Stand laufen über `stand.js`, Schreiben darf nur der Besitzer (`worker.js` prüft das). Neue Bilder sehen Gäste genauso, Bearbeiten-Knöpfe nie.
+
+## Offen
+- Von Pixieset fehlen noch: Buntspecht-Nachwuchs, Plothen, Taunus, beide Erfurt-Galerien, einzelne Texel-Bilder. Er lädt sie selbst hoch.
+- Pixieset erst kündigen, wenn alles Wichtige drüben ist.
