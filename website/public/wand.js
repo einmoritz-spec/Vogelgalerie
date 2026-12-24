@@ -100,7 +100,7 @@ function untertitel(f) {
   if (S.ut.name) l.append(neu('b', '', a.name)); if (S.ut.lat && a.lat) l.append(neu('i', '', a.lat)); u.append(l); if (r) u.append(neu('span', 'ut2', r)); return u;
 }
 function kachel(f) {
-  const k = neu('div', 'k'), b = neu('button', 'bild'), i = neu('img'); i.alt = ''; i.loading = 'lazy'; i.draggable = false; const satz = `${bildK(f)} ${Math.round(f.w * Math.min(1, 800 / Math.max(f.w, f.h)))}w, ${bildG(f)} ${f.w}w`; i.srcset = satz;
+  const k = neu('div', 'k'), b = neu('button', 'bild'), i = neu('img'); i.alt = ''; i.loading = 'lazy'; i.draggable = false; const satz = bildSatz(f); i.srcset = satz;
   b.append(i, neu('span', 'drauf')); b.setAttribute('aria-label', [ART[f.art].name, f.ort].filter(Boolean).join(', ')); const gr = neu('span', 'griff'); k.append(b, neu('span', 'ut'), gr); k.dataset.id = f.id; k._b = b; k._i = i; k._g = gr;
   b.onclick = () => { if (!bearbeiten) zeigen(f.id); }; k.addEventListener('pointerdown', e => bearbeiten && fassen(e, f, k)); $('wand').append(k); kacheln.set(f.id, k); return k;
 }
@@ -110,7 +110,7 @@ function wand(ruhig) {
     da.add(f.id); let k = kacheln.get(f.id), frisch = !k; k ||= kachel(f);
     if (frisch || k.classList.contains('weg')) { k.classList.add('ruhe'); setTimeout(() => k.classList.remove('ruhe'), 80); }
     if (Zug?.id !== f.id || !Zug.aktiv) k.style.transform = `translate(${x}px,${y}px)`; k.style.width = w + 'px'; k.style.height = h + 'px'; k.classList.remove('weg'); k._b.tabIndex = 0;
-    if (k._satz !== f.k) { if (k._satz) k._i.srcset = `${bildK(f)} ${Math.round(f.w * Math.min(1, 800 / Math.max(f.w, f.h)))}w, ${bildG(f)} ${f.w}w`; k._satz = f.k; } const bh = h - Lage.R.ut, c = schnitt(f, w, bh); k._b.style.height = bh + 'px'; k._g.style.top = bh - 44 + 'px'; k._i.sizes = Math.round(c.w) + 'px'; Object.assign(k._i.style, { width: c.w + 'px', height: c.h + 'px', left: c.l + 'px', top: c.t + 'px' });
+    if (k._satz !== f.k) { if (k._satz) k._i.srcset = bildSatz(f); k._satz = f.k; } const bh = h - Lage.R.ut, c = schnitt(f, w, bh); k._b.style.height = bh + 'px'; k._g.style.top = bh - 44 + 'px'; k._i.sizes = Math.round(c.w) + 'px'; Object.assign(k._i.style, { width: c.w + 'px', height: c.h + 'px', left: c.l + 'px', top: c.t + 'px' });
     k.children[1].replaceWith(unter ? untertitel(f) : neu('span', 'ut aus')); const d = k._b.lastChild; d.className = 'drauf' + (S.ut.wann === 'immer' ? ' fest' : ''); k.classList.toggle('schmal', w < 136); d.hidden = !an || unter; d.replaceChildren(...(d.hidden ? [] : [untertitel(f)]));
     k.classList.toggle('dran', gewaehlt === f.id && bearbeiten);
   }

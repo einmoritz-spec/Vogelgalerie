@@ -13,6 +13,8 @@ function datenSetzen({ fotos, arten, alle }) {
   GRUND.reihe = FOTOS.map(f => f.id); S.reihe = [...GRUND.reihe.filter(i => !S.reihe.includes(i)), ...S.reihe.filter(i => FOTO[i])]; S.weg = S.weg.filter(i => FOTO[i]);
 }
 const bildK = f => `/bild/${f.id}/${f.k}`, bildG = f => `/bild/${f.id}/${f.g}`, bildT = f => `/bild/${f.id}/${f.t}`;
+// Alle Größen eines Fotos; der Browser nimmt die kleinste, die auf dem Bildschirm noch scharf ist
+const stufe = (f, max) => Math.round(f.w * Math.min(1, max / Math.max(f.w, f.h))), bildSatz = f => [`${bildK(f)} ${stufe(f, 800)}w`, ...(f.m ? [`/bild/${f.id}/${f.m} ${stufe(f, 1600)}w`] : []), `${bildG(f)} ${f.w}w`].join(', ');
 const MONATE = ['', 'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 const zeitvon = f => f.jahr ? f.jahr + '-' + String(f.monat || 1).padStart(2, '0') : '';
 const zeittext = z => { const [j, m] = z.split('-'); return MONATE[+m] + ' ' + j; };
