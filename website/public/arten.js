@@ -40,7 +40,7 @@ function linieFuer(teil, [x, y, w, h], achse) { return teil === 'spann' || teil 
 const gesichert = new Set(); let verz = null;
 const verzeichnis = () => verz ||= Promise.all(['tiere', 'pflanzen'].map(n => fetch(`daten/arten-${n}.json`).then(r => { if (!r.ok) throw new Error('Das Artenverzeichnis lädt nicht.'); return r.json(); }))).then(l => { laden.alle = [...laden.alle, ...l.flat()]; datenSetzen({ arten: laden.arten, alle: laden.alle }); }).catch(e => { verz = null; throw e; });
 // Benutzte Arten liegen mit in der Datenbank, damit Besucher das große Verzeichnis nicht brauchen
-async function artSichern(a) { const { s, s2, foto, ...r } = a, n = await abgeglichenSichern('art', r); gesichert.add(a.id); laden.arten = [...laden.arten.filter(x => x.id !== a.id), n]; datenSetzen({ arten: laden.arten, alle: laden.alle }); return ALLEID[a.id]; }
+async function artSichern(a) { const { s, s2, s3, foto, ...r } = a, n = await abgeglichenSichern('art', r); gesichert.add(a.id); laden.arten = [...laden.arten.filter(x => x.id !== a.id), n]; datenSetzen({ arten: laden.arten, alle: laden.alle }); return ALLEID[a.id]; }
 // Fehlen Größe oder Lebensraum, werden sie im Wikipedia-Artikel der Art nachgeschlagen
 async function artBereit(id) {
   let a = ALLEID[id]; if (!a || a.ohne || a.k === 'v' && !a.id.startsWith('x_')) return a; const ohneGr = (!a.laenge || a.mass === 'f') && !a.gesucht && !a.vonhand; if (gesichert.has(id) && !ohneGr && a.raum != null) return a;

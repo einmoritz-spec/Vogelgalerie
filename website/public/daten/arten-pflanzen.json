@@ -1636,7 +1636,7 @@
 {"id":"medicago_polymorpha","name":"Rauer Schneckenklee","lat":"Medicago polymorpha","autor":"L.","k":"p","gruppe":"Hülsenfrüchtler","auch":"rauher Schneckenklee, Schneckenklee, Stacheliger Schneckenklee, Stachliger Schneckenklee"},
 {"id":"vicia_hirsuta","name":"Rauhaarige Wicke","lat":"Vicia hirsuta","autor":"(L.) Gray","k":"p","gruppe":"Hülsenfrüchtler","auch":"Acker-Wicke, Behaarte Wicke, Zitterlinse, Rauhhaarwicke, Zitterwicke, Rauhhaarige Wicke"},
 {"id":"robinia","name":"Robinie","lat":"Robinia","k":"p","gruppe":"Hülsenfrüchtler"},
-{"id":"trifolium_pratense","name":"Rot-Klee","lat":"Trifolium pratense","autor":"L.","k":"p","gruppe":"Hülsenfrüchtler","auch":"Wiesen-Klee, Alpen-Rot-Klee, Alpen-Rotklee, Wiesenklee, Küsten-Wiesen-Klee, Gewöhnlicher Wiesen-Klee, Strand-Rot-Klee, Gebirgs-Rot-Klee"},
+{"id":"trifolium_pratense","name":"Rot-Klee","lat":"Trifolium pratense","autor":"L.","k":"p","gruppe":"Hülsenfrüchtler","auch":"Rotklee, Wiesen-Klee, Alpen-Rot-Klee, Alpen-Rotklee, Wiesenklee, Küsten-Wiesen-Klee, Gewöhnlicher Wiesen-Klee, Strand-Rot-Klee, Gebirgs-Rot-Klee"},
 {"id":"lotus_tetragonolobus","name":"Rote Spargelbohne","lat":"Lotus tetragonolobus","k":"p","gruppe":"Hülsenfrüchtler","auch":"Spargelerbse, Flügelerbse"},
 {"id":"onobrychis_viciifolia","name":"Saat-Esparsette","lat":"Onobrychis viciifolia","autor":"Scop.","k":"p","gruppe":"Hülsenfrüchtler","auch":"Futter-Esparsette, Futteresparsette, Esparcette, Futter-Esparcette"},
 {"id":"onobrychis_viciifolia_agg","name":"Saat-Esparsette","lat":"Onobrychis viciifolia agg.","k":"p","gruppe":"Hülsenfrüchtler","auch":"Futter-Esparsette, Futteresparsette, Esparcette, Futter-Esparcette"},

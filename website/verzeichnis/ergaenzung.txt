@@ -83,3 +83,95 @@ Megachile ericetorum | i | Bienen, Wespen und Ameisen | Platterbsen-Mörtelbiene
 Panorpidae | i | Schnabelfliegen | Skorpionsfliege | Skorpionsfliegen
 Amblyteles armatorius | i | Bienen, Wespen und Ameisen | Gelbe Schlupfwespe
 Ichneumonidae | i | Bienen, Wespen und Ameisen | Schlupfwespe | Schlupfwespen, Echte Schlupfwespen
+# Insekten: gebräuchliche Schreibweisen, neuere lateinische Namen und Arten, die in der Quelle fehlen
+Acherontia atropos | i | Nachtfalter | Totenkopfschwärmer
+Saturnia pyri | i | Nachtfalter | Großes Nachtpfauenauge
+Thaumetopoea processionea | i | Nachtfalter | Eichenprozessionsspinner
+Thaumetopoea pinivora | i | Nachtfalter | Kiefernprozessionsspinner
+Spilosoma lubricipeda | i | Nachtfalter | Weiße Tigermotte
+Callophrys rubi | i | Tagfalter | Grüner Zipfelfalter
+Celastrina argiolus | i | Tagfalter | Faulbaum-Bläuling
+Colias croceus | i | Tagfalter | Wander-Gelbling | Postillon
+Leptidea sinapis | i | Tagfalter | Tintenfleck-Weißling | Leguminosen-Weißling
+Minois dryas | i | Tagfalter | Blaukernauge
+Everes argiades | i | Tagfalter | Kurzschwänziger Bläuling | Cupido argiades
+Maculinea nausithous | i | Tagfalter | Dunkler Wiesenknopf-Ameisenbläuling | Phengaris nausithous
+Lampyris noctiluca | i | Käfer | Leuchtkäfer | Glühwürmchen, Johanniswürmchen
+Oxythyrea funesta | i | Käfer | Trauer-Rosenkäfer
+Oedemera nobilis | i | Käfer | Grüner Scheinbockkäfer | Grüner Schenkelkäfer
+Malachius bipustulatus | i | Käfer | Zweifleckiger Zipfelkäfer
+Otiorhynchus sulcatus | i | Käfer | Gefurchter Dickmaulrüssler | Dickmaulrüssler
+Ocypus olens | i | Käfer | Schwarzer Moderkäfer
+Gyrinus substriatus | i | Käfer | Gemeiner Taumelkäfer
+Phosphuga atrata | i | Käfer | Schwarzer Schneckenjäger | Silpha atrata
+Popillia japonica | i | Käfer | Japankäfer
+Protaetia aeruginosa | i | Käfer | Großer Goldkäfer | Protaetia speciosissima
+Anoplophora glabripennis | i | Käfer | Asiatischer Laubholzbockkäfer
+Carpocoris purpureipennis | i | Wanzen | Purpurwanze
+Corixa punctata | i | Wanzen | Gemeine Ruderwanze
+Centrotus cornutus | i | Zikaden und Pflanzenläuse | Gemeine Dornzikade
+Cicadetta montana | i | Zikaden und Pflanzenläuse | Bergzikade
+Chorthippus biguttulus | i | Heuschrecken | Nachtigall-Grashüpfer
+Metrioptera roeselii | i | Heuschrecken | Roesels Beißschrecke | Roeseliana roeselii
+Ephemera danica | i | Eintagsfliegen | Dänische Eintagsfliege
+Bibio marci | i | Fliegen und Mücken | Markusfliege
+Sphaerophoria scripta | i | Fliegen und Mücken | Gewöhnliche Langbauchschwebfliege
+Sarcophaga carnaria | i | Fliegen und Mücken | Graue Fleischfliege
+Chalcolestes viridis | i | Libellen | Westliche Weidenjungfer
+Platycnemis pennipes | i | Libellen | Blaue Federlibelle
+Mantispa styriaca | i | Netzflügler | Steirischer Fanghaft
+Sialis lutaria | i | Netzflügler | Gemeine Schlammfliege | Gemeine Wasserflorfliege
+Heriades truncorum | i | Bienen, Wespen und Ameisen | Gewöhnliche Löcherbiene
+Bombus vestalis | i | Bienen, Wespen und Ameisen | Gefleckte Kuckuckshummel
+Chrysis ignita | i | Bienen, Wespen und Ameisen | Feuer-Goldwespe
+Colletes hederae | i | Bienen, Wespen und Ameisen | Efeu-Seidenbiene
+Halictus scabiosae | i | Bienen, Wespen und Ameisen | Gelbbindige Furchenbiene
+Dasypoda hirtipes | i | Bienen, Wespen und Ameisen | Dunkelfransige Hosenbiene
+Andrena vaga | i | Bienen, Wespen und Ameisen | Weiden-Sandbiene | Große Weiden-Sandbiene
+Eucera nigrescens | i | Bienen, Wespen und Ameisen | Mai-Langhornbiene
+Rhyssa persuasoria | i | Bienen, Wespen und Ameisen | Riesenschlupfwespe | Holzwespen-Schlupfwespe
+Camponotus ligniperda | i | Bienen, Wespen und Ameisen | Schwarze Rossameise | Braunschwarze Rossameise
+Sceliphron curvatum | i | Bienen, Wespen und Ameisen | Orientalische Mauerwespe | Orientalische Mörtelwespe
+Andrena | i | Bienen, Wespen und Ameisen | Sandbiene
+Osmia | i | Bienen, Wespen und Ameisen | Mauerbiene
+Colletes | i | Bienen, Wespen und Ameisen | Seidenbiene
+Megachile | i | Bienen, Wespen und Ameisen | Blattschneiderbiene | Mörtelbiene
+Anthophora | i | Bienen, Wespen und Ameisen | Pelzbiene
+Xylocopa | i | Bienen, Wespen und Ameisen | Holzbiene
+Eumenes | i | Bienen, Wespen und Ameisen | Töpferwespe | Pillenwespe
+Siricidae | i | Bienen, Wespen und Ameisen | Holzwespe | Holzwespen
+Conops | i | Fliegen und Mücken | Dickkopffliege | Blasenkopffliege
+Calliphoridae | i | Fliegen und Mücken | Schmeißfliege | Schmeißfliegen
+Tabanidae | i | Fliegen und Mücken | Bremse | Bremsen
+Asilidae | i | Fliegen und Mücken | Raubfliege | Raubfliegen
+Pyrochroidae | i | Käfer | Feuerkäfer
+Scolytinae | i | Käfer | Borkenkäfer
+Carabidae | i | Käfer | Laufkäfer
+Cerambycidae | i | Käfer | Bockkäfer
+Curculionidae | i | Käfer | Rüsselkäfer
+Chrysomelidae | i | Käfer | Blattkäfer
+Buprestidae | i | Käfer | Prachtkäfer
+Cantharidae | i | Käfer | Weichkäfer
+Staphylinidae | i | Käfer | Kurzflügler
+Pentatomidae | i | Wanzen | Baumwanze | Baumwanzen
+Reduviidae | i | Wanzen | Raubwanze | Raubwanzen
+Cicadina | i | Zikaden und Pflanzenläuse | Zikade | Zikaden, Auchenorrhyncha
+Aphidoidea | i | Zikaden und Pflanzenläuse | Blattlaus | Blattläuse
+Gryllidae | i | Heuschrecken | Grille | Grillen
+Tettigoniidae | i | Heuschrecken | Laubheuschrecke | Laubheuschrecken
+Blattodea | i | Schaben | Schabe | Schaben
+Dermaptera | i | Ohrwürmer | Ohrwurm | Ohrwürmer
+Trichoptera | i | Köcherfliegen | Köcherfliege | Köcherfliegen
+Ephemeroptera | i | Eintagsfliegen | Eintagsfliege | Eintagsfliegen
+Plecoptera | i | Steinfliegen | Steinfliege | Steinfliegen
+Raphidioptera | i | Kamelhalsfliegen | Kamelhalsfliege | Kamelhalsfliegen
+Chrysopidae | i | Netzflügler | Florfliege | Florfliegen
+Myrmeleontidae | i | Netzflügler | Ameisenjungfer | Ameisenlöwe, Ameisenjungfern
+Zygoptera | i | Libellen | Kleinlibelle | Kleinlibellen
+Anisoptera | i | Libellen | Großlibelle | Großlibellen
+Calopteryx | i | Libellen | Prachtlibelle | Prachtlibellen
+Melitaea | i | Tagfalter | Scheckenfalter
+Sphingidae | i | Nachtfalter | Schwärmer
+Geometridae | i | Nachtfalter | Spanner
+Noctuidae | i | Nachtfalter | Eulenfalter
+Sesiidae | i | Nachtfalter | Glasflügler

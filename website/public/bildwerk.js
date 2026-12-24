@@ -1,20 +1,36 @@
 // Arbeitet im Hintergrund: macht aus dem freigestellten Vogel ein Bild im Stil alter Bestimmungsbücher und misst seinen Umriss
 const klemm = (v, a, b) => v < a ? a : v > b ? b : v;
 onmessage = async e => {
-  const { nr, art, bild } = e.data; try { postMessage({ nr, ...(art === 'grenzen' ? grenzen(bild) : await tafelbild(bild)) }); } catch (f) { console.error(f); postMessage({ nr, fehler: String(f.message || f) }); } finally { bild.close?.(); }
+  const { nr, art, bild, grob } = e.data; try { postMessage({ nr, ...(art === 'grenzen' ? grenzen(bild) : await tafelbild(bild, art === 'alles', grob)) }); } catch (f) { console.error(f); postMessage({ nr, fehler: String(f.message || f) }); } finally { bild.close?.(); grob?.close?.(); }
 };
 function pixel(bild, max) { const s = Math.min(1, max / Math.max(bild.width, bild.height)), w = Math.max(1, Math.round(bild.width * s)), h = Math.max(1, Math.round(bild.height * s)), c = new OffscreenCanvas(w, h), x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(bild, 0, 0, w, h); return { w, h, d: x.getImageData(0, 0, w, h) }; }
 // Größte zusammenhängende Fläche (plus alles, was mindestens ein Achtel davon misst), damit Schnipsel nicht mitzählen
-function flecken(A, w, h, ab) {
+function flecken(A, w, h, ab, teil = 8) {
   const N = new Int32Array(w * h), g = [0], st = []; let n = 0; for (let i = 0; i < w * h; i++) { if (N[i] || A[i] < ab) continue; n++; let c = 0; st.push(i); N[i] = n; while (st.length) { const j = st.pop(), x = j % w; c++; for (const k of [x ? j - 1 : -1, x < w - 1 ? j + 1 : -1, j - w, j + w]) if (k >= 0 && k < w * h && !N[k] && A[k] >= ab) { N[k] = n; st.push(k); } } g.push(c); }
-  const m = Math.max(...g); return { N, gut: g.map((c, i) => i && c >= m / 8), m };
+  const m = Math.max(...g); return { N, gut: g.map((c, i) => i && c >= m / teil), m };
 }
-function kasten(A, w, h, ab) { const { N, gut, m } = flecken(A, w, h, ab); let a = w, b = h, c = -1, d = -1; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (gut[N[y * w + x]]) { if (x < a) a = x; if (x > c) c = x; if (y < b) b = y; if (y > d) d = y; } return { k: [a, b, c + 1, d + 1], N, gut, m }; }
+function kasten(A, w, h, ab, teil) { const { N, gut, m } = flecken(A, w, h, ab, teil); let a = w, b = h, c = -1, d = -1; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (gut[N[y * w + x]]) { if (x < a) a = x; if (x > c) c = x; if (y < b) b = y; if (y > d) d = y; } return { k: [a, b, c + 1, d + 1], N, gut, m }; }
 const deck = d => { const A = new Uint8Array(d.data.length / 4); for (let i = 0; i < A.length; i++) A[i] = d.data[i * 4 + 3]; return A; };
 function grenzen(bild) { const { w, h, d } = pixel(bild, 700), A = deck(d), { k, m } = kasten(A, w, h, 128); if (m < w * h * .0004) return { leer: 1 }; const r = Math.max(2, Math.round(Math.max(w, h) * .005)); return { kasten: [k[0] / w, k[1] / h, k[2] / w, k[3] / h], rand: k[0] < r || k[1] < r || k[2] > w - r || k[3] > h - r }; }
 
-async function tafelbild(bild) {
-  let { w, h, d } = pixel(bild, 1700); const A0 = deck(d), { k, N, gut } = kasten(A0, w, h, 60); if (k[2] <= k[0]) return { leer: 1 };
+// Abstand jedes Punktes zum nächsten Punkt mit M = 1
+function weg(M, w, h) {
+  const D = new Float32Array(w * h), q = Math.SQRT2; for (let i = 0; i < D.length; i++) D[i] = M[i] ? 0 : 1e6;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; let v = D[i]; if (x) v = Math.min(v, D[i - 1] + 1); if (y) { v = Math.min(v, D[i - w] + 1); if (x) v = Math.min(v, D[i - w - 1] + q); if (x < w - 1) v = Math.min(v, D[i - w + 1] + q); } D[i] = v; }
+  for (let y = h - 1; y >= 0; y--) for (let x = w - 1; x >= 0; x--) { const i = y * w + x; let v = D[i]; if (x < w - 1) v = Math.min(v, D[i + 1] + 1); if (y < h - 1) { v = Math.min(v, D[i + w] + 1); if (x < w - 1) v = Math.min(v, D[i + w + 1] + q); if (x) v = Math.min(v, D[i + w - 1] + q); } D[i] = v; } return D;
+}
+// Aus der Nähe nimmt das Freistellen manchmal den Ast oder Stiel mit, auf dem das Tier sitzt. Im ganzen Foto war er nicht dabei:
+// Dickes, das nur aus der Nähe dazukam, fällt weg. Dünnes bleibt, das sind Fühler, Beine und Krallen, die erst nah zu sehen sind
+function nurNah(A, w, h, grob) {
+  const s = Math.min(1, 600 / Math.max(w, h)), a = Math.max(1, Math.round(w * s)), b = Math.max(1, Math.round(h * s)), n = a * b, u = Math.max(a, b) / 1000, G = deck(pixelAuf(grob, a, b)), T = new Uint8Array(n); for (let y = 0; y < b; y++) for (let x = 0; x < a; x++) T[y * a + x] = A[Math.min(h - 1, Math.floor((y + .5) / b * h)) * w + Math.min(w - 1, Math.floor((x + .5) / a * w))] >= 60 ? 1 : 0;
+  const D = weg(G.map(v => v >= 90 ? 1 : 0), a, b), tief = weg(T.map(v => 1 - v), a, b), E = T.map((v, i) => v && D[i] > u * 22 ? 1 : 0), { N, gut } = flecken(E, a, b, 1, 1e9), dick = new Float32Array(gut.length); for (let i = 0; i < n; i++) if (N[i]) dick[N[i]] = Math.max(dick[N[i]], tief[i]);
+  if (!dick.some(v => v > u * 14)) return; const nah = weg(E.map((v, i) => v && dick[N[i]] > u * 14 ? 1 : 0), a, b);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = Math.min(b - 1, Math.floor(y / h * b)) * a + Math.min(a - 1, Math.floor(x / w * a)); if (D[i] > u * 2.5 && nah[i] < u * 28) A[y * w + x] = 0; }
+}
+function pixelAuf(bild, w, h) { const c = new OffscreenCanvas(w, h), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(bild, 0, 0, w, h); return x.getImageData(0, 0, w, h); }
+
+async function tafelbild(bild, alles, grob) {
+  let { w, h, d } = pixel(bild, 1700); const A0 = deck(d); if (grob) { nurNah(A0, w, h, grob); for (let i = 0; i < A0.length; i++) d.data[i * 4 + 3] = A0[i]; } const { k, N, gut } = kasten(A0, w, h, 60, alles ? 400 : 8); if (k[2] <= k[0]) return { leer: 1 };
   const p = 3, x0 = Math.max(0, k[0] - p), y0 = Math.max(0, k[1] - p), x1 = Math.min(w, k[2] + p), y1 = Math.min(h, k[3] + p), W = x1 - x0, H = y1 - y0, n = W * H, R = [0, 1, 2].map(() => new Float32Array(n)), A = new Float32Array(n), S = d.data;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const j = (y + y0) * w + x + x0, i = y * W + x; A[i] = gut[N[j]] || S[j * 4 + 3] < 60 ? klemm((S[j * 4 + 3] / 255 - .16) / .74, 0, 1) : 0; for (let c = 0; c < 3; c++) R[c][i] = S[j * 4 + c] / 255; }
   randfarbe(R, A, W, H); const voll = new Uint8Array(n); for (let i = 0; i < n; i++) voll[i] = A[i] > .004 ? 1 : 0;
