@@ -1,4 +1,4 @@
-// Liest Vogelname, Ort und Datum direkt aus der Bilddatei. Nichts davon verlässt den Rechner, die GPS-Daten werden nicht hochgeladen.
+// Liest Artname, Ort und Datum direkt aus der Bilddatei. Nichts davon verlässt den Rechner, die GPS-Daten werden nicht hochgeladen.
 const Lesen = (() => {
   async function exif(datei) {
     const d = new DataView(await datei.slice(0, 1 << 20).arrayBuffer()), aus = { texte: [] }; if (d.byteLength < 12 || d.getUint16(0) !== 0xffd8) return aus; let i = 2;
@@ -25,10 +25,21 @@ const Lesen = (() => {
 
   // ---------- Art erkennen ----------
   const glatt = s => ' ' + s.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z]+/g, ' ').trim() + ' ';
-  let namen = null, fuer = null;
+  let namen = null, exakt = null, fuer = null; // Alltagswörter und Vornamen, die zugleich Artnamen sind, zählen nur, wenn sie allein stehen
+  const WORTE = new Set('berge busch lila orange nase helm seide rost weide winde winden linse blei weber meier koehler latten nonne else erika iris jasmin muttern giebel gaukler eicher christi walker wein rose strobe scharte stickel garbe sode leng mandel feige raute'.split(' '));
+  function bereit() {
+    if (fuer === ALLE) return; fuer = ALLE; namen = []; exakt = new Map(); // Reihenfolge der Bereiche: Tiere gehen vor Pflanzen („Star auf Eiche“)
+    for (const a of ALLE) for (const n of new Set([a.name, a.lat, ...(a.auch || '').split(',')].map(glatt))) { const l = n.trim().length; if (l < 3) continue; const r = a.id === 'landschaft' ? 9 : 'pz'.includes(a.k) ? 2 : a.k === 'v' ? 0 : 1; if (!exakt.has(n) || exakt.get(n)[1] > r) exakt.set(n, [a.id, r]); if (r === 0 || l > 4 && !WORTE.has(n.trim())) namen.push([n, a.id, r]); }
+    namen.sort((a, b) => b[0].length - a[0].length);
+  }
+  const genau = t => { bereit(); return exakt.get(glatt(t))?.[0] || ''; };
   function artFinden(texte) {
-    if (fuer !== ALLE) { fuer = ALLE; namen = ALLE.flatMap(a => [a.name, a.lat, ...(a.auch || '').split(',')].map(n => glatt(n)).filter(n => n.trim().length > 2).map(n => [n, a.id])).sort((a, b) => b[0].length - a[0].length); }
-    for (const t of texte) { if (!t) continue; const g = glatt(t), v = namen.find(([n]) => g.includes(n)) || namen.find(([n]) => n.length > 7 && g.includes(n.slice(0, -1))); if (v) return v[1]; } return '';
+    bereit();
+    for (const t of texte) {
+      if (!t) continue; const g = glatt(t), e = exakt.get(g); if (e) return e[0]; const da = []; // längster Name zuerst; was in einem längeren steckt, zählt nicht („Kleiner Eisvogel“ ist ein Falter)
+      for (const n of namen) { const p = g.indexOf(n[0]); if (p >= 0 && !da.some(d => p >= d.p && p + n[0].length <= d.e)) da.push({ p, e: p + n[0].length, n }); }
+      if (da.length) return da.sort((a, b) => a.n[2] - b.n[2] || b.n[0].length - a.n[0].length)[0].n[1]; const v = namen.find(([n, , r]) => r < 2 && n.length > 7 && g.includes(n.slice(0, -1))); if (v) return v[1];
+    } return '';
   }
   // Kamera-Namen wie P9230497: Monat (A–C für Oktober bis Dezember) und Tag stecken drin
   function ausName(n, jahr) { const m = n.match(/^[P_]([1-9A-C])(\d\d)\d{4}/i), t = n.match(/(20\d\d)[-_.]?([01]\d)[-_.]?([0-3]\d)/); if (t) return `${t[1]}-${t[2]}-${t[3]}`; if (m && jahr && +m[2] >= 1 && +m[2] <= 31) return `${jahr}-${String(parseInt(m[1], 16)).padStart(2, '0')}-${m[2]}`; return ''; }
@@ -41,5 +52,5 @@ const Lesen = (() => {
     orte ||= fetch('daten/orte.txt').then(r => r.text()).then(t => t.split('\n').map(z => { const [n, a, b, e] = z.split('\t'); return [n, a / 1000, b / 1000, +e]; }));
     const nah = (await orte).filter(o => Math.abs(o[1] - la) < .25).map(o => [km(la, lo, o[1], o[2]) - Math.min(3, Math.log10(1 + o[3])), o[0]]).filter(o => o[0] < 22).sort((a, b) => a[0] - b[0]).slice(0, 5).map(o => o[1]); return [...new Set([...vor, ...nah])];
   }
-  return { exif, artFinden, ausName, stamm, ortFinden };
+  return { exif, artFinden, genau, ausName, stamm, ortFinden };
 })();

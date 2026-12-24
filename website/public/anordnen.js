@@ -39,7 +39,7 @@ const Anordnen = (() => {
   function setzen(F, alle, start) {
     const { X, Y, n, T } = F, aus = [];
     for (let i = 0; i < alle.length; i++) {
-      const zx = (streu(i + 1 + start, 2) * .84 + .08) * X, zy = (streu(i + 1 + start, 3) * .84 + .08) * Y; let gut = null;
+      const zx = alle.length < 2 ? X / 2 : (streu(i + 1 + start, 2) * .84 + .08) * X, zy = alle.length < 2 ? Y * .45 : (streu(i + 1 + start, 3) * .84 + .08) * Y; let gut = null;
       for (const f of alle[i]) {
         const nx = X - f.w, ny = Y - f.h; if (nx < 0 || ny < 0 || gut && f.strafe >= gut.k) continue; const zu = stoesse(T, n, f, ny), x0 = zx - f.w / 2, y0 = zy - f.h / 2; let bd = gut ? ((gut.k - f.strafe) * X) ** 2 : 1e9, bx = -1, by = 0;
         for (let y = 0; y <= ny; y++) { const dy = (y - y0) ** 2; if (dy >= bd) continue; for (let x = 0; x <= nx; x++) { if (zu[y * n + (x >> 5)] >>> (x & 31) & 1) continue; const d = dy + (x - x0) ** 2; if (d < bd) { bd = d; bx = x; by = y; } } }
@@ -66,7 +66,7 @@ const Anordnen = (() => {
     }
     return eng;
   }
-  const leisteFuer = (s, B, mob) => { const ziel = B * (mob ? .5 : .3); let best = null; for (const st of [1, 2, 5, 10, 20]) for (const n of mob ? [2, 3, 4] : [3, 4, 5]) { const w = st * n * s; if (st * s < (mob ? 38 : 46)) continue; const k = Math.abs(w - ziel); if (!best || k < best.k) best = { k, st, n, w }; } return best || { st: 20, n: 2, w: 40 * s }; };
+  const leisteFuer = (s, B, mob) => { const ziel = B * (mob ? .5 : .3); let best = null; for (const st of [.1, .2, .5, 1, 2, 5, 10, 20, 50, 100, 200]) for (const n of mob ? [2, 3, 4] : [3, 4, 5]) { const w = st * n * s; if (st * s < (mob ? 38 : 46)) continue; const k = Math.abs(w - ziel); if (!best || k < best.k) best = { k, st, n, w }; } return best || { st: 20, n: 2, w: 40 * s }; };
 
   // voegel: [{ f, w, h (cm), spiegel }], o: { B, H, fs, smin, smax, lat, cm, autor, leiste, mob }
   function verteilt(voegel, o) {
@@ -78,7 +78,7 @@ const Anordnen = (() => {
     else if (geht(lo, H)) { for (let i = 0; i < 6; i++) { const m = (lo + hi) / 2; if (geht(m, H)) lo = m; else hi = m; } s = lo * .97; }
     else { s = lo; H = Math.max(H * 1.1, fo(s).reduce((a, l) => a + l[0].flaeche, 0) * q / X / .66); while (!geht(s, H)) H *= 1.1; }
     let gut = null; for (const k of saat) { const b = bau(s, H, k); if (!b) continue; const e = lockern(b.F, b.aus, viele ? 0 : 1); if (!gut || e > gut.e) gut = { e, ...b }; }
-    if (gut) lockern(gut.F, gut.aus, ...(viele ? [2, 3] : liste.length < 7 ? [16, 9] : [6, 5]));
+    if (gut && liste.length > 1) lockern(gut.F, gut.aus, ...(viele ? [2, 3] : liste.length < 7 ? [16, 9] : [6, 5]));
     if (!gut) return verteilt(voegel, { ...o, smin: s * .94, smax: s * .94 });
     const v = {}; gut.aus.forEach((p, i) => { const f = p.f, cx = (p.x + f.bx + f.bw / 2) * q, cy = (p.y + f.by + f.bh / 2) * q; v[liste[i].id] = [cx / s, cy / s, ((p.x + f.bx) * q + f.lx - cx) / s, ((p.y + f.by) * q + f.ly - cy) / s, f.al]; });
     return { s, b: o.B / s, h: H / s, f: o.fs / s, v };

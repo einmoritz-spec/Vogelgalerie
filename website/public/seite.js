@@ -4,7 +4,7 @@ function zeigen(id) {
   vorher = document.activeElement; nr = Math.max(0, liste.findIndex(f => f.id === id)); $('schau').hidden = false; $('schau').classList.remove('pur'); document.documentElement.style.overflow = 'hidden';
   $('band').replaceChildren(...liste.map(f => { const g = neu('figure'), i = neu('img'); i.loading = 'lazy'; i.alt = ART[f.art].name; i.src = bildG(f); g.append(i); return g; })); $('band').scrollTo({ left: nr * $('band').clientWidth, behavior: 'instant' }); beschriften(); $('zu').focus({ preventScroll: true });
 }
-function beschriften() { const f = liste[nr], a = ART[f.art]; $('text').replaceChildren(neu('b', '', a.name), neu('i', '', a.lat), neu('span', '', [f.ort, f.jahr && (f.tag ? f.tag + '. ' : '') + zeittext(zeitvon(f))].filter(Boolean).join(', '))); $('vor').disabled = !nr; $('nach').disabled = nr === liste.length - 1; }
+function beschriften() { const f = liste[nr], a = ART[f.art]; $('text').replaceChildren(neu('b', '', a.name), ...(a.lat ? [neu('i', '', a.lat)] : []), neu('span', '', [f.ort, f.jahr && (f.tag ? f.tag + '. ' : '') + zeittext(zeitvon(f))].filter(Boolean).join(', '))); $('vor').disabled = !nr; $('nach').disabled = nr === liste.length - 1; }
 const blaettern = d => { const n = klemm(nr + d, 0, liste.length - 1); $('band').scrollTo({ left: n * $('band').clientWidth, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth' }); };
 const zu = () => { $('schau').hidden = true; document.documentElement.style.overflow = ''; vorher?.focus({ preventScroll: true }); };
 $('band').addEventListener('scroll', () => { const n = Math.round($('band').scrollLeft / $('band').clientWidth); if (n !== nr && liste[n]) { nr = n; beschriften(); } });
@@ -20,7 +20,7 @@ addEventListener('keydown', e => {
 function neuzeichnen(ruhig) {
   if (!document.body.classList.contains('bereit')) return;
   document.documentElement.dataset.thema = S.thema === 'auto' ? (matchMedia('(prefers-color-scheme:light)').matches ? 'hell' : 'dunkel') : S.thema;
-  liste = holen(); leiste(); if (offen) inhalt(); seite === 'tafel' ? tafel(ruhig) : wand(ruhig); dock();
+  if (klasse && !klassenDa().includes(klasse)) klasse = ''; Reich = seite === 'tafel' ? tafelKlasse() : klasse; liste = holen(); reiche(); leiste(); if (offen) inhalt(); seite === 'tafel' ? tafel(ruhig) : wand(ruhig); dock();
 }
 function geh(s, merken = true) {
   seite = s; schliess(false); gewaehlt = vogelwahl = null; zuschneiden = false; document.body.dataset.seite = s; $('bilder').hidden = s !== 'bilder'; $('tafel').hidden = s !== 'tafel';
@@ -28,7 +28,7 @@ function geh(s, merken = true) {
   scrollTo(0, 0); neuzeichnen(true); if (merken) location.hash = s === 'tafel' ? 'echte-groesse' : 'bilder';
 }
 for (const b of document.querySelectorAll('[data-geh]')) b.onclick = () => geh(b.dataset.geh);
-$('heim').onclick = () => { leeren(); geh('bilder'); };
+$('heim').onclick = () => { leeren(); klasse = ''; geh('bilder'); };
 const ausHash = () => location.hash === '#echte-groesse' ? 'tafel' : 'bilder';
 addEventListener('hashchange', () => { if (ausHash() !== seite) geh(ausHash(), false); });
 let letzte = 0; const breite = new ResizeObserver(() => { const w = document.documentElement.clientWidth; if (w !== letzte) { letzte = w; if (!Zug) neuzeichnen(true); Mess?.lege?.(); } }); breite.observe(document.body);

@@ -29,3 +29,6 @@ body:not(.bereit) :is(#kopf nav,.werkz,main){visibility:hidden}
 .mneu{justify-self:start;align-self:start;margin-left:-13px;color:var(--leise)}.mbild.zeichnen{cursor:crosshair;touch-action:none}.mkasten{position:absolute;border:2px solid #ffd54a;box-shadow:0 0 0 9999px #0007;pointer-events:none;z-index:3}.mhinweis{position:absolute;z-index:4;top:18px;left:50%;translate:-50%;background:#171716e0;color:#efece6;padding:9px 16px;border-radius:6px;pointer-events:none;white-space:nowrap}
 #fenster:focus{outline:none}
 body{min-height:100dvh}
+.artgr{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--leise);font-size:14px;margin:-8px 0 0}.artgr .tk{height:36px;padding:0 8px;margin-right:-8px;color:var(--tinte);font-size:14px}.mkopf .artgr{margin:8px 0 0}
+.quelle{color:var(--leise);font-size:13.5px;line-height:1.45}.quelle a{color:var(--tinte)}
+.artliste .op span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}.artliste .op em{flex:0 2 auto;min-width:64px}

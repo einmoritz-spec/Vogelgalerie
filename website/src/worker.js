@@ -1,3 +1,4 @@
+import { groesseLesen } from './groesse.js';
 // Private Vogel-Website. Ohne Anmeldung gibt es nur die Anmeldeseite, sonst nichts.
 const TAG = 86400, GUELTIG = 400 * TAG, SPEICHER_MAX = 7e9; // unter der kostenlosen Grenze von 10 GB bleiben
 const OFFEN = new Set(['/anmelden.css', '/anmelden.js', '/mona.woff2', '/old-standard-tt-latin-400-normal.woff2', '/symbol.svg', '/symbol-192.png', '/symbol-512.png', '/app.webmanifest', '/robots.txt']);
@@ -67,6 +68,7 @@ async function wege(req, env) {
   if (w[0] === 'art' && m === 'PUT') { const id = kennung(w[1]), t = await text(req, 4000), d = JSON.parse(t); if (d.id !== id) throw new Halt(400, 'Angaben fehlen.'); await tabellen(env); await env.DB.prepare('INSERT INTO arten (id, daten) VALUES (?1, ?2) ON CONFLICT(id) DO UPDATE SET daten = ?2').bind(id, JSON.stringify(d)).run(); return json({ ok: 1 }); }
   if (w[0] === 'frei' && m === 'POST') return freistellen(req, env);
   if (w[0] === 'holen' && m === 'GET') return holen(u.searchParams.get('u'));
+  if (w[0] === 'groesse' && m === 'GET') return json(await groesse(u.searchParams));
   if (w[0] === 'zugang' && m === 'GET') { const z = await zugang(env, true), s = await env.DB.prepare('SELECT COUNT(*) n, COALESCE(SUM(bytes), 0) b FROM fotos').first(); return json({ code: z.gastcode, passwort: !!z.besitzer, bilder: s.n, bytes: s.b, max: SPEICHER_MAX }); }
   if (w[0] === 'zugang' && m === 'POST') { const z = await zugang(env, true), c = neuerCode(); await setze(env, { gastcode: c, gast_v: z.gast_v + 1 }); stand = null; return json({ code: c }); }
   if (w[0] === 'passwort' && m === 'POST') { const { passwort = '' } = await req.json(); if (typeof passwort !== 'string' || passwort.length < 8 || passwort.length > 200) throw new Halt(400, 'Mindestens 8 Zeichen.'); const z = await zugang(env, true), salz = zufall(12); await setze(env, { besitzer: salz + '|' + await hm(env, `pw|${salz}|${passwort}`), besitzer_v: z.besitzer_v + 1 }); stand = null; return json({ ok: 1 }, 200, { 'set-cookie': await keks(env, 'b') }); }
@@ -105,4 +107,15 @@ async function freistellen(req, env) {
 async function holen(x) {
   let z; try { z = new URL(x); } catch { throw new Halt(400, 'Adresse fehlt.'); } if (z.protocol !== 'https:' || !/^(images[a-z0-9-]*\.pixieset\.com|[a-z0-9-]+\.mypixieset\.com|[a-z0-9-]+\.pixieset\.com)$/.test(z.hostname)) throw new Halt(400, 'Das geht nur mit Pixieset-Adressen.');
   const r = await fetch(z, { headers: { 'user-agent': 'Mozilla/5.0' }, redirect: 'manual' }); if (!r.ok) throw new Halt(502, 'Pixieset antwortet nicht (' + r.status + ').'); const t = r.headers.get('content-type') || ''; if (!/^(image\/(jpeg|png|webp)|text\/html)/.test(t)) throw new Halt(502, 'Kein Bild.'); return new Response(r.body, { headers: { 'content-type': t.startsWith('text') ? 'text/plain; charset=utf-8' : t, 'cache-control': 'no-store' } });
+}
+
+// Größe einer Art nachschlagen, für die keine hinterlegt ist: Artikel der deutschen Wikipedia, erst unter dem lateinischen, dann unter dem deutschen Namen
+async function groesse(q) {
+  const lat = (q.get('lat') || '').slice(0, 80), name = (q.get('name') || '').slice(0, 80), k = q.get('k') || '';
+  for (const t of [lat, name].filter(x => x.length > 2)) {
+    const r = await fetch('https://de.wikipedia.org/w/api.php?' + new URLSearchParams({ action: 'query', format: 'json', formatversion: '2', prop: 'extracts|pageprops', explaintext: '1', exsectionformat: 'plain', redirects: '1', titles: t }), { headers: { 'user-agent': 'Natur-Fotogalerie/1.0 (privat; https://natur.einmoritz.workers.dev)' }, cf: { cacheTtl: 86400, cacheEverything: true } });
+    if (!r.ok) throw new Halt(502, 'Wikipedia antwortet nicht.'); const s = (await r.json()).query?.pages?.[0]; if (!s?.extract || s.pageprops?.disambiguation !== undefined) continue;
+    if (lat && !s.extract.includes(lat.split(' ')[0])) continue; const g = groesseLesen(s.extract.slice(0, 30000), k, q.get('gruppe') || ''); if (g) return { ...g, seite: s.title }; if (t === lat) return { seite: s.title };
+  }
+  return {};
 }

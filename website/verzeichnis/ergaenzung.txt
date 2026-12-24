@@ -1,0 +1,81 @@
+# Lateinisch | Bereich | Gruppe | Name | weitere Namen
+# Steht die Art schon im Verzeichnis, kommen die Namen hier als weitere dazu; mit ! vor dem Namen wird er der Hauptname.
+Vespa crabro | i | Bienen, Wespen und Ameisen | !Hornisse | Europäische Hornisse
+Bombus terrestris | i | Bienen, Wespen und Ameisen | Erdhummel
+Anthidium manicatum | i | Bienen, Wespen und Ameisen | Gartenwollbiene | Große Wollbiene, Wollbiene
+Ammophila sabulosa | i | Bienen, Wespen und Ameisen | Gemeine Sandwespe | Sandwespe
+Apis mellifera | i | Bienen, Wespen und Ameisen | Honigbiene
+Episyrphus balteatus | i | Fliegen und Mücken | !Hainschwebfliege | Gemeine Parkschwebfliege, Winterschwebfliege
+Myathropa florea | i | Fliegen und Mücken | Totenkopfschwebfliege | Gemeine Doldenschwebfliege
+Bombylius major | i | Fliegen und Mücken | !Großer Wollschweber | Wollschweber, Hummelschweber
+Musca domestica | i | Fliegen und Mücken | Stubenfliege | Große Stubenfliege
+Libelloides coccajus | i | Netzflügler | Libellen-Schmetterlingshaft | Schmetterlingshaft
+Melolontha melolontha | i | Käfer | Maikäfer | Feldmaikäfer
+Cetonia aurata | i | Käfer | Goldglänzender Rosenkäfer | Rosenkäfer
+Rhagonycha fulva | i | Käfer | Roter Weichkäfer | Rotgelber Weichkäfer
+Geotrupes stercorarius | i | Käfer | Mistkäfer | Gemeiner Mistkäfer
+Pyrrhocoris apterus | i | Wanzen | Feuerwanze | Gemeine Feuerwanze
+Cercopis vulnerata | i | Zikaden und Pflanzenläuse | Blutzikade | Gemeine Blutzikade
+Gryllotalpa gryllotalpa | i | Heuschrecken | Maulwurfsgrille | Europäische Maulwurfsgrille
+Pieris napi | i | Tagfalter | Grünader-Weißling | Rapsweißling
+Aphantopus hyperantus | i | Tagfalter | Schornsteinfeger | Brauner Waldvogel
+Zygaena filipendulae | i | Nachtfalter | Sechsfleck-Widderchen | Gemeines Blutströpfchen, Blutströpfchen
+Tyria jacobaeae | i | Nachtfalter | Blutbär | Jakobskrautbär, Karminbär
+Cydalima perspectalis | i | Nachtfalter | Buchsbaumzünsler
+Libellula quadrimaculata | i | Libellen | Vierfleck | Vierpunktlibelle
+Libellula depressa | i | Libellen | Plattbauch | Plattbauchlibelle
+Salticus scenicus | a | Spinnentiere | Zebraspringspinne | Mauer-Zebraspringspinne, Harlekinspringspinne
+Phalangium opilio | a | Spinnentiere | Gemeiner Weberknecht
+Ixodes ricinus | a | Spinnentiere | Gemeiner Holzbock | Zecke
+Dama dama | s | Huftiere | Damhirsch | Damwild, Dammwild
+Cervus elaphus | s | Huftiere | Rothirsch | Hirsch, Rotwild
+Capreolus capreolus | s | Huftiere | Reh | Rehwild, Rehbock, Rehkitz
+Capra ibex | s | Huftiere | Alpensteinbock | Steinbock
+Rupicapra rupicapra | s | Huftiere | !Gämse | Gams
+Marmota marmota | s | Nagetiere | Murmeltier
+Vulpes vulpes | s | Raubtiere | Fuchs
+Erinaceus europaeus | s | Insektenfresser | Igel
+Meles meles | s | Raubtiere | Dachs
+Castor fiber | s | Nagetiere | Biber
+Ondatra zibethicus | s | Nagetiere | Bisam
+Hyla arborea | r | Amphibien | Laubfrosch | Europäischer Laubfrosch
+Lacerta bilineata | r | Reptilien | Westliche Smaragdeidechse | Smaragdeidechse
+Trachemys scripta | r | Reptilien | Nordamerikanische Buchstaben-Schmuckschildkröte | Rotwangen-Schmuckschildkröte, Gelbwangen-Schmuckschildkröte
+Cepaea nemoralis | w | Schnecken | Hain-Bänderschnecke | Schwarzmündige Bänderschnecke
+Cepaea hortensis | w | Schnecken | Garten-Bänderschnecke | Weißmündige Bänderschnecke
+Trifolium pratense | p | Hülsenfrüchtler | Rotklee | Wiesenklee
+Trifolium repens | p | Hülsenfrüchtler | Weißklee
+Triticum aestivum | p | Süßgräser | Weizen
+Boletus edulis | z | Pilze | Steinpilz | Fichtensteinpilz
+Coprinus comatus | z | Pilze | Schopf-Tintling | Spargelpilz
+Coenagrion | i | Libellen | Azurjungfer | Azurjungfern
+Sympetrum | i | Libellen | Heidelibelle | Heidelibellen
+Odonata | i | Libellen | Libelle | Libellen
+Polistes | i | Bienen, Wespen und Ameisen | Feldwespe | Feldwespen
+Bombus | i | Bienen, Wespen und Ameisen | Hummel | Hummeln
+Anthophila | i | Bienen, Wespen und Ameisen | Wildbiene | Biene, Bienen, Wildbienen
+Vespidae | i | Bienen, Wespen und Ameisen | Wespe | Wespen
+Formicidae | i | Bienen, Wespen und Ameisen | Ameise | Ameisen
+Syrphidae | i | Fliegen und Mücken | Schwebfliege | Schwebfliegen
+Brachycera | i | Fliegen und Mücken | Fliege | Fliegen
+Nematocera | i | Fliegen und Mücken | Mücke | Mücken
+Tipulidae | i | Fliegen und Mücken | Schnake | Schnaken
+Coccinellidae | i | Käfer | Marienkäfer
+Coleoptera | i | Käfer | Käfer
+Heteroptera | i | Wanzen | Wanze | Wanzen
+Orthoptera | i | Heuschrecken | Heuschrecke | Heuschrecken
+Chorthippus | i | Heuschrecken | Grashüpfer
+Papilionoidea | i | Tagfalter | Tagfalter | Schmetterling, Schmetterlinge
+Polyommatinae | i | Tagfalter | Bläuling | Bläulinge
+Hesperiidae | i | Tagfalter | Dickkopffalter
+Zygaena | i | Nachtfalter | Widderchen
+Heterocera | i | Nachtfalter | Nachtfalter
+Araneae | a | Spinnentiere | Spinne | Spinnen
+Opiliones | a | Spinnentiere | Weberknecht | Weberknechte
+Chiroptera | s | Fledermäuse | Fledermaus | Fledermäuse
+Fungi | z | Pilze | Pilz | Pilze
+Polypodiopsida | p | Farne | Farn | Farne
+Bryophyta | p | Moose | Moos | Moose
+Magnolia | p | Weitere Pflanzen | Magnolie | Magnolien
+Tulipa | p | Liliengewächse | Tulpe | Tulpen
+Viola × wittrockiana | p | Veilchengewächse | Garten-Stiefmütterchen | Stiefmütterchen

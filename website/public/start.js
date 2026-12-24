@@ -1,7 +1,7 @@
 // Angaben laden, dann loslegen
 let geladen = 0;
 async function laden() {
-  const [d, alle] = await Promise.all([api('daten'), ALLE.length ? null : fetch('daten/arten.json').then(r => r.json())]); ROLLE = d.rolle; geladen = Date.now(); if (alle) laden.alle = alle;
+  const [d, alle] = await Promise.all([api('daten'), ALLE.length ? null : fetch('daten/arten.json').then(r => r.json())]); ROLLE = d.rolle; geladen = Date.now(); if (alle) laden.alle = alle; laden.arten = d.arten; gesichert.clear(); for (const a of d.arten) gesichert.add(a.id);
   datenSetzen({ fotos: d.fotos, arten: d.arten, alle: laden.alle }); Speicher.laden(d.stand); datenSetzen({});
 }
 (async () => {

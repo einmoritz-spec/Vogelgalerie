@@ -1,7 +1,4 @@
-// Tafel „Echte Größe“: alles in cm, ein Maßstab für alle Vögel
-const HALTUNG = .95; // sitzende Vögel sind etwas kürzer als die gestreckt gemessene Körperlänge
-const TEILE = { koerper: 'Ganzer Vogel', rumpf: 'Kopf bis Schwanzansatz', fluegel: 'Flügel', schwanz: 'Schwanz', schnabel: 'Schnabel', lauf: 'Lauf' };
-const teilcm = (a, t, k = mitte(a)) => t === 'koerper' ? k * HALTUNG : t === 'rumpf' ? k - a.teile.schwanz - a.teile.schnabel * .8 : a.teile[t] * k / mitte(a);
+// Tafel „Echte Größe“: alles in cm, ein Maßstab für alles auf dem Blatt
 const linie = p => p.slice(1).reduce((s, q, i) => s + Math.hypot(q[0] - p[i][0], q[1] - p[i][1]), 0);
 const messung = f => f.mess;
 const jecm = (f, m = messung(f)) => linie(m.p) / teilcm(ART[f.art], m.teil, m.k) * (1 + (m.fein || 0) / 100);
@@ -17,7 +14,7 @@ function tauschen(alt, neu) { if (alt === neu) return; aendern(s => { const a = 
 let Blatt = { s: 1, rand: 0, P: null, name: '' }, vogelwahl = null; const voegel = new Map(), gelegt = new Map();
 function belegung() {
   const da = new Set(FOTOS.filter(f => passt(f)).map(f => f.art));
-  return ARTEN.filter(a => da.has(a.id)).flatMap(a => tafelfotos(a).map(f => { const [w, h] = mitMass(f); return { id: f.id, um: f.um, cm: mitte(a), f, a, w, h, spiegel: !!S.tafel.spiegel[f.id], zusatz: f.zusatz ? ', ' + f.zusatz : '' }; }));
+  return ARTEN.filter(a => da.has(a.id) && imReich(a)).flatMap(a => tafelfotos(a).map(f => { const [w, h] = mitMass(f); return { id: f.id, um: f.um, cm: mitte(a), f, a, w, h, spiegel: !!S.tafel.spiegel[f.id], zusatz: f.zusatz ? ', ' + f.zusatz : '' }; }));
 }
 // Das Anordnen läuft nebenher, damit bei vielen Vögeln nichts stockt
 let rechner = null, offenes = null; const gescheitert = new Set();
@@ -30,8 +27,8 @@ let Zieht = false;
 function tafel(ruhig) {
   const R = $('blatt'), W = R.clientWidth; if (W < 50) return; const mob = innerWidth <= 900, l = belegung(), T = S.tafel, name = (mob ? 'h' : 'b') + (T.lage === 'reihe' ? 'r' : '') + auswahlname();
   const frei = mob ? innerHeight * 1.45 : Math.max(380, innerHeight - R.getBoundingClientRect().top - scrollY - 42), viele = l.length > 26; R.classList.toggle('ruhig', !!ruhig || !voegel.size);
-  if (!l.length) { voegel.clear(); const p = neu('p', 'keine', gefiltert() ? 'Kein Vogel in dieser Auswahl.' : 'Hier ist noch kein Vogel gemessen.'), b = neu('button', '', gefiltert() ? 'Alle zeigen' : 'Vögel auswählen'); b.onclick = () => { if (gefiltert()) { leeren(); neuzeichnen(); } else { umschalten(true); auf('voegel', $('k-edit')); } }; if (gefiltert() || besitzer()) p.append(b); R.style.height = '340px'; R.replaceChildren(p); Blatt = { P: null }; return; }
-  const o = { B: W, H: frei, mob, lat: T.lat, cm: T.cm, leiste: T.leiste, autor: !mob, fs: mob ? (W < 600 ? 15 : 18) : klemm(W / (viele ? 88 : 76), 14, viele ? 18 : 23), smin: Math.max(...[(mob ? 40 : 52) / Math.min(...l.map(v => Math.max(v.w, v.h)))]), smax: Math.min(mob ? 16 : 26, Math.min(...l.map(v => jecm(v.f))) * 3) };
+  if (!l.length) { voegel.clear(); const p = neu('p', 'keine', gefiltert() ? 'Nichts in dieser Auswahl.' : 'Hier ist noch nichts gemessen.'), b = neu('button', '', gefiltert() ? 'Alle zeigen' : KLASSEN[Reich] + ' auswählen'); b.onclick = () => { if (gefiltert()) { leeren(); neuzeichnen(); } else { umschalten(true); auf('voegel', $('k-edit')); } }; if (gefiltert() || besitzer()) p.append(b); R.style.height = '340px'; R.replaceChildren(p); Blatt = { P: null }; return; }
+  const o = { B: W, H: frei, mob, lat: T.lat, cm: T.cm, leiste: T.leiste, autor: !mob, fs: mob ? (W < 600 ? 15 : 18) : klemm(W / (viele ? 88 : 76), 14, viele ? 18 : 23), smin: Math.max(...[(mob ? 40 : 52) / Math.min(...l.map(v => Math.max(v.w, v.h)))]), smax: Math.min(Math.max(mob ? 16 : 26, (mob ? 170 : 330) / Math.max(...l.map(v => Math.max(v.w, v.h)))), Math.min(...l.map(v => jecm(v.f))) * 3) };
   for (const v of l) v.schild = Anordnen.schild(v.a, { ...o, zusatz: v.zusatz });
   let P = T.fest[name];
   if (P) { const neue = l.filter(v => !P.v[v.id]); if (neue.length) { const fs = P.f * W / P.b; for (const v of l) v.schild = Anordnen.schild(v.a, { ...o, fs, zusatz: v.zusatz }); P = Anordnen.nachsetzen(P, l.filter(v => P.v[v.id]), neue, o); } }
@@ -43,7 +40,7 @@ function tafel(ruhig) {
     if (!e) { e = { b: neu('button', 'v'), t: neu('div', 'bz') }; const i = neu('img');  i.alt = a.name; i.draggable = false; e.b.append(i); e.b.dataset.id = id; voegel.set(id, e); R.append(e.b, e.t); }
     const { b, t } = e; if (e.t0 !== f.t) { b.firstChild.src = bildT(f); e.t0 = f.t; } b.className = 'v' + (bearbeiten && vogelwahl === id ? ' dran' : ''); b.firstChild.style.transform = v.spiegel ? 'scaleX(-1)' : ''; const by = p[3] ?? v.h / 2 + P.f * .3;
     b.style.cssText = `left:${rand + (p[0] - v.w / 2) * s}px;top:${(p[1] - v.h / 2) * s}px;width:${v.w * s}px;height:${v.h * s}px;z-index:${1 + T.vorn.indexOf(id) + 1}`;
-    t.className = 'bz ' + p[4]; t.replaceChildren(document.createTextNode(a.name)); if (T.lat) { const m = neu('em', '', a.lat); m.append(neu('span', '', ' ' + a.autor + v.zusatz)); t.append(m); } if (T.cm) t.append(neu('small', '', laenge(a)));
+    t.className = 'bz ' + p[4]; t.replaceChildren(document.createTextNode(a.name)); if (T.lat) { const m = neu('em', '', a.lat); if (a.autor || v.zusatz) m.append(neu('span', '', ' ' + a.autor + v.zusatz)); t.append(m); } if (T.cm) t.append(neu('small', '', laenge(a)));
     t.style.cssText = `left:${rand + (p[0] + p[2]) * s}px;top:${(p[1] + by) * s}px;z-index:${40}`;
     const hin = () => { if (bearbeiten) return; leeren(); wahl.art.add(a.id); geh('bilder'); }; b.onclick = hin; t.onclick = hin; b.onpointerdown = bearbeiten ? x => schieben(x, v, 'pos', b, t) : null; t.onpointerdown = bearbeiten ? x => schieben(x, v, 'bez', b, t) : null;
     b.onkeydown = bearbeiten ? x => { if (x.key === 'Enter' || x.key === ' ') { x.preventDefault(); vogelwahl = id; tafel(true); dock(); } } : null;
@@ -51,8 +48,8 @@ function tafel(ruhig) {
   for (const [id, e] of voegel) if (!da.has(id)) { voegel.delete(id); for (const x of [e.b, e.t]) { x.classList.add('fort'); setTimeout(() => x.remove(), ruhig ? 0 : 260); } }
   R.querySelector('.mst')?.remove(); R.querySelector('.keine')?.remove();
   if (T.leiste) {
-    const m = neu('div', 'mst'), { st, n } = Anordnen.leisteFuer(s, W, mob), u = st * s, k = fs * .72; m.style.cssText = `left:${W / 2}px;top:${P.h * s - k * 2.2}px`;
-    m.innerHTML = `<svg width="${n * u}" height="${k * 1.6}" stroke-width="1">${Array.from({ length: n }, (_, i) => `<rect x="${i * u}" y="0" width="${u}" height="${k * .3}" fill="${i % 2 ? 'none' : '#3a2c1c'}"/>`).join('')}${Array.from({ length: n + 1 }, (_, i) => `<text x="${i * u}" y="${k * 1.35}" text-anchor="middle" fill="#3a2c1c" stroke="none">${i * st}${i === n ? ' cm' : ''}</text>`).join('')}</svg>`; R.append(m);
+    const m = neu('div', 'mst'), { st, n } = Anordnen.leisteFuer(s, W, mob), u = st * s, k = fs * .72, [fk, eh] = st * n < 2 ? [10, 'mm'] : st >= 50 ? [.01, 'm'] : [1, 'cm']; m.style.cssText = `left:${W / 2}px;top:${P.h * s - k * 2.2}px`;
+    m.innerHTML = `<svg width="${n * u}" height="${k * 1.6}" stroke-width="1">${Array.from({ length: n }, (_, i) => `<rect x="${i * u}" y="0" width="${u}" height="${k * .3}" fill="${i % 2 ? 'none' : '#3a2c1c'}"/>`).join('')}${Array.from({ length: n + 1 }, (_, i) => `<text x="${i * u}" y="${k * 1.35}" text-anchor="middle" fill="#3a2c1c" stroke="none">${zahlDe(i * st * fk)}${i === n ? ' ' + eh : ''}</text>`).join('')}</svg>`; R.append(m);
   }
 }
 // Sobald etwas von Hand verschoben wird, bleibt diese Tafel genau so liegen

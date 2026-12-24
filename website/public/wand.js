@@ -117,7 +117,7 @@ function wand(ruhig) {
   for (const [id, k] of kacheln) if (!da.has(id)) { k.classList.add('weg'); k._b.tabIndex = -1; }
   W.querySelectorAll('.gk').forEach(e => e.remove()); for (const g of Lage.koepfe) { const h = neu('h2', 'gk', g.t); h.style.transform = `translate(${g.x}px,${g.y}px)`; W.append(h); }
   W.style.height = Math.max(0, Lage.hoehe) + 'px'; $('leer').hidden = liste.length > 0; if (!liste.length) { const f = gefiltert(); $('leer').firstChild.textContent = f ? 'Dazu gibt es noch keine Bilder.' : 'Noch keine Bilder.'; $('alle').hidden = !f && !besitzer(); $('alle').textContent = f ? 'Alle zeigen' : 'Hochladen'; $('alle').onclick = () => { if (gefiltert()) { leeren(); neuzeichnen(); } else hochladenAuf(); }; }
-  const T = $('titel'); T.hidden = wahl.art.size !== 1; if (!T.hidden) { const a = ART[[...wahl.art][0]]; T.replaceChildren(neu('h1', '', a.name), neu('p', '', a.lat)); }
+  const T = $('titel'); T.hidden = wahl.art.size !== 1; if (!T.hidden) { const a = ART[[...wahl.art][0]]; T.replaceChildren(neu('h1', '', a.name), ...(a.lat ? [neu('p', '', a.lat)] : [])); }
 }
 
 // ---------- Anordnen ----------
