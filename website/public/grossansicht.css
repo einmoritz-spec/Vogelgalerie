@@ -1,0 +1,6 @@
+/* Zoom in der Großansicht */
+#schau{touch-action:pan-x}#schau.nah{touch-action:none}#band figure{overflow:hidden}#band{user-select:none;-webkit-user-select:none}#band img.weich{transition:transform .25s ease-out}
+#schau.nah #band{overflow:hidden;cursor:grab}#schau.greift #band{cursor:grabbing}
+#text .gesch p{touch-action:pan-y}#schau.nah #text *{pointer-events:none}
+#schau.nah :is(#text,#vor,#nach,#aendern,#herz){opacity:0;pointer-events:none}#schau.nah #zu{opacity:.9;background:#0008;border-radius:50%;color:#fff}
+@media(prefers-reduced-motion:reduce){#band img.weich{transition:none}}

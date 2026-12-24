@@ -27,7 +27,7 @@ with sync_playwright() as p:
         g.click('#wand .k .bild');g.wait_for_timeout(500);s(g,n+'-gast-gross')
         ok(n+': Bild groß geladen, Stift fehlt',g.evaluate("$('band').children[nr].firstChild.naturalWidth>0&&getComputedStyle($('aendern')).display==='none'"))
         ok(n+': Rechtsklick gesperrt',g.evaluate("['#wand .bild','#band figure','#band img'].every(q=>!document.querySelector(q).dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true})))"))
-        g.click('#band',position={'x':b_//2,'y':h//2});ok(n+': Antippen blendet Schrift aus',g.evaluate("$('schau').classList.contains('pur')"))
+        g.click('#band',position={'x':b_//2,'y':h//2});g.wait_for_timeout(500);ok(n+': Antippen blendet Schrift aus',g.evaluate("$('schau').classList.contains('pur')"))
         g.evaluate('zu()')
     c,g=gaeste['pc'];ok('Gast bekommt keine Koordinaten',g.evaluate("api('daten').then(d=>d.fotos.length>0&&!d.fotos.some(f=>'wo' in f))"));fid=g.evaluate('FOTOS[0].id');adr=g.evaluate('bildG(FOTOS[0])')
     ok('Strg+S gesperrt',g.evaluate("!document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'s',ctrlKey:true,bubbles:true,cancelable:true}))"))

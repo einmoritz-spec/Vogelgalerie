@@ -2,17 +2,18 @@
 const HASH = { bilder: 'bilder', tafel: 'echte-groesse', plakat: 'plakate' };
 let nr = 0, vorher = null;
 // aus = andere Bilder als die der Wand, etwa von der Bühne
-function zeigen(id, aus) {
-  if (aus) liste = aus;
+// stumm = ohne neuen Schritt im Verlauf
+function zeigen(id, aus, stumm) {
+  if (aus) liste = aus; if ($('schau').hidden && !stumm) fotoSchritt(id); zoomAus();
   vorher = document.activeElement; nr = Math.max(0, liste.findIndex(f => f.id === id)); $('schau').hidden = false; $('schau').classList.remove('pur'); document.documentElement.style.overflow = 'hidden';
-  $('band').replaceChildren(...liste.map(f => { const g = neu('figure'), i = neu('img'); i.loading = 'lazy'; i.alt = ART[f.art].name; i.sizes = `min(100vw, ${Math.round(f.w / f.h * 1000) / 10}vh)`; i.srcset = bildSatz(f); g.append(i); return g; })); $('band').scrollTo({ left: nr * $('band').clientWidth, behavior: 'instant' }); beschriften(); $('zu').focus({ preventScroll: true });
+  $('band').replaceChildren(...liste.map(f => { const g = neu('figure'), i = neu('img'); i.loading = 'lazy'; i.draggable = false; i.alt = ART[f.art].name; i.sizes = `min(100vw, ${Math.round(f.w / f.h * 1000) / 10}vh)`; i.srcset = bildSatz(f); g.append(i); return g; })); $('band').scrollTo({ left: nr * $('band').clientWidth, behavior: 'instant' }); beschriften(); $('zu').focus({ preventScroll: true });
 }
 function beschriften() { const f = liste[nr], a = ART[f.art]; $('text').replaceChildren(neu('b', '', a.name), ...(a.lat ? [neu('i', '', a.lat)] : []), neu('span', '', [f.ort, f.jahr && (f.tag ? f.tag + '. ' : '') + zeittext(zeitvon(f))].filter(Boolean).join(', '))); $('vor').disabled = !nr; $('nach').disabled = nr === liste.length - 1; geschichteZeigen(f); herzSchau(); }
-const blaettern = d => { const n = klemm(nr + d, 0, liste.length - 1); $('band').scrollTo({ left: n * $('band').clientWidth, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth' }); };
-const zu = () => { $('schau').hidden = true; liste = holen(); document.documentElement.style.overflow = ''; vorher?.focus({ preventScroll: true }); };
+const blaettern = d => { zoomAus(); const n = klemm(nr + d, 0, liste.length - 1); $('band').scrollTo({ left: n * $('band').clientWidth, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth' }); };
+const zuklappen = () => { zoomAus(); $('schau').hidden = true; liste = holen(); document.documentElement.style.overflow = ''; vorher?.focus({ preventScroll: true }); };
+const zu = dann => { zuklappen(); fotoSchrittWeg(dann); }; // dann = was danach kommt, etwa eine andere Seite öffnen
 $('band').addEventListener('scroll', () => { const n = Math.round($('band').scrollLeft / $('band').clientWidth); if (n !== nr && liste[n]) { nr = n; beschriften(); } });
-$('zu').onclick = zu; $('aendern').onclick = () => fotoAendern(liste[nr]); $('vor').onclick = () => blaettern(-1); $('nach').onclick = () => blaettern(1);
-$('band').onclick = () => $('schau').classList.toggle('pur'); // Antippen blendet die Schrift aus und ein
+$('zu').onclick = () => zu(); $('aendern').onclick = () => fotoAendern(liste[nr]); $('vor').onclick = () => blaettern(-1); $('nach').onclick = () => blaettern(1);
 addEventListener('keydown', e => {
   if ($('fenster') || hochAn && e.key !== 'Escape') return; if (hochAn) return hochladenZu();
   if (!$('schau').hidden) { if (e.key === 'Escape') zu(); if (e.key === 'ArrowLeft') { e.preventDefault(); blaettern(-1); } if (e.key === 'ArrowRight') { e.preventDefault(); blaettern(1); } return; }

@@ -22,6 +22,7 @@ python3 website/pruefen/qualitaet.py   # Qualitätsstufen, Speicheranzeige, Uplo
 python3 website/pruefen/freigabe.py # nach seite.py: Freigabe-Links und was Gäste dürfen
 python3 website/pruefen/sicherung.py   # Papierkorb, ZIP-Sicherung (nach seite.py)
 python3 website/pruefen/herzen.py      # Herzen von Gästen (nach seite.py)
+python3 website/pruefen/grossansicht.py # Großansicht: Zurück, Zoom, kein Original für Gäste (nach seite.py)
 python3 website/pruefen/buehne.py      # Bühne auf der Startseite (nach seite.py)
 python3 website/pruefen/geschichten.py  # Geschichten zu Bildern (nach seite.py)
 python3 website/pruefen/auswahl.py     # Links für eine Auswahl (nach buehne.py)
