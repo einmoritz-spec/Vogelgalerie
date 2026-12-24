@@ -1,0 +1,11 @@
+// Zugang: Code für Familie und Freunde, eigenes Passwort, Speicher
+let Zugang = null;
+function kontoTeile() {
+  const raus = neu('button', 'tk'); raus.textContent = 'Abmelden'; raus.onclick = async () => { await api('abmelden', { method: 'POST' }).catch(() => { }); location.replace('/'); }; const d = neu('div', 'konto'); if (!besitzer()) { d.append(raus); return [d]; }
+  if (!Zugang) { api('zugang').then(z => { Zugang = z; if (offen === 'ansicht') inhalt(); }).catch(() => { }); return []; } let sicher = false;
+  const code = neu('div', 'code', Zugang.code.replace(/(.{4})/, '$1 ')), teilen = neu('button', 'tk'), neuer = neu('button', 'tk', 'Neuer Code'), pw = neu('button', 'tk', Zugang.passwort ? 'Passwort ändern' : 'Passwort festlegen'); teilen.innerHTML = I.teilen; teilen.append(neu('span', '', 'Link teilen'));
+  teilen.onclick = async () => { const url = location.origin + '/#code=' + Zugang.code; if (navigator.share) { try { await navigator.share({ title: 'Moritz Müller, Vögel', url }); return; } catch (e) { if (e.name === 'AbortError') return; } } await navigator.clipboard.writeText(url); melden('Link kopiert.'); };
+  neuer.onclick = async () => { if (!sicher) { sicher = true; neuer.textContent = 'Alle anderen abmelden?'; return; } try { Zugang.code = (await jpost('zugang', {})).code; inhalt(); } catch (e) { melden(e.message); } }; pw.onclick = passwortFenster; const r1 = neu('div', 'kz'), r2 = neu('div', 'kz'); r1.append(teilen, neuer); r2.append(pw, raus); const gb = v => zahlDe(v / 1e9, 2) + ' GB';
+  d.append(neu('h3', '', 'Zugang für Familie und Freunde'), code, r1, neu('h3', '', 'Dein Zugang'), r2, neu('p', 'speicher', `${Zugang.bilder} Bilder, ${gb(Zugang.bytes)} von ${gb(Zugang.max)}`)); return [d];
+}
+function passwortFenster() { const [a, p] = zeileFeld('Neues Passwort', 'password'), [b, q] = zeileFeld('Noch einmal', 'password'); p.autocomplete = q.autocomplete = 'new-password'; const f = fenster('Dein Passwort', a, b, knopfreihe(['Später', () => f.close()], ['Speichern', async () => { if (p.value.length < 8) return melden('Mindestens 8 Zeichen.'); if (p.value !== q.value) return melden('Die beiden sind nicht gleich.'); try { await jpost('passwort', { passwort: p.value }); Zugang = null; f.close(); melden('Gespeichert.'); } catch (e) { melden(e.message); } }, 'ja'])); p.focus(); }

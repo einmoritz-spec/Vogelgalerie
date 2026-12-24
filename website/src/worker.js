@@ -1,0 +1,108 @@
+// Private Vogel-Website. Ohne Anmeldung gibt es nur die Anmeldeseite, sonst nichts.
+const TAG = 86400, GUELTIG = 400 * TAG, SPEICHER_MAX = 7e9; // unter der kostenlosen Grenze von 10 GB bleiben
+const OFFEN = new Set(['/anmelden.css', '/anmelden.js', '/mona.woff2', '/old-standard-tt-latin-400-normal.woff2', '/symbol.svg', '/symbol-192.png', '/symbol-512.png', '/app.webmanifest', '/robots.txt']);
+const enc = new TextEncoder();
+class Halt extends Error { constructor(status, text) { super(text); this.status = status; } }
+const json = (d, status = 200, h = {}) => new Response(typeof d === 'string' ? d : JSON.stringify(d), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...h } });
+const b64 = a => btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const zufall = n => b64(crypto.getRandomValues(new Uint8Array(n)));
+
+export default {
+  async fetch(req, env) {
+    let r; try { r = await wege(req, env); } catch (e) { if (!(e instanceof Halt)) console.error(e.stack || e); r = json({ fehler: e instanceof Halt ? e.message : 'Da ist etwas schiefgegangen.' }, e.status || 500); }
+    const h = new Headers(r.headers); h.set('x-robots-tag', 'noindex, nofollow, noarchive, noimageindex'); h.set('referrer-policy', 'no-referrer'); h.set('x-content-type-options', 'nosniff'); h.set('strict-transport-security', 'max-age=31536000');
+    if ((h.get('content-type') || '').includes('text/html')) { h.set('cache-control', 'no-cache'); h.set('vary', 'cookie'); h.set('content-security-policy', "default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; worker-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"); }
+    return new Response(r.body, { status: r.status, headers: h });
+  }
+};
+
+// ---------- Zugang ----------
+let bereit = null, stand = null, standZeit = 0;
+const tabellen = env => bereit ||= env.DB.batch([
+  'CREATE TABLE IF NOT EXISTS fotos (id TEXT PRIMARY KEY, daten TEXT NOT NULL, angelegt INTEGER NOT NULL, bytes INTEGER NOT NULL DEFAULT 0)',
+  'CREATE TABLE IF NOT EXISTS arten (id TEXT PRIMARY KEY, daten TEXT NOT NULL)',
+  'CREATE TABLE IF NOT EXISTS werte (name TEXT PRIMARY KEY, wert TEXT NOT NULL)'
+].map(s => env.DB.prepare(s))).catch(e => { bereit = null; throw e; });
+async function zugang(env, frisch) {
+  if (stand && !frisch && Date.now() - standZeit < 60000) return stand; await tabellen(env);
+  const z = Object.fromEntries((await env.DB.prepare("SELECT name, wert FROM werte WHERE name IN ('gastcode','gast_v','besitzer','besitzer_v')").all()).results.map(r => [r.name, r.wert]));
+  if (!z.gastcode) { z.gastcode = neuerCode(); await setze(env, { gastcode: z.gastcode }); }
+  stand = { gastcode: z.gastcode, gast_v: +(z.gast_v || 1), besitzer: z.besitzer || '', besitzer_v: +(z.besitzer_v || 1) }; standZeit = Date.now(); return stand;
+}
+const setze = async (env, o) => { await tabellen(env); await env.DB.batch(Object.entries(o).map(([n, w]) => env.DB.prepare('INSERT INTO werte (name, wert) VALUES (?1, ?2) ON CONFLICT(name) DO UPDATE SET wert = ?2').bind(n, String(w)))); };
+// Ohne verwechselbare Zeichen (0/O, 1/I/L)
+function neuerCode() { const Z = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let s = ''; while (s.length < 8) { const b = crypto.getRandomValues(new Uint8Array(1))[0]; if (b < Z.length * 8) s += Z[b % Z.length]; } return s; }
+const hm = async (env, t) => { if (!env.SCHLUESSEL) throw new Halt(503, 'Die Seite wird gerade eingerichtet.'); const k = await crypto.subtle.importKey('raw', enc.encode(env.SCHLUESSEL), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']); return b64(await crypto.subtle.sign('HMAC', k, enc.encode(t))); };
+const gleich = async (env, a, b) => await hm(env, 'vgl|' + a) === await hm(env, 'vgl|' + b);
+async function keks(env, rolle) { const z = await zugang(env, true), t = `${rolle}.${rolle === 'b' ? z.besitzer_v : z.gast_v}.${Math.floor(Date.now() / 1000)}`; return `__Host-vogel=${t}.${await hm(env, 'keks|' + t)}; Path=/; Max-Age=${GUELTIG}; HttpOnly; Secure; SameSite=Lax`; }
+async function werIstDa(req, env) {
+  const m = (req.headers.get('cookie') || '').match(/(?:^|;\s*)__Host-vogel=(([bg])\.(\d+)\.(\d+))\.([\w-]+)/); if (!m) return null; if (await hm(env, 'keks|' + m[1]) !== m[5] || +m[4] + GUELTIG < Date.now() / 1000) return null;
+  const z = await zugang(env); return +m[3] === (m[2] === 'b' ? z.besitzer_v : z.gast_v) ? { rolle: m[2], alt: Date.now() / 1000 - m[4] } : null;
+}
+async function anmelden(req, env) {
+  const { success } = await env.GRENZE.limit({ key: req.headers.get('cf-connecting-ip') || 'x' }); if (!success) throw new Halt(429, 'Zu viele Versuche. Warte eine Minute.');
+  const { code = '', start = '' } = await req.json(), z = await zugang(env, true); let rolle = null;
+  if (start) { if (env.START && !z.besitzer && await gleich(env, start, env.START)) rolle = 'b'; else throw new Halt(403, 'Dieser Link gilt nicht mehr.'); }
+  else if (typeof code === 'string' && code) { if (await gleich(env, code.toUpperCase().replace(/[\s-]/g, ''), z.gastcode)) rolle = 'g'; else if (z.besitzer) { const [salz, h] = z.besitzer.split('|'); if (await hm(env, `pw|${salz}|${code}`) === h) rolle = 'b'; } }
+  if (!rolle) throw new Halt(403, 'Der Code stimmt nicht.'); return json({ rolle }, 200, { 'set-cookie': await keks(env, rolle) });
+}
+
+// ---------- Wege ----------
+async function wege(req, env) {
+  const u = new URL(req.url), p = u.pathname, m = req.method;
+  if (m !== 'GET' && m !== 'HEAD' && req.headers.get('origin') !== u.origin) throw new Halt(403, 'Nicht erlaubt.');
+  if (p === '/api/anmelden' && m === 'POST') return anmelden(req, env); if (OFFEN.has(p)) return env.ASSETS.fetch(req);
+  const wer = await werIstDa(req, env);
+  if (!wer) { if (p.startsWith('/api/') || p.startsWith('/bild/')) throw new Halt(401, 'Bitte neu anmelden.'); return /text\/html/.test(req.headers.get('accept') || '') || p === '/' ? env.ASSETS.fetch(new Request(u.origin + '/anmelden', req)) : new Response('', { status: 404 }); }
+  if (p.startsWith('/bild/')) return bild(req, env, p); if (!p.startsWith('/api/')) return env.ASSETS.fetch(req);
+  const b = wer.rolle === 'b', w = p.slice(5).split('/'), nurB = () => { if (!b) throw new Halt(403, 'Das geht nur mit deinem eigenen Zugang.'); };
+  if (w[0] === 'daten' && m === 'GET') { const r = await daten(env, b); if (wer.alt > 30 * TAG) r.headers.append('set-cookie', await keks(env, wer.rolle)); return r; }
+  if (w[0] === 'abmelden' && m === 'POST') return json({ ok: 1 }, 200, { 'set-cookie': '__Host-vogel=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax' });
+  if (w[0] === 'stand' && m === 'GET') return json(await wert(env, 'stand') || 'null');
+  nurB();
+  if (w[0] === 'stand' && m === 'PUT') { const t = await text(req, 900000); JSON.parse(t); await setze(env, { stand: t }); return json({ ok: 1 }); }
+  if (w[0] === 'foto' && m === 'PUT') { const id = kennung(w[1]), t = await text(req, 30000), d = JSON.parse(t); if (d.id !== id || !d.art) throw new Halt(400, 'Angaben fehlen.'); await tabellen(env); await env.DB.prepare('INSERT INTO fotos (id, daten, angelegt) VALUES (?1, ?2, ?3) ON CONFLICT(id) DO UPDATE SET daten = ?2').bind(id, JSON.stringify(d), Date.now()).run(); return json({ ok: 1 }); }
+  if (w[0] === 'foto' && m === 'DELETE') { const id = kennung(w[1]), l = await env.BILDER.list({ prefix: `b/${id}/` }); if (l.objects.length) await env.BILDER.delete(l.objects.map(o => o.key)); await env.DB.prepare('DELETE FROM fotos WHERE id = ?1').bind(id).run(); return json({ ok: 1 }); }
+  if (w[0] === 'bild' && m === 'PUT') return ablegen(req, env, kennung(w[1]), w[2]);
+  if (w[0] === 'art' && m === 'PUT') { const id = kennung(w[1]), t = await text(req, 4000), d = JSON.parse(t); if (d.id !== id) throw new Halt(400, 'Angaben fehlen.'); await tabellen(env); await env.DB.prepare('INSERT INTO arten (id, daten) VALUES (?1, ?2) ON CONFLICT(id) DO UPDATE SET daten = ?2').bind(id, JSON.stringify(d)).run(); return json({ ok: 1 }); }
+  if (w[0] === 'frei' && m === 'POST') return freistellen(req, env);
+  if (w[0] === 'holen' && m === 'GET') return holen(u.searchParams.get('u'));
+  if (w[0] === 'zugang' && m === 'GET') { const z = await zugang(env, true), s = await env.DB.prepare('SELECT COUNT(*) n, COALESCE(SUM(bytes), 0) b FROM fotos').first(); return json({ code: z.gastcode, passwort: !!z.besitzer, bilder: s.n, bytes: s.b, max: SPEICHER_MAX }); }
+  if (w[0] === 'zugang' && m === 'POST') { const z = await zugang(env, true), c = neuerCode(); await setze(env, { gastcode: c, gast_v: z.gast_v + 1 }); stand = null; return json({ code: c }); }
+  if (w[0] === 'passwort' && m === 'POST') { const { passwort = '' } = await req.json(); if (typeof passwort !== 'string' || passwort.length < 8 || passwort.length > 200) throw new Halt(400, 'Mindestens 8 Zeichen.'); const z = await zugang(env, true), salz = zufall(12); await setze(env, { besitzer: salz + '|' + await hm(env, `pw|${salz}|${passwort}`), besitzer_v: z.besitzer_v + 1 }); stand = null; return json({ ok: 1 }, 200, { 'set-cookie': await keks(env, 'b') }); }
+  throw new Halt(404, 'Gibt es nicht.');
+}
+const kennung = s => { if (!/^[a-z0-9_]{2,60}$/.test(s || '')) throw new Halt(400, 'Ungültig.'); return s; };
+const text = async (req, max) => { const t = await req.text(); if (t.length > max) throw new Halt(413, 'Zu groß.'); return t; };
+const wert = async (env, n) => { await tabellen(env); return (await env.DB.prepare('SELECT wert FROM werte WHERE name = ?1').bind(n).first())?.wert; };
+
+// Die Angaben liegen schon als fertiger Text vor und werden nur aneinandergehängt
+async function daten(env, b) {
+  await tabellen(env); const [f, a, s] = await env.DB.batch([env.DB.prepare("SELECT daten FROM fotos WHERE daten != '' ORDER BY angelegt DESC, id"), env.DB.prepare('SELECT daten FROM arten'), env.DB.prepare("SELECT wert FROM werte WHERE name = 'stand'")]);
+  return json(`{"rolle":"${b ? 'b' : 'g'}","stand":${s.results[0]?.wert || 'null'},"arten":[${a.results.map(r => r.daten).join(',')}],"fotos":[${f.results.map(r => r.daten).join(',')}]}`);
+}
+
+// ---------- Bilder ----------
+const NAME = /^[kgt]\d{0,6}\.(webp|jpg|png)$/, ART = { webp: 'image/webp', jpg: 'image/jpeg', png: 'image/png' };
+async function bild(req, env, p) {
+  const [, , id, n] = p.split('/'); if (!NAME.test(n || '')) throw new Halt(404, 'Gibt es nicht.'); const o = await env.BILDER.get(`b/${kennung(id)}/${n}`, { onlyIf: req.headers }); if (!o) throw new Halt(404, 'Gibt es nicht.');
+  const h = { 'cache-control': 'private, max-age=31536000, immutable', etag: o.httpEtag, 'content-type': o.httpMetadata?.contentType || 'image/jpeg' }; return o.body ? new Response(o.body, { headers: { ...h, 'content-length': String(o.size) } }) : new Response(null, { status: 304, headers: h });
+}
+async function ablegen(req, env, id, n) {
+  if (!NAME.test(n || '')) throw new Halt(400, 'Ungültig.'); const l = +req.headers.get('content-length'); if (!(l > 0 && l < 15e6)) throw new Halt(413, 'Das Bild ist zu groß.'); await tabellen(env);
+  const s = await env.DB.prepare('SELECT COALESCE(SUM(bytes), 0) b FROM fotos').first(); if (s.b + l > SPEICHER_MAX) throw new Halt(507, 'Der kostenlose Speicher ist voll.');
+  const alt = (await env.BILDER.list({ prefix: `b/${id}/${n[0]}` })).objects; await env.BILDER.put(`b/${id}/${n}`, req.body, { httpMetadata: { contentType: ART[n.split('.').pop()] } });
+  const weg = alt.filter(o => o.key !== `b/${id}/${n}`); if (weg.length) await env.BILDER.delete(weg.map(o => o.key)); const d = l - alt.reduce((a, o) => a + o.size, 0);
+  await env.DB.prepare("INSERT INTO fotos (id, daten, angelegt, bytes) VALUES (?1, '', ?3, ?2) ON CONFLICT(id) DO UPDATE SET bytes = MAX(0, bytes + ?2)").bind(id, d, Date.now()).run(); return json({ ok: 1 });
+}
+// Vogel vom Hintergrund lösen (Cloudflare Images, bis 5.000 im Monat kostenlos)
+async function freistellen(req, env) {
+  if (!(+req.headers.get('content-length') < 12e6)) throw new Halt(413, 'Das Bild ist zu groß.'); if (env.FREI_TEST) return fetch(env.FREI_TEST, { method: 'POST', body: await req.arrayBuffer() });
+  try { const o = (await env.IMAGES.input(req.body).transform({ segment: 'foreground' }).output({ format: 'image/webp', quality: 90 })).response(); return new Response(o.body, { headers: { 'content-type': 'image/webp', 'cache-control': 'no-store' } }); }
+  catch (e) { console.error('Freistellen', e.code, e.message); throw new Halt(e.code === 9422 ? 429 : 502, e.code === 9422 ? 'Für diesen Monat ist das kostenlose Freistellen aufgebraucht.' : 'Freistellen hat nicht geklappt.'); }
+}
+// Eigene Bilder von der bisherigen Pixieset-Seite übernehmen
+async function holen(x) {
+  let z; try { z = new URL(x); } catch { throw new Halt(400, 'Adresse fehlt.'); } if (z.protocol !== 'https:' || !/^(images[a-z0-9-]*\.pixieset\.com|[a-z0-9-]+\.mypixieset\.com|[a-z0-9-]+\.pixieset\.com)$/.test(z.hostname)) throw new Halt(400, 'Das geht nur mit Pixieset-Adressen.');
+  const r = await fetch(z, { headers: { 'user-agent': 'Mozilla/5.0' }, redirect: 'manual' }); if (!r.ok) throw new Halt(502, 'Pixieset antwortet nicht (' + r.status + ').'); const t = r.headers.get('content-type') || ''; if (!/^(image\/(jpeg|png|webp)|text\/html)/.test(t)) throw new Halt(502, 'Kein Bild.'); return new Response(r.body, { headers: { 'content-type': t.startsWith('text') ? 'text/plain; charset=utf-8' : t, 'cache-control': 'no-store' } });
+}

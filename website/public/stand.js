@@ -1,0 +1,95 @@
+// Gemeinsame Helfer, Einstellungen und Speichern
+const $ = i => document.getElementById(i);
+const neu = (t, c, text) => { const e = document.createElement(t); if (c) e.className = c; if (text != null) e.textContent = text; return e; };
+const klemm = (v, a, b) => Math.min(b, Math.max(a, v)), kopie = o => JSON.parse(JSON.stringify(o));
+const zahlDe = (v, n = 1) => v.toLocaleString('de-DE', { maximumFractionDigits: n });
+// ALLE = Artenverzeichnis, ARTEN = nur die, von denen es Bilder gibt
+let ALLE = [], ALLEID = {}, ARTEN = [], ART = {}, FOTOS = [], FOTO = {}, GRUPPEN = [], ROLLE = 'g';
+const besitzer = () => ROLLE === 'b';
+function datenSetzen({ fotos, arten, alle }) {
+  if (alle) { const eigen = new Map((arten || []).map(a => [a.id, a])); ALLE = [...alle.filter(a => !eigen.has(a.id)), ...eigen.values()].sort((a, b) => a.name.localeCompare(b.name, 'de')); ALLEID = Object.fromEntries(ALLE.map(a => [a.id, a])); }
+  if (fotos) FOTOS = fotos.filter(f => ALLEID[f.art]); FOTO = Object.fromEntries(FOTOS.map(f => [f.id, f])); const da = new Set(FOTOS.map(f => f.art)); ARTEN = ALLE.filter(a => da.has(a.id)); ART = Object.fromEntries(ARTEN.map(a => [a.id, a])); GRUPPEN = [...new Set(ARTEN.map(a => a.gruppe))].sort((a, b) => a.localeCompare(b, 'de'));
+  // Für die Tafel wird je Art das neueste gemessene Foto vorgeschlagen, auf dem der Vogel ganz zu sehen ist
+  for (const a of ARTEN) a.foto = FOTOS.find(f => f.art === a.id && f.t && f.ok && !f.ab)?.id || null;
+  GRUND.reihe = FOTOS.map(f => f.id); S.reihe = [...GRUND.reihe.filter(i => !S.reihe.includes(i)), ...S.reihe.filter(i => FOTO[i])]; S.weg = S.weg.filter(i => FOTO[i]);
+}
+const bildK = f => `/bild/${f.id}/${f.k}`, bildG = f => `/bild/${f.id}/${f.g}`, bildT = f => `/bild/${f.id}/${f.t}`;
+const MONATE = ['', 'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+const zeitvon = f => f.jahr ? f.jahr + '-' + String(f.monat || 1).padStart(2, '0') : '';
+const zeittext = z => { const [j, m] = z.split('-'); return MONATE[+m] + ' ' + j; };
+const laenge = a => a.laenge[0] === a.laenge[1] ? zahlDe(a.laenge[0]) + ' cm' : zahlDe(a.laenge[0]) + '–' + zahlDe(a.laenge[1]) + ' cm';
+const mitte = a => (a.laenge[0] + a.laenge[1]) / 2;
+
+const I = Object.fromEntries(Object.entries({
+  unten: '<path d="M2 4l4 4.5L10 4"/>', rechts: '<path d="M4 2l4.5 4L4 10"/>', kreuz: '<path d="M1.5 1.5l9 9M10.5 1.5l-9 9"/>', haken: '<path d="M1.5 6.5l3 3 6-7"/>',
+}).map(([k, v]) => [k, `<svg viewBox="0 0 12 12" class="i12">${v}</svg>`]).concat(Object.entries({
+  sieb: '<path d="M3 7h10M19 7h2M3 17h2M11 17h10"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>',
+  plus: '<path d="M12 4.500v15M4.500 12h15"/>', teilen: '<path d="M14 5l6 5.500-6 5.500"/><path d="M20 10.500h-8.500A7.500 7.500 0 0 0 4 18v1"/>', muell: '<path d="M4 6.500h16M9 6.500V4h6v2.500M6.500 6.500l1 13.500h9l1-13.500"/>',
+  ansicht: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/>',
+  stift: '<path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19z"/><path d="M14 6.5L17.5 10"/>',
+  rueck: '<path d="M8 5L3.5 9.5 8 14"/><path d="M4 9.5h10a5.5 5.5 0 0 1 0 11H9"/>',
+  weg: '<path d="M3 12s3.4-6 9-6 9 6 9 6-3.4 6-9 6-9-6-9-6z"/><path d="M4 20L20 4"/>',
+  schnitt: '<path d="M7 2v15h15"/><path d="M2 7h15v15"/>',
+  mass: '<path d="M3 16L16 3l5 5L8 21z"/><path d="M7 12l2 2M10 9l3 3M13 6l2 2"/>',
+  spiegel: '<path d="M12 3v18" stroke-dasharray="2 2.5"/><path d="M9 7L3 17h6zM15 7l6 10h-6z"/>',
+  vorn: '<path d="M12 20V6M6 11l6-6 6 6"/><path d="M4 3h16"/>',
+  voegel: '<path d="M4 5h7v7H4zM13.500 5h6.500M13.500 9h6.500M4 15h7v5H4zM13.500 16h6.500M13.500 20h4"/>', neu: '<path d="M20 11a8 8 0 1 0-2.300 6"/><path d="M20.500 5v6h-6"/>',
+  mosaik: '<path d="M3 4h11v16H3zM17 4h4v7h-4zM17 14h4v6h-4z"/>', raster: '<path d="M3 4h8v7H3zM13.500 4h7.500v7h-7.500zM3 13.500h8v7H3zM13.500 13.500h7.500v7h-7.500z"/>',
+  ganz: '<path d="M3 4h12v7H3zM17.500 4H21v7h-3.500zM3 13.500h5v7H3zM10.500 13.500H21v7H10.500z"/>', frei: '<path d="M3 4h7v16H3z"/><path d="M13 4h8v8h-8z" stroke-dasharray="2.500 2"/><path d="M17 15v6M14 18h6"/>',
+}).map(([k, v]) => [k, `<svg viewBox="0 0 24 24" class="i24">${v}</svg>`])));
+
+// ---------- Einstellungen ----------
+const GRUND = {
+  v: 2, zeit: 0, thema: 'dunkel', ut: { an: true, wann: 'immer', lage: 'im', name: true, lat: true, ort: false, datum: false },
+  layout: 'mosaik', format: 'quer', gross: 0, abstand: 10, ecken: 0, sort: 'eigen', gruppe: '', saat: 1,
+  reihe: [], groesse: {}, schnitt: {}, weg: [],
+  // fotos = gewählte Fotos je Art (ohne Eintrag: das vorgeschlagene, leer: nicht auf der Tafel), fest = von Hand gelegte Tafeln je Auswahl
+  tafel: { fotos: {}, spiegel: {}, vorn: [], fest: {}, lage: 'frei', lat: true, cm: true, leiste: true }
+};
+const ergaenzt = s => { if ((s.v || 1) < 2) { s = { ...s, v: 2 }; delete s.tafel; } const n = { ...kopie(GRUND), ...s }; n.ut = { ...GRUND.ut, ...(s.ut || {}) }; n.tafel = { ...kopie(GRUND.tafel), ...(s.tafel || {}) }; n.reihe = [...GRUND.reihe.filter(i => !n.reihe.includes(i)), ...n.reihe.filter(i => FOTO[i])]; return n; };
+let S = kopie(GRUND);
+const Verlauf = [], TEIL_S = ['reihe', 'groesse', 'schnitt', 'weg', 'layout', 'sort', 'gruppe', 'tafel'];
+const merk = () => JSON.stringify(Object.fromEntries(TEIL_S.map(k => [k, S[k]])));
+// Was Besucher für sich umstellen dürfen, bleibt nur auf ihrem Gerät
+const NURHIER = ['thema', 'ut', 'layout', 'format', 'gross', 'abstand', 'ecken', 'sort', 'gruppe', 'saat'], NURTAFEL = ['lage', 'lat', 'cm', 'leiste'];
+const Speicher = {
+  uhr: 0, laeuft: false, nochmal: false,
+  laden(vomServer) {
+    S = ergaenzt(vomServer || {}); if (besitzer()) return; let h = {}; try { h = JSON.parse(localStorage.getItem('vogel-hier')) || {}; } catch { }
+    for (const k of NURHIER) if (k in h) S[k] = k === 'ut' ? { ...S.ut, ...h.ut } : h[k]; for (const k of NURTAFEL) if (h.tafel && k in h.tafel) S.tafel[k] = h.tafel[k];
+  },
+  merken() { S.zeit = Date.now(); if (besitzer()) { clearTimeout(this.uhr); this.uhr = setTimeout(() => this.senden(), 700); return; } try { const h = Object.fromEntries(NURHIER.map(k => [k, S[k]])); h.tafel = Object.fromEntries(NURTAFEL.map(k => [k, S.tafel[k]])); localStorage.setItem('vogel-hier', JSON.stringify(h)); } catch { } },
+  async senden() { clearTimeout(this.uhr); this.uhr = 0; if (this.laeuft) { this.nochmal = true; return; } this.laeuft = true; try { await api('stand', { method: 'PUT', body: JSON.stringify(S) }); } catch (e) { melden(e.message); } this.laeuft = false; if (this.nochmal) { this.nochmal = false; this.senden(); } }
+};
+async function api(weg, o = {}) {
+  let r; try { r = await fetch('/api/' + weg, o); } catch { throw new Error('Keine Verbindung.'); } if (r.status === 401) { location.reload(); throw new Error('Bitte neu anmelden.'); }
+  if (!r.ok) { const e = new Error((await r.json().catch(() => ({}))).fehler || 'Das hat nicht geklappt.'); e.status = r.status; throw e; } return (r.headers.get('content-type') || '').includes('json') ? r.json() : r;
+}
+const jpost = (weg, d, method = 'POST') => api(weg, { method, body: JSON.stringify(d), headers: { 'content-type': 'application/json' } });
+let meldeUhr = 0; function melden(t) { let m = $('melde'); if (!m) { m = neu('div'); m.id = 'melde'; m.setAttribute('role', 'status'); document.body.append(m); } m.textContent = t; m.hidden = false; clearTimeout(meldeUhr); meldeUhr = setTimeout(() => { m.hidden = true; }, 5000); }
+// Jede Änderung läuft hierüber: rückgängig machbar, gespeichert, neu gezeichnet
+function aendern(f, { schritt = true, ruhig = false } = {}) {
+  if (schritt) { Verlauf.push(merk()); if (Verlauf.length > 80) Verlauf.shift(); }
+  f(S); Speicher.merken(); neuzeichnen(ruhig);
+}
+function zurueck() { const t = Verlauf.pop(); if (!t) return; Object.assign(S, JSON.parse(t)); Speicher.merken(); neuzeichnen(); }
+
+// ---------- Filter ----------
+const wahl = { art: new Set(), ort: new Set(), zeit: new Set() }, cm = { von: null, bis: null };
+const wert = { art: f => f.art, ort: f => f.ort, zeit: zeitvon }, FNAME = { art: 'Art', cm: 'Größe', ort: 'Ort', zeit: 'Zeit' };
+const ftext = { art: v => ART[v].name, ort: v => v || 'Ohne Ort', zeit: v => v ? zeittext(v) : 'Ohne Datum' };
+const inGruppe = g => ARTEN.filter(a => a.gruppe === g);
+const cmAn = () => cm.von != null || cm.bis != null, cmPasst = a => (cm.von == null || mitte(a) >= cm.von) && (cm.bis == null || mitte(a) <= cm.bis);
+const cmText = () => cm.von == null ? 'Bis ' + cm.bis + ' cm' : cm.bis == null ? 'Ab ' + cm.von + ' cm' : cm.von + ' bis ' + cm.bis + ' cm';
+const passt = (f, ohne) => (ohne === 'cm' || cmPasst(ART[f.art])) && Object.keys(wahl).every(k => k === ohne || !wahl[k].size || wahl[k].has(wert[k](f)));
+const sichtbar = f => !S.weg.includes(f.id);
+const anzahl = (k, v) => FOTOS.filter(f => sichtbar(f) && passt(f, k) && wert[k](f) === v).length;
+const leeren = () => { Object.values(wahl).forEach(s => s.clear()); cm.von = cm.bis = null; };
+const gefiltert = () => cmAn() || Object.values(wahl).some(s => s.size);
+// Ist eine ganze Gruppe gewählt, steht oben „Meisen“ statt der einzelnen Arten
+function wahltext(k) {
+  if (k === 'cm') return cmText(); let l = [...wahl[k]].map(ftext[k]);
+  if (k === 'art') { const g = GRUPPEN.filter(g => inGruppe(g).length > 1 && inGruppe(g).every(a => wahl.art.has(a.id))); l = [...g, ...[...wahl.art].filter(id => !g.includes(ART[id].gruppe)).map(ftext.art)]; }
+  return l[0] + (l.length > 1 ? ' + ' + (l.length - 1) : '');
+}
+const auswahlname = () => JSON.stringify([...Object.values(wahl).map(s => [...s].sort()), cm.von, cm.bis]);
