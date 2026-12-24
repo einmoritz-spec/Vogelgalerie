@@ -120,17 +120,17 @@ function wand(ruhig) {
   }
   for (const [id, k] of kacheln) if (!da.has(id)) { k.classList.add('weg'); k._b.tabIndex = -1; }
   W.querySelectorAll('.gk').forEach(e => e.remove()); for (const g of Lage.koepfe) { const h = neu('h2', 'gk', g.t); if (g.lat) h.append(neu('i', '', g.lat)); h.style.transform = `translate(${g.x}px,${g.y}px)`; W.append(h); }
-  W.style.height = Math.max(0, Lage.hoehe) + 'px'; $('leer').hidden = liste.length > 0; if (!liste.length) { const f = gefiltert(); $('leer').firstChild.textContent = f ? 'Dazu gibt es noch keine Bilder.' : 'Noch keine Bilder.'; $('alle').hidden = !f && !besitzer(); $('alle').textContent = f ? 'Alle zeigen' : 'Hochladen'; $('alle').onclick = () => { if (gefiltert()) { leeren(); neuzeichnen(); } else hochladenAuf(); }; }
-  wandTitel(eine);
+  W.style.height = Math.max(0, Lage.hoehe) + 'px'; $('leer').hidden = liste.length > 0; if (!liste.length) { const f = gefiltert(); $('leer').firstChild.textContent = f ? 'Dazu gibt es noch keine Bilder.' : 'Noch keine Bilder.'; $('alle').hidden = !f && alsGast(); $('alle').textContent = f ? 'Alle zeigen' : 'Hochladen'; $('alle').onclick = () => { if (gefiltert()) { leeren(); neuzeichnen(); } else hochladenAuf(); }; }
+  wandTitel(eine); gastKnopf();
 }
 
 // ---------- Anordnen ----------
 let Zug = null;
 // Aus der gezeigten Ansicht wird die eigene Anordnung, ohne dass etwas springt
 function eigen(s) {
-  if (s.layout === 'frei' && s.sort === 'eigen') return; const B = $('wand').clientWidth, gr = s.gruppe; s.gruppe = ''; const alle = sortiert(FOTOS.filter(sichtbar)), o = ART_DER[s.layout](alle, B - 2 * rahmen(B).rand, rahmen(B)).out;
+  if (s.layout === 'frei' && s.sort === 'eigen') return; const B = $('wand').clientWidth, gr = s.gruppe; s.gruppe = ''; const alle = sortiert(FOTOS.filter(sichtbar)), o = ART_DER[s.layout](gastGrenze(alle), B - 2 * rahmen(B).rand, rahmen(B)).out;
   if (s.layout !== 'frei') { s.groesse = {}; for (const x of o) s.groesse[x.f.id] = x.s; o.sort((a, b) => Math.abs(a.y - b.y) > 3 ? a.y - b.y : a.x - b.x); }
-  s.reihe = [...o.map(x => x.f.id), ...s.weg]; s.reihe.push(...[...FOTOS, ...KORB.map(k => k.foto)].map(f => f.id).filter(i => !s.reihe.includes(i))); s.layout = 'frei'; s.sort = 'eigen';
+  s.reihe = [...new Set([...o.map(x => x.f.id), ...alle.map(f => f.id), ...s.weg])]; s.reihe.push(...[...(Gast.fotos || FOTOS), ...KORB.map(k => k.foto)].map(f => f.id).filter(i => !s.reihe.includes(i))); s.layout = 'frei'; s.sort = 'eigen';
 }
 function fassen(e, f, k) {
   if (e.button) return; const griff = e.target === k._g, r = k.getBoundingClientRect();
@@ -173,4 +173,4 @@ function ausschnittZiehen(e, f, k) {
 }
 function zoomen(id, z) { const f = FOTO[id], o = Lage.out.find(t => t.f.id === id), w = o.w, h = o.h - Lage.R.ut, c = schnitt(f, w, h); S.schnitt[id] = { x: (w / 2 - c.l) / c.s, y: (h / 2 - c.t) / c.s, z }; Speicher.merken(); wand(true); }
 const zoomwert = id => { const o = Lage.out.find(t => t.f.id === id); if (!o) return 1; const c = schnitt(FOTO[id], o.w, o.h - Lage.R.ut); return c.s / c.s0; };
-const holen = () => seite === 'art' ? artFotos(Artseite.id) : ohneBuehne(sortiert(FOTOS.filter(f => sichtbar(f) && passt(f))));
+const holen = () => seite === 'art' ? artFotos(Artseite.id) : gastGrenze(ohneBuehne(sortiert(FOTOS.filter(f => sichtbar(f) && passt(f)))));

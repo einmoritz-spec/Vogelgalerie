@@ -1,5 +1,5 @@
 // Was ein Freigabe-Link zeigt: alles, ganze Bereiche, Orte oder einzelne Bilder. Was davon hinausgeht, entscheidet der Server (src/auswahl.js).
-const auswahlFotos = w => { const l = FOTOS.filter(sichtbar); return !w ? l : w.k ? l.filter(f => w.k.includes(ART[f.art].k)) : w.ort ? l.filter(f => w.ort.includes(f.ort)) : l.filter(f => w.f.includes(f.id)); };
+const auswahlFotos = w => { const l = FOTOS.filter(f => sichtbar(f) && (w?.f || !gastZu(f.id))); return !w ? l : w.k ? l.filter(f => w.k.includes(ART[f.art].k)) : w.ort ? l.filter(f => w.ort.includes(f.ort)) : l.filter(f => w.f.includes(f.id)); };
 const bilderZahl = n => n + (n === 1 ? ' Bild' : ' Bilder');
 function auswahlText(w) { if (!w) return 'Alles'; const l = w.k ? w.k.map(k => KLASSEN[k]) : w.ort; return !l ? bilderZahl(auswahlFotos(w).length) : l.length > 2 ? l[0] + ' + ' + (l.length - 1) : l.join(' und '); }
 // Baustein fürs Fenster „Neuer Link“. geaendert() meldet, dass sich die Auswahl geändert hat; wert() gibt null für alles, undefined wenn noch nichts gewählt ist

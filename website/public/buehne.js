@@ -59,7 +59,7 @@ function buehneTakt() {
 // ---------- Gestalten ----------
 function buehneAendern(f) { f(S.buehne); Speicher.merken(); neuzeichnen(true); }
 function buehneAuf() {
-  if (seite !== 'bilder') geh('bilder'); leeren(); klasse = ''; schliess(false); scrollTo(0, 0); Buehne.wahl = false; Buehne.such = ''; auf('buehne', $('k-edit')); neuzeichnen(true);
+  if (seite !== 'bilder') geh('bilder'); leeren(); klasse = ''; schliess(false); scrollTo(0, 0); Buehne.wahl = false; Buehne.such = ''; auf('buehne', feldAnker()); neuzeichnen(true);
 }
 // Bei offenem Feld lässt sich jedes Bild auf der Bühne mit Maus oder Finger zurechtrücken
 function buehneZiehen(e, k) {

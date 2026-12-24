@@ -6,14 +6,15 @@ const klemm = (v, a, b) => Math.min(b, Math.max(a, v)), kopie = o => JSON.parse(
 let ALLE = [], ALLEID = {}, ARTEN = [], ART = {}, FOTOS = [], FOTO = {}, GRUPPEN = [], ROLLE = 'g';
 const besitzer = () => ROLLE === 'b';
 // Fotos im Papierkorb zählen mit: zurückgeholt stehen sie wieder an ihrem Platz, und ausgeblendete bleiben ausgeblendet
-const kennt = i => !!FOTO[i] || KORB.some(k => k.foto.id === i);
+const kennt = i => !!(Gast.an ? ALLEFOTO : FOTO)[i] || KORB.some(k => k.foto.id === i);
+let ALLEFOTO = {}; // Fotos des Besitzers nach Kennung, solange er die Gästeansicht einstellt
 function datenSetzen({ fotos, arten, alle }) {
   if (alle) { const eigen = new Map((arten || []).map(a => [a.id, a])); for (const a of alle) { const e = eigen.get(a.id); if (e && e.raum == null && a.raum) e.raum = a.raum; } ALLE = [...alle.filter(a => !eigen.has(a.id)), ...eigen.values()].map(artVoll).concat(OHNE).sort((a, b) => nachName(a.name, b.name)); ALLEID = Object.fromEntries(ALLE.map(a => [a.id, a])); }
-  if (fotos) FOTOS = fotos.filter(f => ALLEID[f.art]); FOTO = Object.fromEntries(FOTOS.map(f => [f.id, f])); const da = new Set(FOTOS.map(f => f.art)); ARTEN = ALLE.filter(a => da.has(a.id)); ART = Object.fromEntries(ARTEN.map(a => [a.id, a])); GRUPPEN = [...new Set(ARTEN.map(a => a.gruppe))].sort(nachGruppe);
+  const meine = gastAlle(fotos?.filter(f => ALLEID[f.art])); if (Gast.an) ALLEFOTO = Object.fromEntries(meine.map(f => [f.id, f])); FOTOS = Gast.an ? gastFotos(meine) : meine; FOTO = Object.fromEntries(FOTOS.map(f => [f.id, f])); const da = new Set(FOTOS.map(f => f.art)); ARTEN = ALLE.filter(a => da.has(a.id)); ART = Object.fromEntries(ARTEN.map(a => [a.id, a])); GRUPPEN = [...new Set(ARTEN.map(a => a.gruppe))].sort(nachGruppe);
   // Für die Tafel wird je Art das neueste gemessene Foto vorgeschlagen, auf dem der Vogel ganz zu sehen ist
   for (const a of ARTEN) a.foto = FOTOS.find(f => f.art === a.id && f.t && f.ok && !f.ab)?.id || null;
   // Grundordnung: erst von jeder Art das neueste Foto, dann das zweite und so weiter – sonst stünden ganze Serien nebeneinander
-  const wievielt = {}; GRUND.reihe = FOTOS.map((f, i) => [wievielt[f.art] = (wievielt[f.art] || 0) + 1, i, f.id]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]); S.reihe = [...GRUND.reihe.filter(i => !S.reihe.includes(i)), ...S.reihe.filter(kennt)]; S.weg = S.weg.filter(kennt);
+  const wievielt = {}; GRUND.reihe = meine.map((f, i) => [wievielt[f.art] = (wievielt[f.art] || 0) + 1, i, f.id]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]); Echt.reihe = [...GRUND.reihe.filter(i => !Echt.reihe.includes(i)), ...Echt.reihe.filter(kennt)]; Echt.weg = Echt.weg.filter(kennt); if (Echt.gast.sicht) sichtDazu(Echt.gast, Echt.gast.sicht, kennt);
 }
 const bildK = f => `/bild/${f.id}/${f.k}`, bildG = f => `/bild/${f.id}/${f.g}`, bildT = f => `/bild/${f.id}/${f.t}`;
 // Alle Größen eines Fotos (ein Original bleibt außen vor, das brauchen nur die Plakate); der Browser nimmt die kleinste, die auf dem Bildschirm noch scharf ist
@@ -51,11 +52,14 @@ const GRUND = {
   tafel: { fotos: {}, spiegel: {}, vorn: [], fest: {}, lage: 'frei', lat: true, cm: true, leiste: true, bild: 'blatt' },
   // Bühne oben auf der Startseite, siehe buehne.js
   buehne: { an: false, art: 'galerie', auto: true, fotos: [], punkt: {}, hoehe: 'mittel', rand: false, titel: '', text: '', namen: true, weiter: false, doppelt: true },
+  // Was Gäste sehen und dürfen, siehe gaeste.js. zahl = so viele Bilder auf der Startseite (0 = alle), mehr = Knopf für den Rest, neue = neue Fotos sofort zeigen
+  gast: { an: false, name: '', titel: '', text: '', filter: { art: true, kat: true, cm: true, ort: true, zeit: true, sort: true }, ansicht: true, reiche: true, tafel: true, zahl: 0, mehr: true, neue: true },
   plakate: []
 };
 // roh = Fotos behalten, die dieses Gerät noch nicht kennt
-const ergaenzt = (s, roh) => { if ((s.v || 1) < 2) { s = { ...s, v: 2 }; delete s.tafel; } const n = { ...kopie(GRUND), ...s }; n.ut = { ...GRUND.ut, ...(s.ut || {}) }; n.tafel = { ...kopie(GRUND.tafel), ...(s.tafel || {}) }; n.buehne = { ...kopie(GRUND.buehne), ...(s.buehne || {}) }; n.reihe = [...GRUND.reihe.filter(i => !n.reihe.includes(i)), ...n.reihe.filter(i => roh || kennt(i))]; if (!roh) for (const c of n.kat) for (const i in c.f) if (!kennt(i)) delete c.f[i]; return n; };
-let S = kopie(GRUND);
+const ergaenzt = (s, roh) => { if ((s.v || 1) < 2) { s = { ...s, v: 2 }; delete s.tafel; } const n = { ...kopie(GRUND), ...s }; n.ut = { ...GRUND.ut, ...(s.ut || {}) }; n.tafel = { ...kopie(GRUND.tafel), ...(s.tafel || {}) }; n.buehne = { ...kopie(GRUND.buehne), ...(s.buehne || {}) }; n.reihe = [...GRUND.reihe.filter(i => !n.reihe.includes(i)), ...n.reihe.filter(i => roh || kennt(i))]; if (!roh) for (const c of n.kat) for (const i in c.f) if (!kennt(i)) delete c.f[i]; n.gast = gastErgaenzt(s.gast, i => roh || kennt(i)); return n; };
+// Echt = der gespeicherte Stand. S ist fast immer dasselbe, nur in der Gästeansicht eine Sicht darauf (gaeste.js). Senden und Abgleichen nehmen immer Echt
+let S = kopie(GRUND), Echt = S;
 const Verlauf = [], TEIL_S = ['reihe', 'groesse', 'schnitt', 'weg', 'layout', 'sort', 'gruppe', 'tafel'];
 const merk = () => JSON.stringify(Object.fromEntries(TEIL_S.map(k => [k, S[k]])));
 // Was Besucher für sich umstellen dürfen, bleibt nur auf ihrem Gerät
@@ -64,10 +68,12 @@ const NURHIER = ['thema', 'ut', 'layout', 'format', 'gross', 'abstand', 'ecken',
 const Speicher = {
   uhr: 0, laeuft: false, nochmal: false,
   laden(vomServer, nr = 0) {
-    const n = ergaenzt(vomServer || {}); if (besitzer()) { this.geladen ? this.uebernehmen(n, true) : S = n; this.geladen = true; this.nr = nr; this.basis = JSON.stringify(S); this.fremd = null; return; } S = n; let h = {}; try { h = JSON.parse(localStorage.getItem('vogel-hier')) || {}; } catch { }
+    const n = ergaenzt(vomServer || {}); if (besitzer()) { this.geladen ? this.uebernehmen(n, true) : Echt = S = n; this.geladen = true; this.nr = nr; this.basis = JSON.stringify(Echt); this.fremd = null; return; } Echt = S = n; let h = {}; try { h = JSON.parse(localStorage.getItem('vogel-hier')) || {}; } catch { }
+    // Hat der Besitzer die Gästeansicht seitdem geändert oder das Umstellen abgeschaltet, gilt seine
+    this.vorgabe = JSON.stringify([...NURHIER.map(k => S[k]), ...NURTAFEL.map(k => S.tafel[k])]); if (S.gast.an && (!S.gast.ansicht || h.von !== this.vorgabe)) return;
     for (const k of NURHIER) if (k in h) S[k] = k === 'ut' ? { ...S.ut, ...h.ut } : h[k]; for (const k of NURTAFEL) if (h.tafel && k in h.tafel) S.tafel[k] = h.tafel[k];
   },
-  merken() { S.zeit = Date.now(); if (besitzer()) { clearTimeout(this.uhr); this.uhr = setTimeout(() => this.senden(), 700); return; } try { const h = Object.fromEntries(NURHIER.map(k => [k, S[k]])); h.tafel = Object.fromEntries(NURTAFEL.map(k => [k, S.tafel[k]])); localStorage.setItem('vogel-hier', JSON.stringify(h)); } catch { } }
+  merken() { S.zeit = Date.now(); if (Gast.an) S.gast.an = true; if (besitzer()) { clearTimeout(this.uhr); this.uhr = setTimeout(() => this.senden(), 700); return; } try { const h = Object.fromEntries(NURHIER.map(k => [k, S[k]])); h.tafel = Object.fromEntries(NURTAFEL.map(k => [k, S.tafel[k]])); h.von = this.vorgabe; localStorage.setItem('vogel-hier', JSON.stringify(h)); } catch { } }
 };
 async function api(weg, o = {}) {
   let r; try { r = await fetch('/api/' + weg, o); } catch { throw new Error('Keine Verbindung.'); } if (r.status === 401) { location.reload(); throw new Error('Bitte neu anmelden.'); }
@@ -97,7 +103,7 @@ const inGruppe = g => ARTEN.filter(a => a.gruppe === g && imReich(a));
 const cmAn = () => cm.von != null || cm.bis != null, cmPasst = a => !cmAn() || !!a.laenge && (cm.von == null || mitte(a) >= cm.von) && (cm.bis == null || mitte(a) <= cm.bis);
 const bereich = (a, b) => { if (a == null) return 'Bis ' + masszahl(b); if (b == null) return 'Ab ' + masszahl(a); const x = masszahl(a), y = masszahl(b); return (x.split(' ')[1] === y.split(' ')[1] ? x.split(' ')[0] : x) + ' bis ' + y; }, cmText = () => bereich(cm.von, cm.bis);
 const passt = (f, ohne) => imReich(ART[f.art]) && (ohne === 'cm' || cmPasst(ART[f.art])) && Object.keys(wahl).every(k => k === ohne || !wahl[k].size || (k === 'kat' ? S.kat.some(c => wahl.kat.has(c.id) && inKat(c, f)) : wahl[k].has(wert[k](f)) || k === 'zeit' && wahl.zeit.has(tagvon(f))));
-const sichtbar = f => !S.weg.includes(f.id);
+const sichtbar = f => !S.weg.includes(f.id) && (!Gast.an || !Echt.weg.includes(f.id));
 const anzahl = (k, v) => FOTOS.filter(f => sichtbar(f) && passt(f, k) && (k === 'kat' ? inKat(KAT(v), f) : wert[k](f) === v)).length;
 const leeren = () => { Object.values(wahl).forEach(s => s.clear()); cm.von = cm.bis = null; };
 const gefiltert = () => cmAn() || Object.values(wahl).some(s => s.size);

@@ -3,29 +3,29 @@ let offen = null, aufgeklappt = new Set(), suche = '', nurOffen = false;
 const mobil = () => innerWidth <= 900;
 // Vögel, Insekten, Pflanzen …: erscheint erst, wenn es Bilder aus mehr als einem Bereich gibt
 function reiche() {
-  const R = $('reiche'), da = klassenDa().filter(k => seite !== 'tafel' || k !== 'l'); R.hidden = da.length < 2 || seite === 'plakat' || seite === 'art'; if (R.hidden) return R.replaceChildren();
+  const R = $('reiche'), da = klassenDa().filter(k => seite !== 'tafel' || k !== 'l'); R.hidden = da.length < 2 || seite === 'bilder' && !gastWahl().reiche || seite === 'plakat' || seite === 'art'; if (R.hidden) return R.replaceChildren();
   R.replaceChildren(...(seite === 'tafel' ? da : ['', ...da]).map(k => { const b = neu('button', '', k ? KLASSEN[k] : 'Alle'); if (Reich === k) b.setAttribute('aria-current', 'true'); b.onclick = () => { klasse = k; wahl.art.clear(); cm.von = cm.bis = null; schliess(false); vogelwahl = null; neuzeichnen(); }; return b; }));
   const an = R.querySelector('[aria-current]'); if (an && R.scrollWidth > R.clientWidth) R.scrollLeft = an.offsetLeft - (R.clientWidth - an.offsetWidth) / 2;
 }
 function leiste() {
-  if (seite === 'plakat') return pLeiste(); if (seite === 'art') return $('werkz').replaceChildren();
+  if (seite === 'plakat') return pLeiste(); if (seite === 'art') return $('werkz').replaceChildren(); const darf = gastWahl().filter, da = filterDa();
   const l = [], sym = (id, bild, name, an, tu) => { const b = neu('button', 'sym' + (an ? ' an' : '')); b.id = id; b.innerHTML = bild; b.title = name; b.setAttribute('aria-label', name); b.onclick = () => tu(b); return b; };
   if (!mobil()) {
-    for (const k of ['art', 'kat', 'cm', 'ort', 'zeit']) {
-      if (k === 'kat' && !S.kat.length && !besitzer()) continue;
+    for (const k of da) {
+      if (k === 'kat' && !S.kat.length && alsGast()) continue;
       const an = k === 'cm' ? cmAn() : wahl[k].size, b = neu('button', 'knopf' + (an ? ' an' : '')); b.id = 'f-' + k; b.setAttribute('aria-expanded', offen === k); b.append(neu('span', '', an ? wahltext(k) : FNAME[k]));
       if (an) { const x = neu('span', 'x'); x.innerHTML = I.kreuz; x.title = 'Entfernen'; x.onclick = e => { e.stopPropagation(); if (k === 'cm') cm.von = cm.bis = null; else wahl[k].clear(); schliess(); neuzeichnen(); }; b.append(x); } else b.insertAdjacentHTML('beforeend', I.unten);
       b.onclick = () => auf(k, b); l.push(b);
     }
-    if (seite === 'bilder') { const b = neu('button', 'knopf'); b.id = 'f-sort'; b.setAttribute('aria-expanded', offen === 'sort'); b.append(neu('span', '', 'Sortieren')); b.insertAdjacentHTML('beforeend', I.unten); b.onclick = () => auf('sort', b); l.push(b); }
-  } else { const n = Object.values(wahl).reduce((a, s) => a + s.size, 0) + (cmAn() ? 1 : 0), b = sym('sieb', I.sieb, 'Filter', n, b => auf('alle', b)); if (n) b.prepend(neu('span', '', n)); l.push(b); }
-  l.push(sym('k-ansicht', I.ansicht, 'Ansicht', offen === 'ansicht', b => auf('ansicht', b))); if (besitzer()) l.push(sym('k-edit', I.stift, 'Bearbeiten', bearbeiten, () => umschalten()), sym('k-plus', I.plus, 'Bilder hochladen', false, () => hochladenAuf())); $('werkz').replaceChildren(...l);
+    if (seite === 'bilder' && darf.sort) { const b = neu('button', 'knopf'); b.id = 'f-sort'; b.setAttribute('aria-expanded', offen === 'sort'); b.append(neu('span', '', 'Sortieren')); b.insertAdjacentHTML('beforeend', I.unten); b.onclick = () => auf('sort', b); l.push(b); }
+  } else if (da.length || seite === 'bilder' && darf.sort) { const n = Object.values(wahl).reduce((a, s) => a + s.size, 0) + (cmAn() ? 1 : 0), b = sym('sieb', I.sieb, 'Filter', n, b => auf('alle', b)); if (n) b.prepend(neu('span', '', n)); l.push(b); }
+  if (gastWahl().ansicht) l.push(sym('k-ansicht', I.ansicht, 'Ansicht', offen === 'ansicht', b => auf('ansicht', b))); if (!alsGast()) l.push(sym('k-edit', I.stift, 'Bearbeiten', bearbeiten, () => umschalten()), sym('k-plus', I.plus, 'Bilder hochladen', false, () => hochladenAuf())); $('werkz').replaceChildren(...l);
 }
 function auf(k, b) {
-  if (offen === k) return schliess(); schliess(false); offen = k; suche = ''; aufgeklappt = new Set(); const d = neu('div'); d.id = 'dunkel'; d.onclick = () => schliess(); if (k === 'ansicht') d.className = 'klar'; if (k !== 'buehne') document.body.append(d);
+  if (offen === k) return schliess(); schliess(false); offen = k; suche = ''; aufgeklappt = new Set(); const d = neu('div'); d.id = 'dunkel'; d.onclick = () => schliess(); if (k === 'ansicht') d.className = 'klar'; if (k !== 'buehne' && k !== 'gast') document.body.append(d);
   const r = b.getBoundingClientRect(), f = $('feld'); f.hidden = false; f.className = k; f.style.top = r.bottom + 8 + 'px'; f.style.right = Math.max(12, document.documentElement.clientWidth - r.right) + 'px'; f.style.left = 'auto'; leiste(); inhalt(); f.scrollTop = 0; if (k === 'art' && matchMedia('(hover:hover)').matches) f.querySelector('input').focus();
 }
-function schliess(malen = true) { const b = offen === 'buehne'; offen = null; if (b) buehne(); $('feld').hidden = true; $('dunkel')?.remove(); if (malen) leiste(); }
+function schliess(malen = true) { const b = offen === 'buehne'; offen = null; if (Gast.an) gastRahmen(); if (b) buehne(); $('feld').hidden = true; $('dunkel')?.remove(); if (malen) leiste(); }
 
 // ---------- Bausteine ----------
 function option(k, v) { const n = anzahl(k, v), an = wahl[k].has(v), b = haken(k === 'zeit' ? MONATE[+v.split('-')[1]] : ftext[k](v), an, () => { an ? wahl[k].delete(v) : wahl[k].add(v); neuzeichnen(); }, n); b.disabled = !n && !an; return b; }
@@ -54,6 +54,17 @@ function fertigText() { const j = document.querySelector('#fertig .ja'); if (!j)
 const still = f => { aendern(f, { schritt: false }); if (offen) inhalt(); }, gleit = f => aendern(f, { schritt: false, ruhig: true });
 
 // ---------- Inhalte ----------
+const themaReihe = () => wahlreihe([['hell', 'Hell'], ['dunkel', 'Dunkel'], ['schwarz', 'Schwarz'], ['auto', 'Auto']], S.thema, k => still(s => { s.thema = k; }), 'farben');
+// Untertitel und Kacheln
+function aussehenTeile() {
+  const teile = [];
+  teile.push(schalter('Untertitel', S.ut.an, () => still(s => { s.ut.an = !s.ut.an; if (s.ut.an && !(s.ut.name || s.ut.lat || s.ut.ort || s.ut.datum)) s.ut.name = true; })));
+  if (S.ut.an) { const c = neu('div', 'chips'); for (const [k, n] of [['name', 'Name'], ['lat', 'Lateinisch'], ['ort', 'Ort'], ['datum', 'Datum']]) { const b = neu('button', 'chip' + (S.ut[k] ? ' an' : ''), n); b.setAttribute('aria-pressed', S.ut[k]); b.onclick = () => still(s => { s.ut[k] = !s.ut[k]; }); c.append(b); } teile.push(c, wahlreihe([['im', 'Im Bild'], ['unter', 'Unter dem Bild']], S.ut.lage, k => still(s => { s.ut.lage = k; }))); if (S.ut.lage === 'im') teile.push(wahlreihe([['immer', 'Immer'], ['hover', 'Nur bei Hover']], S.ut.wann, k => still(s => { s.ut.wann = k; }), 'zweite')); }
+  teile.push(neu('h3', '', 'Kacheln'), wahlreihe([['mosaik', 'Mosaik', I.mosaik], ['raster', 'Gleich', I.raster], ['ganz', 'Ganz', I.ganz], ['frei', 'Frei', I.frei]], S.layout, k => { aendern(s => { if (k === 'frei') eigen(s); else s.layout = k; }); inhalt(); }, 'bilder'));
+  if (S.layout === 'raster') teile.push(wahlreihe([['quer', 'Quer'], ['quadrat', 'Quadrat'], ['hoch', 'Hoch']], S.format, k => still(s => { s.format = k; })));
+  teile.push(schieber('Größe', -2, 2, 1, S.gross, v => gleit(s => { s.gross = v; })), schieber('Abstand', 0, 40, 1, S.abstand, v => gleit(s => { s.abstand = v; }), v => v), schieber('Ecken', 0, 24, 1, S.ecken, v => gleit(s => { s.ecken = v; }), v => v));
+  return teile;
+}
 function inhalt() {
   const f = $('feld'), hoch = f.scrollTop, feld = f.querySelector('#suchfeld'), fokus = feld && document.activeElement === feld, teile = [], q = suche.trim().toLowerCase();
   const sucht = a => !q || (a.name + ' ' + a.lat + ' ' + a.gruppe + ' ' + (a.auch || '')).toLowerCase().includes(q), nachArt = l => l.sort((a, b) => nachName(a.name, b.name));
@@ -68,23 +79,18 @@ function inhalt() {
   const sort = () => [...Object.entries(SORT).map(([k, n]) => haken(n, S.sort === k, () => still(s => { if (k === 'zufall') s.saat++; if (s.layout === 'frei' && k !== 'eigen') s.layout = 'mosaik'; s.sort = k; }), null, true))];
   const gruppe = () => wahlreihe([['', 'Keine'], ['art', 'Art'], ['kat', 'Kategorie'], ['ort', 'Ort'], ['zeit', 'Zeit']], S.gruppe, k => still(s => { s.gruppe = k; if (k && s.layout === 'frei') s.layout = 'mosaik'; }));
   const sucher = t => { const s = neu('div', 'suche'), i = feld || neu('input'); i.id = 'suchfeld'; i.type = 'search'; i.placeholder = t; i.setAttribute('aria-label', t); i.oninput = () => { suche = i.value; inhalt(); }; s.append(i); return s; };
-  if (PFELD[offen]) teile.push(...PFELD[offen](f, sucher, q)); else if (offen === 'art') teile.push(sucher('Art oder Gruppe suchen'), ...arten()); else if (offen === 'cm') teile.push(groessenwahl()); else if (offen === 'voegel') { const n = artenHier().reduce((s, a) => s + tafelfotos(a).length, 0); const ohne = artenHier().filter(a => !a.ohne && !tafelfotos(a).length).length; teile.push(sucher('Art oder Gruppe suchen')); if (ohne) { const c = neu('div', 'chips oben'), b = neu('button', 'chip' + (nurOffen ? ' an' : ''), 'Noch nicht auf der Tafel: ' + ohne); b.setAttribute('aria-pressed', nurOffen); b.onclick = () => { nurOffen = !nurOffen; inhalt(); }; c.append(b); teile.push(c); } else nurOffen = false; teile.push(...auswahl()); const u = neu('div', 'wfuss'), j = neu('button', 'ja', 'Fertig'); j.onclick = () => schliess(); u.append(neu('span', '', n + ' auf der Tafel'), j); teile.push(u); } else if (offen === 'kat') teile.push(...katListe(''), ...(besitzer() ? [katFuss()] : [])); else if (offen === 'ort') teile.push(...orte()); else if (offen === 'zeit') teile.push(...zeiten());
+  if (offen === 'gast') { if (Gast.wahl && $('gsuche')) return Gast.zeichen(); teile.push(...(Gast.wahl ? gastBilder() : gastTeile())); } else if (PFELD[offen]) teile.push(...PFELD[offen](f, sucher, q)); else if (offen === 'art') teile.push(sucher('Art oder Gruppe suchen'), ...arten()); else if (offen === 'cm') teile.push(groessenwahl()); else if (offen === 'voegel') { const n = artenHier().reduce((s, a) => s + tafelfotos(a).length, 0); const ohne = artenHier().filter(a => !a.ohne && !tafelfotos(a).length).length; teile.push(sucher('Art oder Gruppe suchen')); if (ohne) { const c = neu('div', 'chips oben'), b = neu('button', 'chip' + (nurOffen ? ' an' : ''), 'Noch nicht auf der Tafel: ' + ohne); b.setAttribute('aria-pressed', nurOffen); b.onclick = () => { nurOffen = !nurOffen; inhalt(); }; c.append(b); teile.push(c); } else nurOffen = false; teile.push(...auswahl()); const u = neu('div', 'wfuss'), j = neu('button', 'ja', 'Fertig'); j.onclick = () => schliess(); u.append(neu('span', '', n + ' auf der Tafel'), j); teile.push(u); } else if (offen === 'kat') teile.push(...katListe(''), ...(alsGast() ? [] : [katFuss()])); else if (offen === 'ort') teile.push(...orte()); else if (offen === 'zeit') teile.push(...zeiten());
   else if (offen === 'sort') teile.push(...sort(), neu('h3', '', 'Überschriften'), gruppe());
   else if (offen === 'alle') {
-    teile.push(sucher('Art, Kategorie oder Ort suchen')); if (q) teile.push(...katListe(q), ...arten(), ...orte()); else teile.push(...klapp('art', 'Art', wahl.art.size || '', arten), ...(S.kat.length || besitzer() ? klapp('kat', 'Kategorie', wahl.kat.size || '', () => [...katListe(''), ...(besitzer() ? [katFuss()] : [])]) : []), ...klapp('cm', 'Größe', cmAn() ? cmText() : '', () => [groessenwahl()]), ...klapp('ort', 'Ort', wahl.ort.size || '', orte), ...klapp('zeit', 'Zeit', wahl.zeit.size || '', zeiten), ...(seite === 'bilder' ? [...klapp('sort', 'Sortieren', '', sort), ...klapp('ub', 'Überschriften', '', () => [gruppe()])] : []));
+    const darf = gastWahl().filter, wenn = (k, f) => darf[k] ? f() : [], such = [['art', 'Art'], ['kat', 'Kategorie'], ['ort', 'Ort']].filter(x => darf[x[0]]).map(x => x[1]); if (such.length) teile.push(sucher(such.join(', ').replace(/, ([^,]*)$/, ' oder $1') + ' suchen'));
+    if (q) teile.push(...wenn('kat', () => katListe(q)), ...wenn('art', arten), ...wenn('ort', orte)); else teile.push(...wenn('art', () => klapp('art', 'Art', wahl.art.size || '', arten)), ...wenn('kat', () => S.kat.length || !alsGast() ? klapp('kat', 'Kategorie', wahl.kat.size || '', () => [...katListe(''), ...(alsGast() ? [] : [katFuss()])]) : []), ...wenn('cm', () => klapp('cm', 'Größe', cmAn() ? cmText() : '', () => [groessenwahl()])), ...wenn('ort', () => klapp('ort', 'Ort', wahl.ort.size || '', orte)), ...wenn('zeit', () => klapp('zeit', 'Zeit', wahl.zeit.size || '', zeiten)), ...(seite === 'bilder' && darf.sort ? [...klapp('sort', 'Sortieren', '', sort), ...klapp('ub', 'Überschriften', '', () => [gruppe()])] : []));
     const u = neu('div'); u.id = 'fertig'; if (gefiltert()) { const l = neu('button', '', 'Zurücksetzen'); l.onclick = () => { leeren(); neuzeichnen(); }; u.append(l); } const j = neu('button', 'ja'); j.onclick = () => schliess(); u.append(j); teile.push(u);
   } else if (offen === 'ansicht') {
-    teile.push(neu('h3', '', 'Hintergrund'), wahlreihe([['hell', 'Hell'], ['dunkel', 'Dunkel'], ['schwarz', 'Schwarz'], ['auto', 'Auto']], S.thema, k => still(s => { s.thema = k; }), 'farben'));
+    teile.push(neu('h3', '', 'Hintergrund'), themaReihe());
     if (seite === 'tafel') teile.push(...lueckenKnopf(), neu('h3', '', 'Darstellung'), wahlreihe([['blatt', 'Zeichnung'], ['natur', 'Originalfoto']], S.tafel.bild, k => still(s => { s.tafel.bild = k; })), neu('h3', '', 'Anordnung'), wahlreihe([['frei', 'Verteilt'], ['reihe', 'Der Größe nach']], S.tafel.lage, k => still(s => { s.tafel.lage = k; })), neu('h3', '', 'Beschriftung'), ...[['lat', 'Lateinischer Name'], ['cm', 'Größe in cm'], ['leiste', 'Maßstab']].map(([k, n]) => schalter(n, S.tafel[k], () => still(s => { s.tafel[k] = !s.tafel[k]; }))));
-    else {
-      teile.push(schalter('Untertitel', S.ut.an, () => still(s => { s.ut.an = !s.ut.an; if (s.ut.an && !(s.ut.name || s.ut.lat || s.ut.ort || s.ut.datum)) s.ut.name = true; })));
-      if (S.ut.an) { const c = neu('div', 'chips'); for (const [k, n] of [['name', 'Name'], ['lat', 'Lateinisch'], ['ort', 'Ort'], ['datum', 'Datum']]) { const b = neu('button', 'chip' + (S.ut[k] ? ' an' : ''), n); b.setAttribute('aria-pressed', S.ut[k]); b.onclick = () => still(s => { s.ut[k] = !s.ut[k]; }); c.append(b); } teile.push(c, wahlreihe([['im', 'Im Bild'], ['unter', 'Unter dem Bild']], S.ut.lage, k => still(s => { s.ut.lage = k; }))); if (S.ut.lage === 'im') teile.push(wahlreihe([['immer', 'Immer'], ['hover', 'Nur bei Hover']], S.ut.wann, k => still(s => { s.ut.wann = k; }), 'zweite')); }
-      teile.push(neu('h3', '', 'Kacheln'), wahlreihe([['mosaik', 'Mosaik', I.mosaik], ['raster', 'Gleich', I.raster], ['ganz', 'Ganz', I.ganz], ['frei', 'Frei', I.frei]], S.layout, k => { aendern(s => { if (k === 'frei') eigen(s); else s.layout = k; }); inhalt(); }, 'bilder'));
-      if (S.layout === 'raster') teile.push(wahlreihe([['quer', 'Quer'], ['quadrat', 'Quadrat'], ['hoch', 'Hoch']], S.format, k => still(s => { s.format = k; })));
-      teile.push(schieber('Größe', -2, 2, 1, S.gross, v => gleit(s => { s.gross = v; })), schieber('Abstand', 0, 40, 1, S.abstand, v => gleit(s => { s.abstand = v; }), v => v), schieber('Ecken', 0, 24, 1, S.ecken, v => gleit(s => { s.ecken = v; }), v => v));
-    }
+    else teile.push(...aussehenTeile());
   }
-  if (offen === 'ansicht' && besitzer() && seite === 'bilder') { const b = neu('button', 'kzeile'); b.append(neu('span', '', 'Bühne auf der Startseite'), neu('span', 'z', S.buehne.an ? 'An' : 'Aus')); b.insertAdjacentHTML('beforeend', I.rechts); b.onclick = buehneAuf; teile.push(b, geschichtenSchalter()); }
+  if (offen === 'ansicht' && !alsGast()) { const zeile = (name, z, tu) => { const b = neu('button', 'kzeile'); b.append(neu('span', '', name), neu('span', 'z', z)); b.insertAdjacentHTML('beforeend', I.rechts); b.onclick = tu; return b; }; teile.push(zeile('Gästeansicht', S.gast.an ? 'Eigene' : 'Wie bei dir', gastAuf)); if (seite === 'bilder') teile.push(zeile('Bühne auf der Startseite', S.buehne.an ? 'An' : 'Aus', buehneAuf), geschichtenSchalter()); }
   if (offen === 'ansicht') teile.push(...kontoTeile());
   f.replaceChildren(...teile); fertigText(); f.scrollTop = hoch; if (fokus) f.querySelector('#suchfeld')?.focus();
 }
@@ -93,7 +99,7 @@ function inhalt() {
 function umschalten(an = !bearbeiten) { bearbeiten = an; gewaehlt = vogelwahl = null; zuschneiden = false; document.body.classList.toggle('edit', an); schliess(); neuzeichnen(true); }
 function dock() {
   const d = $('dock'); d.hidden = !bearbeiten; if (!bearbeiten) return; const z0 = neu('div', 'dz'), z1 = neu('div', 'dz tun'), z2 = neu('div', 'dz unten2'), tk = (bild, name, tu, k = '') => { const b = neu('button', 'tk ' + k); if (bild) b.innerHTML = bild; b.append(neu('span', '', name)); b.onclick = tu; return b; };
-  const fuss = () => { const r = tk(I.rueck, 'Rückgängig', zurueck, 'nurbild'); r.disabled = !Verlauf.length; r.title = 'Rückgängig'; z2.append(r, tk('', 'Zurücksetzen', () => aendern(s => { if (seite === 'tafel') s.tafel = kopie(GRUND.tafel); else Object.assign(s, { reihe: [...GRUND.reihe], groesse: {}, schnitt: {}, weg: [], layout: 'mosaik', sort: 'eigen' }); gewaehlt = vogelwahl = null; })), tk('', 'Fertig', () => umschalten(false), 'ja')); };
+  const fuss = () => { const r = tk(I.rueck, 'Rückgängig', zurueck, 'nurbild'); r.disabled = !Verlauf.length; r.title = 'Rückgängig'; z2.append(r, tk('', 'Zurücksetzen', () => aendern(s => { if (seite === 'tafel') s.tafel = kopie(GRUND.tafel); else if (Gast.an) Object.assign(s, Object.fromEntries(Object.entries(sichtVon(Echt)).filter(([k]) => ['reihe', 'groesse', 'schnitt', 'layout', 'sort'].includes(k)))); else Object.assign(s, { reihe: [...GRUND.reihe], groesse: {}, schnitt: {}, weg: [], layout: 'mosaik', sort: 'eigen' }); gewaehlt = vogelwahl = null; })), tk('', 'Fertig', () => umschalten(false), 'ja')); };
   if (seite === 'bilder') {
     if (gewaehlt && FOTO[gewaehlt] && liste.some(f => f.id === gewaehlt)) {
       const f = FOTO[gewaehlt], g = S.layout === 'frei' ? spanne(f, 99) : null, gr = neu('div', 'groessen'); const setz = (w, h) => aendern(s => { eigen(s); s.groesse[f.id] = [w, h]; });

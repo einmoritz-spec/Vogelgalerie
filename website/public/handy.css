@@ -15,7 +15,7 @@
  #kopf{flex-wrap:nowrap;align-content:normal;gap:8px;padding:0 12px;background:none;pointer-events:none}#kopf>*{pointer-events:auto}
  #kopf::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--grund)}
  #kopf::before,.name,.werkz{transition:translate var(--ruck),background .3s}.handyweg :is(#kopf::before,.name,.werkz),.handyweg #kopf::before{translate:0 calc(-1*var(--kopf) - 4px)}
- .name{flex:none;height:48px;font-size:min(26px,6.7vw)}.werkz{flex:none;margin-right:-10px}.werkz .sym{border-radius:22px}
+ .name{flex:0 1 auto;height:48px;font-size:min(26px,6.7vw)}.werkz{flex:none;margin-right:-10px}.werkz .sym{border-radius:22px}
 
  /* Ansichten unten */
  nav{position:fixed;z-index:1;left:0;right:0;bottom:0;width:auto;height:var(--leiste);gap:0;justify-content:center;padding:0 6px var(--unten);background:var(--grund);box-shadow:0 -1px #8883;transition:translate var(--ruck),background .3s}
@@ -35,10 +35,10 @@
 
  /* Felder von unten: Griff zum Herunterziehen */
  #feld{overscroll-behavior:contain;animation:handyauf .3s cubic-bezier(.2,.8,.2,1)}
- #feld,#feld.ansicht,#feld.sort,#feld.voegel,#feld.buehne,#feld:is(.p-wahl,.p-titelbild,.p-papier,.p-meine){border-radius:18px 18px 0 0;padding-top:0;box-shadow:0 -12px 50px -10px #000a,0 0 0 1px #8882}
+ #feld,#feld.ansicht,#feld.sort,#feld.voegel,#feld.buehne,#feld.gast,#feld:is(.p-wahl,.p-titelbild,.p-papier,.p-meine){border-radius:18px 18px 0 0;padding-top:0;box-shadow:0 -12px 50px -10px #000a,0 0 0 1px #8882}
  #feld::before{content:"";display:block;flex:none;position:sticky;top:0;z-index:3;height:22px;margin:0 -10px;background:linear-gradient(var(--leise),var(--leise)) 50% 9px/36px 4px no-repeat var(--feld)}
  #feld .suche{top:22px;margin-top:0;padding-top:2px}
- #feld.ansicht{padding-bottom:calc(22px + var(--unten))}#feld.ansicht h3:first-child{padding-top:2px}
+ #feld.ansicht{padding-bottom:calc(22px + var(--unten))}#feld.ansicht h3:first-child{padding-top:2px}#feld.gast .suche{top:22px}
  #feld:is(.p-papier,.p-meine){padding-bottom:calc(22px + var(--unten))}
  #feld .wfuss{padding-bottom:calc(12px + var(--unten))}#fertig{padding-bottom:calc(14px + var(--unten))}
  .gr,.op{min-height:48px}.pfeil{height:48px}#dunkel:not(.klar){animation:handyein .25s}

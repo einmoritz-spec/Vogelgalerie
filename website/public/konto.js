@@ -1,7 +1,8 @@
 // Zugang: Code für Familie und Freunde, eigenes Passwort, Speicher
 let Zugang = null;
+async function abmelden() { if (Gast.an) return; await api('abmelden', { method: 'POST' }).catch(() => { }); location.replace('/'); }
 function kontoTeile() {
-  const raus = neu('button', 'tk'); raus.textContent = 'Abmelden'; raus.onclick = async () => { await api('abmelden', { method: 'POST' }).catch(() => { }); location.replace('/'); }; const d = neu('div', 'konto'); if (!besitzer()) { d.append(raus); return [d]; }
+  const raus = neu('button', 'tk'); raus.textContent = 'Abmelden'; raus.onclick = abmelden; const d = neu('div', 'konto'); if (alsGast()) { d.append(raus); return [d]; }
   if (!Zugang) { Promise.all([api('zugang'), api('links')]).then(([z, l]) => { Zugang = z; Links = l; if (offen === 'ansicht') inhalt(); }).catch(() => { }); return []; } let sicher = false;
   const code = neu('div', 'code', Zugang.code.replace(/(.{4})/, '$1 ')), teilen = neu('button', 'tk'), neuer = neu('button', 'tk', 'Neuer Code'), pw = neu('button', 'tk', Zugang.passwort ? 'Passwort ändern' : 'Passwort festlegen'); teilen.innerHTML = I.teilen; teilen.append(neu('span', '', 'Code teilen'));
   teilen.onclick = async () => { const url = location.origin + '/#code=' + Zugang.code; if (navigator.share) { try { await navigator.share({ title: 'Moritz Müller', url }); return; } catch (e) { if (e.name === 'AbortError') return; } } await navigator.clipboard.writeText(url); melden('Link kopiert.'); };

@@ -19,9 +19,9 @@ const Abgleich = (() => {
     l.unshift(x);
   }
 
-  const NAMEN = { reihe: 'Anordnung', groesse: 'Bildgröße', schnitt: 'Ausschnitt', tafel: 'Echte Größe', buehne: 'Bühne', kat: 'Kategorien', plakate: 'Plakate' }, STILL = new Set(['v', 'zeit', 'saat', 'von']);
+  const NAMEN = { reihe: 'Anordnung', groesse: 'Bildgröße', schnitt: 'Ausschnitt', tafel: 'Echte Größe', buehne: 'Bühne', kat: 'Kategorien', plakate: 'Plakate', gast: 'Gästeansicht' }, STILL = new Set(['v', 'zeit', 'saat', 'von']);
   // Diese Einträge gelten nur als Ganzes, halb und halb ergäben sie keinen Sinn
-  const GANZ = /^(groesse|schnitt)\.|^tafel\.fest\./, inhaltVon = p => { if (!p) return p; const { mini, zeit, ...r } = p; return r; };
+  const GANZ = /^(?:gast\.sicht\.)?(groesse|schnitt)\.|^tafel\.fest\./, inhaltVon = p => { if (!p) return p; const { mini, zeit, ...r } = p; return r; };
   // vor = wessen Fassung bei Streit gilt: 'ich', 'andere' oder 'zurueck' (fürs Rückgängigmachen: meine Schritte, aber der Rest vom anderen bleibt)
   function drei(b, m, t, vor = 'ich') {
     const streit = new Set(), ich = vor !== 'andere';
@@ -42,7 +42,7 @@ const Abgleich = (() => {
     const objekt = (b, m, t, name, pfad) => {
       b = reich(b) ? b : {}; const aus = {};
       for (const k of new Set([...Object.keys(t), ...Object.keys(m)])) {
-        const p = pfad ? pfad + '.' + k : k, n = STILL.has(p) ? '' : name || NAMEN[k] || 'Ansicht', x = b[k], y = m[k], z = t[k]; let r;
+        const p = (pfad ? pfad + '.' + k : k).replace(/^gast\.sicht\.(?=reihe$|weg$|saat$)/, ''), n = STILL.has(p) ? '' : name || NAMEN[k] || 'Ansicht', x = b[k], y = m[k], z = t[k]; let r;
         if (p === 'von') r = Object.fromEntries([...new Set([...Object.keys(y || {}), ...Object.keys(z || {})])].map(g => [g, Math.max(y?.[g] || 0, z?.[g] || 0)])); else if (p === 'reihe') r = liste(x, y, z, n, true); else if (p === 'tafel.vorn') r = liste(x, y, z); else if (p === 'weg') r = menge(x, y, z); else if (p === 'kat' || p === 'plakate') r = nachId(x, y, z, n, p === 'kat');
         else r = !GANZ.test(p) && reich(y) && reich(z) ? objekt(x, y, z, n, p) : blatt(x, y, z, n);
         if (r !== undefined) aus[k] = r;
@@ -109,12 +109,12 @@ Object.assign(Speicher, {
   nr: 0, lauf: 0, basis: '', ich: Math.random().toString(36).slice(2, 10), gesendet: new Map(), fremd: null, fehl: false, geladen: false,
   offen() { return !!(this.uhr || this.laeuft || this.fehl); },
   // Fotos, die das andere Gerät gerade hochgeladen hat und die hier noch fehlen, behalten ihren Platz
-  jetzt() { const s = kopie(S), r = this.fremd; if (r) { for (const i of r.reihe) if (!kennt(i) && !s.reihe.includes(i)) Abgleich.einsetzen(s.reihe, r.reihe, i); for (const i of r.weg) if (!kennt(i) && !s.weg.includes(i)) s.weg.push(i); for (const c of r.kat) { const z = s.kat.find(x => x.id === c.id); if (z) for (const i in c.f) if (!kennt(i)) z.f[i] = c.f[i]; } } return s; },
-  text() { const lauf = this.lauf = Math.max(Date.now(), this.lauf + 1), s = this.jetzt(); s.von = Object.fromEntries(Object.entries({ ...s.von, [this.ich]: lauf }).sort((a, b) => b[1] - a[1]).slice(0, 8)); S.von = s.von; const t = JSON.stringify(s); this.gesendet.set(lauf, t); for (const k of this.gesendet.keys()) if (this.gesendet.size > 8) this.gesendet.delete(k); return t; },
+  jetzt() { const s = kopie(Echt), r = this.fremd; if (r) { for (const [z, q] of [[s, r], [s.gast.sicht, r.gast?.sicht]]) if (z && q) { for (const i of q.reihe) if (!kennt(i) && !z.reihe.includes(i)) Abgleich.einsetzen(z.reihe, q.reihe, i); for (const i of q.weg) if (!kennt(i) && !z.weg.includes(i)) z.weg.push(i); } for (const c of r.kat) { const z = s.kat.find(x => x.id === c.id); if (z) for (const i in c.f) if (!kennt(i)) z.f[i] = c.f[i]; } } return s; },
+  text() { const lauf = this.lauf = Math.max(Date.now(), this.lauf + 1), s = this.jetzt(); s.von = Object.fromEntries(Object.entries({ ...s.von, [this.ich]: lauf }).sort((a, b) => b[1] - a[1]).slice(0, 8)); Echt.von = s.von; const t = JSON.stringify(s); this.gesendet.set(lauf, t); for (const k of this.gesendet.keys()) if (this.gesendet.size > 8) this.gesendet.delete(k); return t; },
   // Neuen Inhalt an Ort und Stelle einsetzen. Rückgängig nimmt danach nur eigene Schritte zurück, nicht die des anderen Geräts
   uebernehmen(neuer, still) {
-    const alt = kopie(S), n = kopie(neuer), ohne = ({ zeit, von, ...r }) => r; n.reihe = n.reihe.filter(kennt); n.weg = n.weg.filter(kennt); for (const c of n.kat) for (const i in c.f) if (!kennt(i)) delete c.f[i]; const anders = !Abgleich.gleich(ohne(alt), ohne(n)); Abgleich.einpflegen(S, n); if (!anders) return false;
-    const teil = s => Object.fromEntries(TEIL_S.map(k => [k, s[k]])); Verlauf.forEach((t, i) => { Verlauf[i] = JSON.stringify(Abgleich.drei(teil(alt), JSON.parse(t), teil(kopie(S)), 'zurueck').wert); });
+    const alt = kopie(Echt), n = kopie(neuer), ohne = ({ zeit, von, ...r }) => r; n.reihe = n.reihe.filter(kennt); n.weg = n.weg.filter(kennt); if (n.gast.sicht) sichtDazu(n.gast, n.gast.sicht, kennt); for (const c of n.kat) for (const i in c.f) if (!kennt(i)) delete c.f[i]; const anders = !Abgleich.gleich(ohne(alt), ohne(n)); Abgleich.einpflegen(Echt, n); if (!anders) return false;
+    const teil = s => { const q = Gast.an ? { ...s, ...s.gast.sicht } : s; return Object.fromEntries(TEIL_S.map(k => [k, q[k]])); }; Verlauf.forEach((t, i) => { Verlauf[i] = JSON.stringify(Abgleich.drei(teil(alt), JSON.parse(t), teil(kopie(Echt)), 'zurueck').wert); });
     const plakat = (s, id) => { const { mini, zeit, ...r } = s.plakate.find(p => p.id === id) || {}; return r; }; for (let i = PVerlauf.length; i--;) { const id = JSON.parse(PVerlauf[i]).id; if (!Abgleich.gleich(plakat(alt, id), plakat(S, id))) PVerlauf.splice(i, 1); }
     if (!still) { this.zeichnen(); melden('Änderungen vom anderen Gerät übernommen.'); } return true;
   },
@@ -140,11 +140,11 @@ Object.assign(Speicher, {
   // Das andere Gerät hat Fotos hochgeladen oder gelöscht
   async fotosHolen() { if (laufend || Bekannt.laeuft || Mess || $('fenster')) return; try { const d = await api('daten'); if (laufend || Bekannt.laeuft || Mess || $('fenster')) return; Bekannt.merken(d); laden.arten = d.arten; KORB = d.korb || []; for (const a of d.arten) gesichert.add(a.id); datenSetzen({ fotos: d.fotos, arten: d.arten, alle: laden.alle }); this.fremd = null; } catch { } },
   // Noch nicht Gesendetes bleibt auf dem Gerät liegen, falls die Seite vorher zugeht oder das Netz fehlt
-  parken() { try { const t = this.text(); localStorage.setItem(OFFEN + this.ich, JSON.stringify({ lauf: S.von[this.ich], basis: this.basis, stand: t })); return t; } catch { return null; } },
+  parken() { try { const t = this.text(); localStorage.setItem(OFFEN + this.ich, JSON.stringify({ lauf: Echt.von[this.ich], basis: this.basis, stand: t })); return t; } catch { return null; } },
   ausparken() { try { localStorage.removeItem(OFFEN + this.ich); } catch { } },
   async nachreichen() {
     let l = []; try { l = Object.keys(localStorage).filter(k => k.startsWith(OFFEN) && k !== OFFEN + this.ich); } catch { }
-    for (const k of l) { let o = null; try { o = JSON.parse(localStorage.getItem(k)); } catch { } if (o && Date.now() - o.lauf < 30 * 864e5 && !((S.von?.[k.slice(OFFEN.length)] || 0) >= o.lauf)) { const m = JSON.parse(o.stand); await this.zusammen(JSON.parse(o.basis), kopie(S), () => m); this.parken(); await this.senden(); } localStorage.removeItem(k); }
+    for (const k of l) { let o = null; try { o = JSON.parse(localStorage.getItem(k)); } catch { } if (o && Date.now() - o.lauf < 30 * 864e5 && !((Echt.von?.[k.slice(OFFEN.length)] || 0) >= o.lauf)) { const m = JSON.parse(o.stand); await this.zusammen(JSON.parse(o.basis), kopie(Echt), () => m); this.parken(); await this.senden(); } localStorage.removeItem(k); }
   }
 });
 function abgleichStarten() {

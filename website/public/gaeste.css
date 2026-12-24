@@ -1,0 +1,14 @@
+/* Gästeansicht: Leiste unten, Feld zum Einstellen, dazu was nur Gäste sehen */
+#gastleiste{position:fixed;z-index:30;left:50%;translate:-50%;bottom:18px;display:flex;align-items:center;gap:4px;padding:8px 8px 8px 20px;background:var(--feld);border-radius:10px;box-shadow:0 18px 60px -8px #000a,0 0 0 1px #8883;white-space:nowrap}#gastleiste>span{padding-right:14px;color:var(--leise)}
+.edit #gastleiste,body:has(#schau:not([hidden])) #gastleiste{display:none}.gastsicht main{padding-bottom:110px}.gastsicht.edit main{padding-bottom:190px}
+[data-thema=hell] body[data-seite=tafel] #gastleiste .ja{color:#f3e8d2}
+#gastmehr{display:block;margin:34px auto 26px;height:50px;padding:0 26px;border-radius:6px;box-shadow:inset 0 0 0 1.5px var(--leise);transition:box-shadow .2s}@media(hover:hover){#gastmehr:hover{box-shadow:inset 0 0 0 1.5px var(--tinte)}}
+#gastraus{display:block;margin:40px 24px 0;height:44px;color:var(--leise);font-size:14px}
+#heim{overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+/* Feld: die Seite dahinter bleibt sichtbar und bedienbar */
+#feld.gast{width:372px;padding:10px 18px 0}#feld.gast h3{padding:20px 0 8px}#feld.gast h3:first-child{padding-top:8px}#feld.gast .wfuss{margin:16px -18px 0;padding:12px 18px;gap:8px}#feld.gast .wfuss .tk{color:var(--tinte);height:44px;margin-left:-13px}#feld.gast .btexte{padding-bottom:6px}#feld.gast .btexte+h3{padding-top:14px}#feld.gast .schalt{margin-top:0}#feld.gast .kzeile{width:calc(100% + 4px);margin-left:-4px;padding-right:0}
+#feld.gast .suche{padding-top:0;margin-top:0;top:0}#feld.gast .kfotos{padding:12px 0 4px}#feld.gast .suche+.chips{padding-top:12px}#feld.gast .wfuss .gastalle{margin:0 0 0 auto}
+#gsuche{width:100%;height:44px;border:0;border-bottom:1.5px solid var(--tinte);background:none;color:inherit;font:inherit;padding:0 6px;border-radius:0}#gsuche:focus{outline:0;border-bottom-width:2.5px}
+@media(max-width:900px){#feld.gast{left:0!important;right:0!important;top:auto!important;bottom:0;width:auto;max-height:58vh;padding:0 18px}#feld.gast::before{margin:0 -10px}.gastsicht main{padding-bottom:calc(120px + var(--leiste))}
+ #gastleiste{bottom:calc(var(--leiste) + 10px);padding:6px;transition:bottom .28s}.handyweg #gastleiste{bottom:calc(12px + var(--unten))}#gastleiste>span{display:none}#gastleiste .tk{height:44px}
+ #gastraus{margin-inline:12px}}

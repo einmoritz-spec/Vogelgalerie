@@ -44,7 +44,7 @@ async function einspielen({ a, je, neu: fehlt, korb }, ganz, zeig, ab) {
   await Promise.all([helfer(), helfer(), helfer()]); if (fehler) throw fehler; if (ab()) return fertig; const zurueck = [...fehlt, ...korb];
   if (ganz) for (const f of a.fotos) { const j = FOTO[f.id]; if (j && !fehlt.includes(f)) await versuche(() => abgeglichenSichern('foto', angabenZurueck(j, f))); }
   if (ganz) for (const f of korb) await versuche(() => abgeglichenSichern('foto', angabenZurueck(KORB.find(k => k.foto.id === f.id).foto, f)));
-  await laden(true); if (a.stand) { if (ganz) S = ergaenzt(kopie(a.stand)); else for (const { id } of zurueck) standZurueck(a.stand, id); Speicher.merken(); await Speicher.senden(); } return fertig;
+  await laden(true); if (a.stand) { if (ganz) Echt = S = ergaenzt(kopie(a.stand)); else for (const { id } of zurueck) standZurueck(a.stand, id); Speicher.merken(); await Speicher.senden(); } return fertig;
 }
 // Wurde das Bild inzwischen durch eine bessere Datei ersetzt, bleiben Bild und Messung, nur die Angaben gehen zurück
 function angabenZurueck(j, f) {
@@ -52,4 +52,4 @@ function angabenZurueck(j, f) {
   if (x.art !== j.art) { const a = ALLEID[x.art]; if (!a || a.ohne) x.ok = 0; else if (x.t) Object.assign(x, messFuer(x, a)); } return x;
 }
 // Ausschnitt, Kachelgröße, Spiegelung und Kategorien eines zurückgeholten Fotos, soweit es dazu nichts Neueres gibt
-function standZurueck(alt, id) { for (const k of ['schnitt', 'groesse']) if (alt[k]?.[id] && !S[k][id]) S[k][id] = alt[k][id]; if (alt.tafel?.spiegel?.[id]) S.tafel.spiegel[id] ??= true; if (alt.weg?.includes(id) && !S.weg.includes(id)) S.weg.push(id); for (const c of alt.kat || []) if (c.f?.[id] != null) { const n = KAT(c.id); if (n) n.f[id] ??= c.f[id]; } }
+function standZurueck(alt, id) { for (const k of ['schnitt', 'groesse']) if (alt[k]?.[id] && !S[k][id]) S[k][id] = alt[k][id]; if (alt.tafel?.spiegel?.[id]) S.tafel.spiegel[id] ??= true; if (alt.weg?.includes(id) && !S.weg.includes(id)) S.weg.push(id); if (alt.gast?.an && alt.gast.sicht?.weg?.includes(id) && S.gast.sicht && !S.gast.sicht.weg.includes(id)) S.gast.sicht.weg.push(id); for (const c of alt.kat || []) if (c.f?.[id] != null) { const n = KAT(c.id); if (n) n.f[id] ??= c.f[id]; } }

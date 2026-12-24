@@ -22,7 +22,7 @@
     let w = null; const pruef = () => { const an = da() && finger.matches && mobil(); if (an && !w && window.CloseWatcher) { w = new CloseWatcher(); w.onclose = () => { w = null; if (da()) schliessen(); setTimeout(pruef); }; } else if (!an && w) { const x = w; w = null; x.onclose = null; x.destroy(); } };
     new MutationObserver(pruef).observe(e, { attributes: true, attributeFilter: ['hidden', 'class'] });
   };
-  waechter(document.body, () => bearbeiten, () => umschalten(false)); waechter($('feld'), () => !$('feld').hidden, () => schliess()); waechter($('hoch'), () => hochAn, () => hochladenZu());
+  waechter(document.body, () => bearbeiten, () => umschalten(false)); waechter(document.body, () => Gast.an && !bearbeiten, () => gastEnde()); waechter($('feld'), () => !$('feld').hidden, () => schliess()); waechter($('hoch'), () => hochAn, () => hochladenZu());
 
   // ---------- Nach unten wegziehen ----------
   // darf(e) = hier beginnt ein Zug, zieh(dy), ende(zu) räumt auf
