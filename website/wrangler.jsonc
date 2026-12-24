@@ -1,6 +1,6 @@
 {
-  // Private Vogel-Website: Seite und Zugang im Worker, Bilder in R2, Angaben in D1
-  "name": "voegel",
+  // Private Foto-Website: Seite und Zugang im Worker, Bilder in R2, Angaben in D1
+  "name": "natur",
   "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
