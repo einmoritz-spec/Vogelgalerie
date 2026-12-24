@@ -20,6 +20,7 @@ bash website/pruefen/start.sh      # Seite auf http://localhost:8787, leere Date
 python3 website/pruefen/seite.py   # anmelden, Testbilder hochladen, alle Ansichten ablichten (/tmp/pruefung)
 python3 website/pruefen/qualitaet.py   # Qualitätsstufen, Speicheranzeige, Upload-Grenze (nach seite.py)
 python3 website/pruefen/freigabe.py # nach seite.py: Freigabe-Links und was Gäste dürfen
+python3 website/pruefen/sicherung.py   # Papierkorb, ZIP-Sicherung (nach seite.py)
 node website/pruefen/groesse.mjs; node website/pruefen/lebensraum.mjs
 ```
 Zustand im Browser lesen: `S` (gespeicherter Stand), `FOTOS`, `ARTEN`, `ALLEID`, `geh('tafel')`. Playwrights `wait_for_function` geht wegen der CSP nicht, stattdessen `evaluate` in einer Schleife.

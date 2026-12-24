@@ -1,0 +1,7 @@
+/* Papierkorb und Sicherung */
+.speicher.oben{padding-top:0}
+#fenster.korbf{width:min(640px,calc(100vw - 32px));grid-template-rows:auto minmax(0,1fr) auto}.korbkopf{display:flex;align-items:center;justify-content:space-between;margin:-8px -10px -8px 0}
+.korb{overflow:auto;gap:14px 8px;padding:4px;margin:0 -4px;scrollbar-width:thin}.korb .nix{color:var(--leise);padding:12px 0 24px}.korb .kf{border-radius:0;text-align:left}.korb .kf img{border-radius:3px}.korb .kf[aria-pressed] img{opacity:1}.korb .kf[aria-pressed=true] img{outline:3px solid var(--tinte);outline-offset:-3px}
+.korbf .kr{align-items:center}.korbf .kr .weg{margin:0}.korbf .kr>:first-child{margin:0 auto 0 -13px}
+.sinfo{color:var(--leise);line-height:1.45;font-variant-numeric:tabular-nums}.sbahn{height:6px;border-radius:3px;background:var(--hauch);overflow:hidden}.sbahn i{display:block;height:100%;width:0;background:var(--tinte)}
+@media(max-width:900px){.korbf .kr .tk{padding:0 10px;font-size:15px}.korbf .kr>:first-child{margin-left:-10px}}

@@ -24,6 +24,8 @@ const tabellen = env => bereit ||= env.DB.batch([
   'CREATE TABLE IF NOT EXISTS fotos (id TEXT PRIMARY KEY, daten TEXT NOT NULL, angelegt INTEGER NOT NULL, bytes INTEGER NOT NULL DEFAULT 0)',
   'CREATE TABLE IF NOT EXISTS arten (id TEXT PRIMARY KEY, daten TEXT NOT NULL)',
   'CREATE TABLE IF NOT EXISTS werte (name TEXT PRIMARY KEY, wert TEXT NOT NULL)',
+  // Gelöschte Fotos: die Zeile zieht um, die Bilder bleiben bis zum endgültigen Löschen in R2 liegen. weg = Zeitpunkt des Löschens
+  'CREATE TABLE IF NOT EXISTS papierkorb (id TEXT PRIMARY KEY, daten TEXT NOT NULL, angelegt INTEGER NOT NULL, bytes INTEGER NOT NULL DEFAULT 0, weg INTEGER NOT NULL)',
   // Freigabe-Links: nr wird nie neu vergeben, bis = 0 heißt ohne Ende (sonst Sekunden)
   'CREATE TABLE IF NOT EXISTS links (nr INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, geheim TEXT NOT NULL UNIQUE, angelegt INTEGER NOT NULL, bis INTEGER NOT NULL DEFAULT 0)'
 ].map(s => env.DB.prepare(s))).catch(e => { bereit = null; throw e; });
@@ -32,7 +34,8 @@ async function zugang(env, frisch) {
   const z = Object.fromEntries((await env.DB.prepare("SELECT name, wert FROM werte WHERE name IN ('gastcode','gast_v','besitzer','besitzer_v')").all()).results.map(r => [r.name, r.wert]));
   if (!z.gastcode) { z.gastcode = neuerCode(); await setze(env, { gastcode: z.gastcode }); }
   const links = new Map((await env.DB.prepare('SELECT nr, bis FROM links').all()).results.map(l => [l.nr, l.bis]));
-  stand = { links, gastcode: z.gastcode, gast_v: +(z.gast_v || 1), besitzer: z.besitzer || '', besitzer_v: +(z.besitzer_v || 1) }; standZeit = Date.now(); return stand;
+  const korb = new Set((await env.DB.prepare('SELECT id FROM papierkorb').all()).results.map(r => r.id));
+  stand = { links, korb, gastcode: z.gastcode, gast_v: +(z.gast_v || 1), besitzer: z.besitzer || '', besitzer_v: +(z.besitzer_v || 1) }; standZeit = Date.now(); return stand;
 }
 const setze = async (env, o) => { await tabellen(env); await env.DB.batch(Object.entries(o).map(([n, w]) => env.DB.prepare('INSERT INTO werte (name, wert) VALUES (?1, ?2) ON CONFLICT(name) DO UPDATE SET wert = ?2').bind(n, String(w)))); };
 // Ohne verwechselbare Zeichen (0/O, 1/I/L)
@@ -70,14 +73,17 @@ async function wege(req, env, ctx) {
   if (w[0] === 'stand' && m === 'GET') return json(await wert(env, 'stand') || 'null');
   nurB();
   if (w[0] === 'stand' && m === 'PUT') { const t = await text(req, 900000); JSON.parse(t); await setze(env, { stand: t }); return json({ ok: 1 }); }
-  if (w[0] === 'foto' && m === 'PUT') { const id = kennung(w[1]), t = await text(req, 30000), d = JSON.parse(t); if (d.id !== id || !d.art) throw new Halt(400, 'Angaben fehlen.'); await tabellen(env); await env.DB.prepare('INSERT INTO fotos (id, daten, angelegt) VALUES (?1, ?2, ?3) ON CONFLICT(id) DO UPDATE SET daten = ?2').bind(id, JSON.stringify(d), Date.now()).run(); return json({ ok: 1 }); }
-  if (w[0] === 'foto' && m === 'DELETE') { const id = kennung(w[1]), l = await env.BILDER.list({ prefix: `b/${id}/` }); if (l.objects.length) await env.BILDER.delete(l.objects.map(o => o.key)); await env.DB.prepare('DELETE FROM fotos WHERE id = ?1').bind(id).run(); return json({ ok: 1 }); }
+  if (w[0] === 'foto' && m === 'PUT') { const id = kennung(w[1]), t = await text(req, 30000), d = JSON.parse(t); if (d.id !== id || !d.art) throw new Halt(400, 'Angaben fehlen.'); await tabellen(env); const r = await env.DB.prepare('INSERT INTO fotos (id, daten, angelegt) SELECT ?1, ?2, ?3 WHERE NOT EXISTS (SELECT 1 FROM papierkorb WHERE id = ?1) ON CONFLICT(id) DO UPDATE SET daten = ?2').bind(id, JSON.stringify(d), Date.now()).run(); if (!r.meta.changes) throw new Halt(409, IMKORB); return json({ ok: 1 }); }
+  if (w[0] === 'foto' && m === 'DELETE') { await umziehen(env, kennung(w[1]), 'fotos', 'papierkorb'); return json({ ok: 1 }); }
+  if (w[0] === 'papierkorb' && m === 'POST') { await umziehen(env, kennung(w[1]), 'papierkorb', 'fotos'); return json({ ok: 1 }); }
+  if (w[0] === 'papierkorb' && m === 'DELETE') { await tabellen(env); await vernichten(env, kennung(w[1])); return json({ ok: 1 }); }
+  if (w[0] === 'gesichert' && m === 'POST') { const gesichert = Date.now(); await setze(env, { gesichert }); return json({ gesichert }); }
   if (w[0] === 'bild' && m === 'PUT') return ablegen(req, env, kennung(w[1]), w[2]);
   if (w[0] === 'art' && m === 'PUT') { const id = kennung(w[1]), t = await text(req, 4000), d = JSON.parse(t); if (d.id !== id) throw new Halt(400, 'Angaben fehlen.'); await tabellen(env); await env.DB.prepare('INSERT INTO arten (id, daten) VALUES (?1, ?2) ON CONFLICT(id) DO UPDATE SET daten = ?2').bind(id, JSON.stringify(d)).run(); return json({ ok: 1 }); }
   if (w[0] === 'frei' && m === 'POST') return freistellen(req, env);
   if (w[0] === 'holen' && m === 'GET') return holen(u.searchParams.get('u'));
   if (w[0] === 'groesse' && m === 'GET') return json(await groesse(u.searchParams));
-  if (w[0] === 'zugang' && m === 'GET') { const z = await zugang(env, true), s = await env.DB.prepare('SELECT COUNT(*) n FROM fotos').first(); return json({ code: z.gastcode, passwort: !!z.besitzer, bilder: s.n, ...await speicher(env) }); }
+  if (w[0] === 'zugang' && m === 'GET') { const z = await zugang(env, true), s = await env.DB.prepare('SELECT COUNT(*) n FROM fotos').first(); return json({ code: z.gastcode, passwort: !!z.besitzer, bilder: s.n, gesichert: +(await wert(env, 'gesichert') || 0), ...await speicher(env) }); }
   if (w[0] === 'links' && m === 'GET') return json(await linkListe(env));
   if (w[0] === 'links' && m === 'POST') {
     const { name = '', tage = 0 } = JSON.parse(await text(req, 1000)); if (typeof name !== 'string' || ![0, 1, 7, 30].includes(tage)) throw new Halt(400, 'Ungültig.'); await tabellen(env);
@@ -95,23 +101,37 @@ const kennung = s => { if (!/^[a-z0-9_]{2,60}$/.test(s || '')) throw new Halt(40
 const text = async (req, max) => { const t = await req.text(); if (t.length > max) throw new Halt(413, 'Zu groß.'); return t; };
 const wert = async (env, n) => { await tabellen(env); return (await env.DB.prepare('SELECT wert FROM werte WHERE name = ?1').bind(n).first())?.wert; };
 
+// ---------- Papierkorb ----------
+const KORB_TAGE = 30, IMKORB = 'Das Bild liegt im Papierkorb.';
+async function umziehen(env, id, von, nach) {
+  await tabellen(env); const weg = nach === 'papierkorb';
+  const [r] = await env.DB.batch([env.DB.prepare(`INSERT OR REPLACE INTO ${nach} (id, daten, angelegt, bytes${weg ? ', weg' : ''}) SELECT id, daten, angelegt, bytes${weg ? ', ?2' : ''} FROM ${von} WHERE id = ?1`).bind(id, ...(weg ? [Date.now()] : [])), env.DB.prepare(`DELETE FROM ${von} WHERE id = ?1`).bind(id)]);
+  stand = null; if (!r.meta.changes) throw new Halt(404, 'Das Bild gibt es nicht mehr.');
+}
+// Endgültig löschen, aber nur, was wirklich im Papierkorb liegt
+async function vernichten(env, id) {
+  if (!await env.DB.prepare('SELECT 1 FROM papierkorb WHERE id = ?1').bind(id).first()) return; const o = (await env.BILDER.list({ prefix: `b/${id}/` })).objects; if (o.length) await env.BILDER.delete(o.map(x => x.key));
+  await env.DB.prepare('DELETE FROM papierkorb WHERE id = ?1').bind(id).run(); stand = null;
+}
+
 // Abgebrochene Uploads hinterlassen Bilder ohne Angaben; nach einem Tag wieder weg damit
 async function aufraeumen(env) {
   const l = (await env.DB.prepare("SELECT id FROM fotos WHERE daten = '' AND angelegt < ?1 LIMIT 20").bind(Date.now() - TAG * 1000).all()).results;
   for (const { id } of l) { const o = (await env.BILDER.list({ prefix: `b/${id}/` })).objects; if (o.length) await env.BILDER.delete(o.map(x => x.key)); await env.DB.prepare("DELETE FROM fotos WHERE id = ?1 AND daten = ''").bind(id).run(); }
+  for (const { id } of (await env.DB.prepare('SELECT id FROM papierkorb WHERE weg < ?1 LIMIT 20').bind(Date.now() - KORB_TAGE * TAG * 1000).all()).results) await vernichten(env, id);
 }
 // Die Angaben liegen schon als fertiger Text vor und werden nur aneinandergehängt. Gäste bekommen sie ohne die Koordinaten der Aufnahme (wo)
 async function daten(env, b, ctx) {
-  await tabellen(env); const [f, a, s] = await env.DB.batch([env.DB.prepare(`SELECT ${b ? 'daten' : "json_remove(daten, '$.wo') daten"} FROM fotos WHERE daten != '' ORDER BY angelegt DESC, id`), env.DB.prepare('SELECT daten FROM arten'), env.DB.prepare("SELECT wert FROM werte WHERE name = 'stand'")]);
+  await tabellen(env); const [f, a, s, k] = await env.DB.batch([env.DB.prepare(`SELECT ${b ? 'daten' : "json_remove(daten, '$.wo') daten"} FROM fotos WHERE daten != '' ORDER BY angelegt DESC, id`), env.DB.prepare('SELECT daten FROM arten'), env.DB.prepare("SELECT wert FROM werte WHERE name = 'stand'"), ...(b ? [env.DB.prepare("SELECT daten, weg FROM papierkorb WHERE daten != '' ORDER BY weg DESC")] : [])]);
   if (b) ctx.waitUntil(aufraeumen(env).catch(e => console.error('Aufräumen', e.message)));
-  return json(`{"rolle":"${b ? 'b' : 'g'}","stand":${s.results[0]?.wert || 'null'},"arten":[${a.results.map(r => r.daten).join(',')}],"fotos":[${f.results.map(r => r.daten).join(',')}]}`);
+  return json(`{"rolle":"${b ? 'b' : 'g'}","stand":${s.results[0]?.wert || 'null'},"arten":[${a.results.map(r => r.daten).join(',')}],"fotos":[${f.results.map(r => r.daten).join(',')}]${k ? `,"korb":[${k.results.map(r => `{"weg":${r.weg},"foto":${r.daten}}`).join(',')}]` : ''}}`);
 }
 
 // ---------- Speicher ----------
 // Abgerechnet wird der R2-Speicher des ganzen Kontos. Die übrigen Buckets (Bindungen in ANDERE) werden nur gezählt, nie verändert, höchstens einmal je Stunde
 const ANDERE = ['ANDERE_LERN'];
 async function speicher(env) {
-  await tabellen(env); const [f, w] = await env.DB.batch([env.DB.prepare('SELECT COALESCE(SUM(bytes), 0) b FROM fotos'), env.DB.prepare("SELECT name, wert FROM werte WHERE name IN ('grenze','andere','andere_zeit')")]), z = Object.fromEntries(w.results.map(r => [r.name, +r.wert]));
+  await tabellen(env); const [f, w] = await env.DB.batch([env.DB.prepare('SELECT COALESCE(SUM(bytes), 0) b FROM (SELECT bytes FROM fotos UNION ALL SELECT bytes FROM papierkorb)'), env.DB.prepare("SELECT name, wert FROM werte WHERE name IN ('grenze','andere','andere_zeit')")]), z = Object.fromEntries(w.results.map(r => [r.name, +r.wert]));
   let andere = z.andere; if (!(Date.now() - z.andere_zeit < 3600e3)) try { andere = 0; for (const n of ANDERE) for (let cursor, l; !l || l.truncated; cursor = l.cursor) { l = await env[n].list({ cursor }); for (const o of l.objects) andere += o.size; } await setze(env, { andere, andere_zeit: Date.now() }); }
   catch (e) { console.error('Speicher zählen', e.message); if (!(z.andere >= 0)) throw new Halt(503, 'Der Speicher lässt sich gerade nicht prüfen.'); andere = z.andere; }
   return { bytes: f.results[0].b, andere, max: (z.grenze || GRENZE_GB) * 1e9 };
@@ -123,12 +143,14 @@ const NAME = /^[kgmtod]\d{0,6}\.(webp|jpg|png|avif)$/, ART = { webp: 'image/webp
 // Gäste bekommen Bilder nur innerhalb der Seite, nicht als eigene Adresse im Browser. „vary“ sorgt dafür, dass auch der Zwischenspeicher das nicht umgeht.
 async function bild(req, env, p, b) {
   const ziel = req.headers.get('sec-fetch-dest'), von = req.headers.get('sec-fetch-site'); if (!b && (ziel && ziel !== 'image' || von && von !== 'same-origin')) throw new Halt(403, 'Bilder gibt es nur auf der Seite.');
-  const [, , id, n] = p.split('/'); if (!NAME.test(n || '')) throw new Halt(404, 'Gibt es nicht.'); if (n[0] === 'o' && !b) throw new Halt(403, 'Originale sieht nur der Besitzer.'); /* darin steht auch der genaue Aufnahmeort */ const o = await env.BILDER.get(`b/${kennung(id)}/${n}`, { onlyIf: req.headers }); if (!o) throw new Halt(404, 'Gibt es nicht.');
+  const [, , id, n] = p.split('/'); if (!NAME.test(n || '')) throw new Halt(404, 'Gibt es nicht.'); if (n[0] === 'o' && !b) throw new Halt(403, 'Originale sieht nur der Besitzer.'); /* darin steht auch der genaue Aufnahmeort */ if (!b && (await zugang(env)).korb.has(id)) throw new Halt(404, 'Gibt es nicht.'); const o = await env.BILDER.get(`b/${kennung(id)}/${n}`, { onlyIf: req.headers }); if (!o) throw new Halt(404, 'Gibt es nicht.');
   const h = { 'cache-control': 'private, max-age=31536000, immutable', etag: o.httpEtag, 'content-type': o.httpMetadata?.contentType || 'image/jpeg', 'cross-origin-resource-policy': 'same-origin', ...(b ? {} : { vary: 'sec-fetch-dest, sec-fetch-site' }) }; return o.body ? new Response(o.body, { headers: { ...h, 'content-length': String(o.size) } }) : new Response(null, { status: 304, headers: h });
 }
 async function ablegen(req, env, id, n) {
   if (!NAME.test(n || '')) throw new Halt(400, 'Ungültig.'); const l = +req.headers.get('content-length'); if (!(l > 0 && l < (n[0] === 'o' ? 95e6 : 15e6))) throw new Halt(413, 'Das Bild ist zu groß.'); await tabellen(env);
   const s = await speicher(env); if (s.bytes + s.andere + l > s.max) throw new Halt(507, 'Die Upload-Grenze ist erreicht. Du kannst sie unter „Ansicht“ ändern.');
+  // Dieselbe Datei noch einmal hochgeladen: das neue große Bild ersetzt die Fassung im Papierkorb. Nachzügler wie Freisteller dürfen das nicht
+  if (await env.DB.prepare('SELECT 1 FROM papierkorb WHERE id = ?1').bind(id).first()) { if (!'go'.includes(n[0])) throw new Halt(409, IMKORB); await vernichten(env, id); }
   const alt = (await env.BILDER.list({ prefix: `b/${id}/` })).objects.filter(o => (LOEST_AB[n[0]] || n[0]).includes(o.key.split('/')[2][0])); await env.BILDER.put(`b/${id}/${n}`, req.body, { httpMetadata: { contentType: ART[n.split('.').pop()] } });
   const weg = alt.filter(o => o.key !== `b/${id}/${n}`); if (weg.length) await env.BILDER.delete(weg.map(o => o.key)); const d = l - alt.reduce((a, o) => a + o.size, 0);
   await env.DB.prepare("INSERT INTO fotos (id, daten, angelegt, bytes) VALUES (?1, '', ?3, ?2) ON CONFLICT(id) DO UPDATE SET bytes = MAX(0, bytes + ?2)").bind(id, d, Date.now()).run(); return json({ ok: 1 });

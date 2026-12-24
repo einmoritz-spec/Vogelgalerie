@@ -7,6 +7,8 @@ Private Galerie auf Cloudflare. Sie läuft im Zweig `website`, das frühere Pixi
 - `public/`: die Seite. `daten/arten.json` (Vögel), `arten-tiere.json` und `arten-pflanzen.json` sind das Artenverzeichnis, erzeugt in `verzeichnis/`
 - Hochladen: `hochladen.js` liest, verkleinert und legt ab, `stapel.js` gruppiert nach Art und wählt mehrere Bilder auf einmal aus
 - Zugang: Besitzer (Passwort), Gast mit Code oder Gast über einen Freigabe-Link. `freigabe.js` erstellt und beendet die Links (Tabelle `links`) und sperrt Gästen Rechtsklick, Herausziehen und Speichern. Was Gäste dürfen, prüft immer `worker.js`; Bilder liefert er ihnen nur innerhalb der Seite
+- Papierkorb: Gelöschte Fotos ziehen in die Tabelle `papierkorb` um, die Bilder bleiben 30 Tage in R2 und zählen beim Speicher mit. `papierkorb.js` holt sie zurück oder löscht sie endgültig
+- Sicherung: `sicherung.js` baut im Browser eine ZIP-Datei aus allen Bildern und `Angaben.json`. Neue Bildarten eines Fotos (Feld im Foto wie `g`, `k`, `t`) in `sicherListe` ergänzen. Ein Wiedereinspielen gibt es noch nicht
 - Plakate: `vorlagen.js` beschreibt jedes Blatt als Liste von Bildern, Texten und Flächen in Millimetern (gedacht für 297 mm kurze Seite). `plakat.js` zeichnet sie als SVG, `pdf.js` schreibt dieselbe Liste als PDF. `satz.js` setzt die Buchstaben mit den Maßen aus `schrift/schriften.json`, erzeugt mit `verzeichnis/schriften.py`. Gespeichert werden Plakate im Stand unter `plakate`
 - Online geht die Seite über Cloudflare Workers Builds (Worker `natur`, Zweig `website`, Ordner `website`). Nach einem Push den Build dort anstoßen, falls er nicht von selbst startet
 
