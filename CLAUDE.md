@@ -8,10 +8,10 @@ Antworten auf Deutsch, kurz, er liest meist am Handy. Aufbau und Datenquellen st
 - `main`: altes Pixieset-Werkzeug, läuft über GitHub Pages. Nicht verändern.
 
 ## Mehrere Threads gleichzeitig
-1. Eigener Zweig: `git fetch origin && git switch -c website-<thema> origin/website`. Nicht von `main` abzweigen.
+1. Eigener Zweig: `git fetch origin website && git switch -c website-<thema> FETCH_HEAD`. Nicht von `main` abzweigen.
 2. Nur anfassen, was zum Thema gehört. Neue Funktionen in neue Dateien (`public/<thema>.js`), in `index.html` einhängen.
 3. Fertig heißt: Rundgang unten ohne Fehler, eigene Bilder angesehen (PC, Tablet, Handy).
-4. Online stellen: `git fetch origin && git rebase origin/website`, noch einmal testen, `git push origin HEAD:website`, dann Build anstoßen. Wird der Push abgelehnt, war ein anderer Thread schneller: neu rebasen, nie mit `--force`.
+4. Online stellen: `git fetch origin website && git rebase FETCH_HEAD`, noch einmal testen, `git push origin HEAD:website`, dann Build anstoßen. Wird der Push abgelehnt, war ein anderer Thread schneller: neu rebasen, nie mit `--force`.
 5. Danach `website-<thema>` auf GitHub löschen, falls dort angelegt.
 
 ## Testen
