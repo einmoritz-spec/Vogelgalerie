@@ -3,7 +3,7 @@
 Die Foto-Website „natur“ liegt im Zweig **`website`**, nicht hier. Vor jeder Arbeit daran:
 
 ```bash
-git fetch origin && git switch -c website-<thema> origin/website
+git fetch origin website && git switch -c website-<thema> FETCH_HEAD
 ```
 
 Danach die dortige `CLAUDE.md` vollständig lesen, sie enthält Aufbau, Regeln, Testen und Online-Stellen.
