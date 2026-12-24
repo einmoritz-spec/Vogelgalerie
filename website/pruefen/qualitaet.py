@@ -54,5 +54,5 @@ with sync_playwright() as p:
     c=b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,is_mobile=True,has_touch=True,storage_state='/tmp/zustand-test.json',locale='de-DE');g=c.new_page();g.set_default_timeout(15000);g.goto(U);g.wait_for_timeout(1200)
     r=g.evaluate("(async()=>{const o=[];for(const gb of [0,'9',12]){try{o.push((await jpost('grenze',{gb})).max)}catch(e){o.push(e.status)}}await jpost('grenze',{gb:9});return o})()");print('Grenze',r)
     if r!=[400,400,12e9]: F.append(f'Grenze {r}')
-    g.evaluate("oeffnen('ansicht',$('k-ansicht'))") if g.evaluate("typeof oeffnen==='function'") else g.click('#k-ansicht');g.wait_for_timeout(900);g.locator('.grenzek').scroll_into_view_if_needed();g.screenshot(path=f'{Z}/speicher-handy.png');g.click('.grenzek');g.fill('#fenster input','20');g.click('#fenster .ja');g.wait_for_timeout(400);g.screenshot(path=f'{Z}/grenze-handy.png')
+    g.evaluate("oeffnen('ansicht',$('k-ansicht'))") if g.evaluate("typeof oeffnen==='function'") else g.click('#k-menue');g.click('#k-ansicht');g.wait_for_timeout(900);g.locator('.grenzek').scroll_into_view_if_needed();g.screenshot(path=f'{Z}/speicher-handy.png');g.click('.grenzek');g.fill('#fenster input','20');g.click('#fenster .ja');g.wait_for_timeout(400);g.screenshot(path=f'{Z}/grenze-handy.png')
     print('Fehler:',F or 'keine');b.close();sys.exit(bool(F))

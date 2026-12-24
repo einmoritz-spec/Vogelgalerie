@@ -26,6 +26,7 @@ const zeittext = z => { const [j, m] = z.split('-'); return MONATE[+m] + ' ' + j
 const I = Object.fromEntries(Object.entries({
   unten: '<path d="M2 4l4 4.5L10 4"/>', links: '<path d="M8 2L3.5 6 8 10"/>', rechts: '<path d="M4 2l4.5 4L4 10"/>', kreuz: '<path d="M1.5 1.5l9 9M10.5 1.5l-9 9"/>', haken: '<path d="M1.5 6.5l3 3 6-7"/>',
 }).map(([k, v]) => [k, `<svg viewBox="0 0 12 12" class="i12">${v}</svg>`]).concat(Object.entries({
+  menue: '<path d="M4 8.500h16M4 15.500h16"/>', zu: '<path d="M6 6l12 12M18 6L6 18"/>',
   griff: '<path d="M5 9h14M5 15h14"/>', sieb: '<path d="M3 7h10M19 7h2M3 17h2M11 17h10"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>',
   plus: '<path d="M12 4.500v15M4.500 12h15"/>', teilen: '<path d="M14 5l6 5.500-6 5.500"/><path d="M20 10.500h-8.500A7.500 7.500 0 0 0 4 18v1"/>', muell: '<path d="M4 6.500h16M9 6.500V4h6v2.500M6.500 6.500l1 13.500h9l1-13.500"/>',
   ansicht: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/>',

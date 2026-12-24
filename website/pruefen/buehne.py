@@ -17,14 +17,14 @@ with sync_playwright() as p:
         os.makedirs('/tmp/testbilder2',exist_ok=True)
         for i,q in enumerate(sorted(glob.glob('/tmp/testbilder/*.jpg'))*2):
             h,s_,v=Image.open(q).convert('HSV').split();n=h.point(lambda x,i=i:(x+20+i*25)%256);Image.merge('HSV',(n,s_,v)).convert('RGB').save(f'/tmp/testbilder2/v{i}.jpg',quality=90)
-        g.click('#k-plus');g.set_input_files('#dateien',sorted(glob.glob('/tmp/testbilder2/*.jpg')))
+        g.click('#k-menue');g.click('#k-plus');g.set_input_files('#dateien',sorted(glob.glob('/tmp/testbilder2/*.jpg')))
         while not g.evaluate("Q.length&&Q.every(q=>q.status!=='liest')"): g.wait_for_timeout(200)
         g.evaluate("Q.forEach((q,i)=>q.art||=ARTEN[i%ARTEN.length].id);hochMalen()");g.click('#hoch footer .ja');g.wait_for_timeout(800)
         while g.evaluate('laufend'): g.wait_for_timeout(300)
         g.reload();g.wait_for_timeout(1200)
     # Von vorn anfangen: ohne Bühne sieht alles aus wie vorher
     g.evaluate("S.buehne=kopie(GRUND.buehne);neuzeichnen(true)");ok('Ohne Bühne ist oben nichts',g.evaluate("$('buehne').hidden&&!$('buehne').firstChild"))
-    g.click('#k-ansicht');g.click('text=Bühne auf der Startseite');g.click('#feld .schalt');s(g,'pc-feld');ok('Einschalten zeigt gleich Bilder',g.evaluate("document.querySelectorAll('#buehne .bk').length")==6)
+    g.click('#k-menue');g.click('#k-ansicht');g.click('text=Bühne auf der Startseite');g.click('#feld .schalt');s(g,'pc-feld');ok('Einschalten zeigt gleich Bilder',g.evaluate("document.querySelectorAll('#buehne .bk').length")==6)
     # Schrift tippen, ohne dass der Cursor verloren geht
     g.click('#feld .btexte input >> nth=0');g.keyboard.type('Natur vor der Tür');ok('Titel erscheint beim Tippen',g.inner_text('#buehne h1')=='Natur vor der Tür');g.click('#feld .btexte input >> nth=1');g.keyboard.type('Tiere und Pflanzen aus Thüringen')
     # Selbst wählen
@@ -40,7 +40,7 @@ with sync_playwright() as p:
     alle=g.evaluate('S.reihe.slice(0,9)')
     for n in [2,3,4,5,6,7,8,9]: setz(g,{'art':'raster','auto':False,'fotos':alle[:n]});ok(f'Raster {n} füllt die Fläche',g.evaluate("(()=>{const d=document.querySelector('.bband').getBoundingClientRect(),g=parseFloat(getComputedStyle(document.querySelector('.bband')).columnGap);let a=0;for(const k of document.querySelectorAll('.bk')){const r=k.getBoundingClientRect();a+=(r.width+g)*(r.height+g)}return Math.abs(a/((d.width+g)*(d.height+g))-1)<.01})()"))
     setz(g,{'fotos':alle[:5]});s(g,'pc-raster');setz(g,{'rand':True,'hoehe':'hoch'});g.evaluate("S.ecken=14;neuzeichnen(true)");s(g,'pc-raster-rand');g.evaluate("S.ecken=0");setz(g,{'rand':False,'hoehe':'mittel'})
-    g.click('#k-edit');s(g,'pc-bearbeiten');g.click('#dock >> text=Bühne');ok('Über den Stift erreichbar',g.evaluate("offen==='buehne'"));g.keyboard.press('Escape');g.click('#k-edit')
+    g.click('#k-menue');g.click('#k-edit');s(g,'pc-bearbeiten');g.click('#dock >> text=Bühne');ok('Über den Stift erreichbar',g.evaluate("offen==='buehne'"));g.keyboard.press('Escape');g.click('#k-menue');g.click('#k-edit')
     setz(g,{'art':'raster','auto':False,'fotos':alle[:7]});g.set_viewport_size({'width':820,'height':1100});g.evaluate("S.thema='hell';neuzeichnen(true)");s(g,'tablet-raster');ok('Tablet passt in die Breite',g.evaluate('document.documentElement.scrollWidth<=innerWidth+1'));g.evaluate("S.thema='dunkel';neuzeichnen(true)");g.set_viewport_size({'width':1440,'height':900});g.wait_for_timeout(1200)
     # Handy, als Besitzer
     ch,h=seite(390,844,True);breit="document.documentElement.scrollWidth<=innerWidth+1"
@@ -49,7 +49,7 @@ with sync_playwright() as p:
     setz(h,{'art':'galerie','auto':True});h.evaluate('buehneAuf()');s(h,'handy-feld');h.evaluate("Buehne.wahl=true;inhalt()");s(h,'handy-wahl');h.evaluate('schliess()');h.wait_for_timeout(1200)
     # Gast sieht dasselbe, ohne Knöpfe
     code=h.evaluate("api('zugang').then(z=>z.code)");cg,q=seite(390,844,True,None);q.evaluate("code=>fetch('/api/anmelden',{method:'POST',body:JSON.stringify({code})})",code);q.goto(U);q.wait_for_timeout(1500);s(q,'handy-gast')
-    ok('Gast sieht die Bühne',q.evaluate("!besitzer()&&document.querySelectorAll('#buehne .bk').length===6&&document.querySelector('#buehne img').naturalWidth>0"));q.click('#k-ansicht');ok('Gast kann sie nicht ändern',q.locator('text=Bühne auf der Startseite').count()==0)
+    ok('Gast sieht die Bühne',q.evaluate("!besitzer()&&document.querySelectorAll('#buehne .bk').length===6&&document.querySelector('#buehne img').naturalWidth>0"));q.click('#k-menue');q.click('#k-ansicht');ok('Gast kann sie nicht ändern',q.locator('text=Bühne auf der Startseite').count()==0)
     q.keyboard.press('Escape');q.evaluate("document.querySelector('.bband').scrollBy({left:390,behavior:'instant'})");q.wait_for_timeout(400);ok('Wischen zählt mit',q.evaluate('Buehne.i')==1);q.click('#buehne .bk >> nth=1');ok('Gast öffnet groß',q.evaluate("!$('schau').hidden"))
     g.reload();g.wait_for_timeout(1200) # das Handy hat inzwischen geändert, sonst käme die Frage aus abgleich.js
     g.evaluate("S.buehne=kopie(GRUND.buehne);Speicher.senden()");g.wait_for_timeout(500);b.close();print('Fehler:',F or 'keine');sys.exit(bool(F))

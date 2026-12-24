@@ -44,7 +44,7 @@ with sync_playwright() as p:
     h.evaluate("$('fenster').close()");h.evaluate("()=>{S.buehne.titel='';S.qualitaet='standard';Speicher.merken()}");h.wait_for_timeout(1000);d.close()
     # Fehlende Arten nacheinander
     for name,b_,h_,m in [('pc',1440,900,False),('handy',390,844,True)]:
-        d,h=seite(b_,h_,m);h.evaluate("(async()=>{for(const f of FOTOS.filter(f=>f.t))await fotoSichern({...f,ok:0});geh('tafel')})()");h.wait_for_timeout(1200);l=h.evaluate('luecken().length');soll('es fehlen Arten',l>1,True);h.click('#k-ansicht');h.wait_for_timeout(900);h.screenshot(path=f'{Z}/luecken-{name}-ansicht.png');h.click('.lueckenk');h.wait_for_timeout(700);h.screenshot(path=f'{Z}/luecken-{name}.png')
+        d,h=seite(b_,h_,m);h.evaluate("(async()=>{for(const f of FOTOS.filter(f=>f.t))await fotoSichern({...f,ok:0});geh('tafel')})()");h.wait_for_timeout(1200);l=h.evaluate('luecken().length');soll('es fehlen Arten',l>1,True);h.click('#k-menue');h.click('#k-ansicht');h.wait_for_timeout(900);h.screenshot(path=f'{Z}/luecken-{name}-ansicht.png');h.click('.lueckenk');h.wait_for_timeout(700);h.screenshot(path=f'{Z}/luecken-{name}.png')
         if h.evaluate("(()=>{const s=document.querySelector('.mseite');return s.scrollWidth>s.clientWidth+1||document.documentElement.scrollWidth>innerWidth+1})()"): F.append(name+': zu breit')
         h.click('.mfuss .tk:has-text("Überspringen")')
         for i in range(l-1): h.wait_for_timeout(400);h.click('.mfuss .ja');h.wait_for_timeout(500)

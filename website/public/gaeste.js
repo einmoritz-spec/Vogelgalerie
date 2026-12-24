@@ -48,8 +48,8 @@ function gastEnde() {
   Verlauf.length = 0; leeren(); klasse = ''; datenSetzen({}); geh('bilder');
 }
 function gastFeld() { if (seite !== 'bilder') geh('bilder'); leeren(); klasse = ''; Gast.wahl = Gast.sicher = false; schliess(false); scrollTo(0, 0); auf('gast', feldAnker()); neuzeichnen(true); }
-// Felder, die sonst am Stift hängen
-const feldAnker = () => $('k-edit') || $('kopf');
+// Felder ohne eigenen Knopf hängen am Menü
+const feldAnker = () => $('k-menue') || $('kopf');
 function gastAendern(f, ruhig = true) { f(S.gast); Speicher.merken(); neuzeichnen(ruhig); }
 
 // ---------- Rahmen der Seite ----------

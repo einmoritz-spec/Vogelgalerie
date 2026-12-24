@@ -33,7 +33,7 @@ with sync_playwright() as p:
     soll('Freisteller-Nachzügler',g.evaluate("id=>api('bild/'+id+'/t9.png',{method:'PUT',body:new Blob(['x'])}).then(()=>200,e=>e.status)",ids[0]),409)
     g.evaluate('aendern(s=>{s.abstand=11});Speicher.senden()');g.wait_for_timeout(500);g.reload();g.wait_for_timeout(1200);soll('nach dem Neuladen',g.evaluate('[FOTOS.length,KORB.length]'),[n-3,3])
     for name,b_,h,m in [('pc',1440,900,False),('handy',390,844,True)]:
-        d,s=seite(b_,h,m);s.click('#k-ansicht');s.wait_for_timeout(900);s.locator('#feld .konto').last.evaluate('e=>e.scrollIntoView({block:"end"})');s.wait_for_timeout(200);s.screenshot(path=f'{Z}/sicherung-{name}-ansicht.png');s.click('text=/^Papierkorb/');s.wait_for_timeout(500);s.click('.korb .kf >> nth=0');s.click('.korb .kf >> nth=1');s.wait_for_timeout(300);s.screenshot(path=f'{Z}/korb-{name}.png');s.click('.korbf .weg');s.wait_for_timeout(100);s.evaluate("[...document.querySelectorAll('.korbf .kr .tk')].some(b=>b.scrollWidth>b.clientWidth+1)") and F.append(name+': Knopf zu eng');s.screenshot(path=f'{Z}/korb-{name}-sicher.png')
+        d,s=seite(b_,h,m);s.click('#k-menue');s.click('#k-ansicht');s.wait_for_timeout(900);s.locator('#feld .konto').last.evaluate('e=>e.scrollIntoView({block:"end"})');s.wait_for_timeout(200);s.screenshot(path=f'{Z}/sicherung-{name}-ansicht.png');s.click('text=/^Papierkorb/');s.wait_for_timeout(500);s.click('.korb .kf >> nth=0');s.click('.korb .kf >> nth=1');s.wait_for_timeout(300);s.screenshot(path=f'{Z}/korb-{name}.png');s.click('.korbf .weg');s.wait_for_timeout(100);s.evaluate("[...document.querySelectorAll('.korbf .kr .tk')].some(b=>b.scrollWidth>b.clientWidth+1)") and F.append(name+': Knopf zu eng');s.screenshot(path=f'{Z}/korb-{name}-sicher.png')
         if s.evaluate("(()=>{const f=$('fenster');return f.scrollWidth>f.clientWidth+1||document.documentElement.scrollWidth>innerWidth+1})()"): F.append(name+': zu breit')
         s.click('.korbf .sym');s.click('text=Alles sichern');s.wait_for_timeout(300);s.screenshot(path=f'{Z}/sicherung-{name}.png');d.close()
     # Eins zurückholen, eins endgültig löschen
@@ -59,7 +59,7 @@ with sync_playwright() as p:
     o=g.evaluate('id=>FOTO[id]',oid);soll('Original gespeichert',[o['g'][0],o.get('d','-')[0]],['o','d'])
     g.evaluate("async id=>{await api('foto/'+id,{method:'DELETE'});await api('papierkorb/'+id,{method:'POST'})}",oid);soll('Original nach dem Zurückholen',[g.evaluate(status,f"/bild/{oid}/{o[k]}") for k in 'gd'],[200,200])
     # Sicherung: auspacken, Prüfsummen, jede Datei mit dem Server vergleichen
-    g.reload();g.wait_for_timeout(1200);g.click('#k-ansicht');g.wait_for_timeout(700);g.click('text=Alles sichern')
+    g.reload();g.wait_for_timeout(1200);g.click('#k-menue');g.click('#k-ansicht');g.wait_for_timeout(700);g.click('text=Alles sichern')
     with g.expect_download() as d: g.click('#fenster .ja')
     d.value.save_as(f'{Z}/sicherung.zip');g.wait_for_timeout(600);g.screenshot(path=f'{Z}/sicherung-fertig.png');print('  Datei',d.value.suggested_filename)
     z=zipfile.ZipFile(f'{Z}/sicherung.zip');soll('ZIP heil',z.testzip(),None);soll('unzip heil',subprocess.run(['unzip','-tq',f'{Z}/sicherung.zip'],capture_output=True).returncode,0);a=json.loads(z.read('Angaben.json'));print('  z. B.',[x for x in z.namelist() if x.startswith('Bilder')][:3])

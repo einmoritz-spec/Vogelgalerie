@@ -11,7 +11,7 @@ with sync_playwright() as p:
     s=lambda g,n:(g.wait_for_timeout(700),g.screenshot(path=f'{Z}/{n}.jpg',type='jpeg',quality=88))
     c,g=seite(1440,900);g.goto(U+'#start=lokalstart');g.wait_for_selector('#fenster');g.click('text=Später')
     if not g.evaluate('FOTOS.length'):
-        g.click('#k-plus');g.set_input_files('#dateien',sorted(glob.glob('/tmp/testbilder/*.jpg')))
+        g.click('#k-menue');g.click('#k-plus');g.set_input_files('#dateien',sorted(glob.glob('/tmp/testbilder/*.jpg')))
         while not g.evaluate("Q.length&&Q.every(q=>q.status!=='liest')"): g.wait_for_timeout(300)
         for q in range(9): # Bilder ohne erkannte Art bekommen eine
             if not g.evaluate("Q.some(q=>!q.art)"): break

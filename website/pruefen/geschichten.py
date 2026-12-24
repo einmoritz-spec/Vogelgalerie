@@ -24,7 +24,7 @@ with sync_playwright() as p:
     soll('aus: Gast bekommt nichts','geschichte' in t.lower() or 'Drei Morgen' in t,False);g.evaluate(auf,i);soll('aus: Gast sieht nichts',g.locator('.gesch').count(),0)
     soll('Gast darf nicht freigeben',g.evaluate("fetch('/api/geschichten',{method:'POST',body:'{\"an\":true}'}).then(r=>r.status)"),403)
     # Freigeben über den Schalter
-    o.evaluate('zu()');o.click('#k-ansicht');o.wait_for_timeout(900);k=o.locator('text=Gäste lesen Geschichten');k.scroll_into_view_if_needed();k.click();o.wait_for_timeout(500);soll('Schalter an',o.evaluate('geschichtenAn'));s(o,'pc-schalter')
+    o.evaluate('zu()');o.click('#k-menue');o.click('#k-ansicht');o.wait_for_timeout(900);k=o.locator('text=Gäste lesen Geschichten');k.scroll_into_view_if_needed();k.click();o.wait_for_timeout(500);soll('Schalter an',o.evaluate('geschichtenAn'));s(o,'pc-schalter')
     o.reload();o.wait_for_timeout(1000);soll('bleibt an',o.evaluate('geschichtenAn'))
     for n,b_,h,m in G:
         g=gast(b_,h,m);soll(n+': Gast bekommt den Text',LANG[:20] in g.evaluate(roh));g.evaluate(auf,i);s(g,n+'-zu')

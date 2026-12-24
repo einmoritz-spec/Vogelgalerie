@@ -21,7 +21,7 @@ with sync_playwright() as p:
     c,g=seite(1440,900)
     if not g.evaluate("FOTOS.some(f=>f.d)"):
         os.makedirs('/tmp/testbilder3',exist_ok=True);Image.open('/tmp/testbilder/'+sorted(os.listdir('/tmp/testbilder'))[0]).convert('RGB').resize((5200,3575)).save('/tmp/testbilder3/original.jpg',quality=92)
-        g.click('#k-plus');g.set_input_files('#dateien','/tmp/testbilder3/original.jpg')
+        g.click('#k-menue');g.click('#k-plus');g.set_input_files('#dateien','/tmp/testbilder3/original.jpg')
         while not g.evaluate("Q.length&&Q.every(q=>q.status!=='liest')"): g.wait_for_timeout(200)
         g.evaluate("Q.forEach(q=>{q.art||=ARTEN[0].id;});S.qualitaet='voll';hochMalen()");g.click('#hoch footer .ja');g.wait_for_timeout(800)
         while g.evaluate('laufend'): g.wait_for_timeout(300)

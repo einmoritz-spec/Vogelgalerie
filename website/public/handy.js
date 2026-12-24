@@ -6,7 +6,7 @@
   let y0 = scrollY, weg = 0;
   const leisten = () => {
     const y = scrollY, R = $('reiche'), d = y - y0; y0 = y; if (!mobil()) return K.remove('handyweg');
-    const kopf = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--kopf')) || 56; R.classList.toggle('klebt', $('bilder').offsetHeight > 0 && $('bilder').getBoundingClientRect().top < kopf + R.offsetHeight - 1);
+    const kopf = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--kopf')) || 48; R.classList.toggle('klebt', $('bilder').offsetHeight > 0 && $('bilder').getBoundingClientRect().top < kopf + R.offsetHeight - 1);
     weg = Math.sign(d) === Math.sign(weg) ? weg + d : d; const unten = y + innerHeight > document.documentElement.scrollHeight - 40;
     if (y < 90 || unten || offen || bearbeiten || seite === 'plakat') K.remove('handyweg'); else if (weg > 24) K.add('handyweg'); else if (weg < -12) K.remove('handyweg');
   };

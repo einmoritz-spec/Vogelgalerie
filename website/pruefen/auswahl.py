@@ -15,7 +15,7 @@ with sync_playwright() as p:
     laedt=lambda g,a:g.evaluate("a=>new Promise(r=>{const i=new Image();i.onload=()=>r(true);i.onerror=()=>r(false);i.src=a+'?'+Math.random()})",a)
     def gast(link,b_=1440,h=900,m=False):
         c,g=seite(b_,h,m);g.goto(link);g.wait_for_selector('#wand .k img');g.wait_for_timeout(1000);return c,g
-    c,g=seite(1440,900,False,'/tmp/zustand-test.json');g.goto(U);g.wait_for_selector('#k-ansicht');g.wait_for_timeout(800)
+    c,g=seite(1440,900,False,'/tmp/zustand-test.json');g.goto(U);g.wait_for_selector('#k-menue');g.wait_for_timeout(800)
     # Zwei Orte und Insekten neben Pflanzen; dazu ein Stand, in dem überall fremde Fotos stecken
     g.evaluate("(async()=>{const l=[...FOTOS].sort((a,b)=>a.id<b.id?-1:1);for(const [i,f] of l.entries())await fotoSichern({...f,ort:i%3?'Erfurt':'Texel'})})()");g.wait_for_timeout(1500)
     texel,erfurt=g.evaluate("[FOTOS.filter(f=>f.ort==='Texel').map(f=>f.id),FOTOS.filter(f=>f.ort==='Erfurt').map(f=>f.id)]");ok(f'Testbilder an zwei Orten ({len(texel)}, {len(erfurt)})',len(texel)>0 and len(erfurt)>2)
@@ -24,7 +24,7 @@ with sync_playwright() as p:
       Object.assign(S.buehne,{an:true,auto:false,art:'raster',fotos:[e[1],t[0],e[2]],punkt:{[e[1]]:[0,0]},titel:'Natur'});return Speicher.senden()}""",[texel,erfurt]);g.wait_for_timeout(500);g.reload();g.wait_for_timeout(1200)
     weg=g.evaluate('S.weg');soll=[i for i in texel if i not in weg]
     # Fenster am PC: jede Art der Auswahl einmal
-    g.click('#k-ansicht');g.click('text=Neuer Link');g.fill('#fenster input','Oma');s(g,'pc-alles')
+    g.click('#k-menue');g.click('#k-ansicht');g.click('text=Neuer Link');g.fill('#fenster input','Oma');s(g,'pc-alles')
     g.click('#fenster .awahl >> text=Orte');ok('Ohne Wahl kein Link',g.is_disabled('#fenster .kr .ja'));g.click('#fenster .op >> text=Texel');s(g,'pc-orte');ok('Anzahl stimmt',g.inner_text('.azahl').startswith(f'{len(soll)} Bild'))
     g.click('text=Erstellen');g.wait_for_selector('#fenster input[readonly]');s(g,'pc-fertig');ort=g.input_value('#fenster input');g.keyboard.press('Escape')
     g.click('text=Neuer Link');g.click('#fenster .awahl >> text=Bereiche');g.click('#fenster .op >> text=Insekten');s(g,'pc-bereiche');g.click('text=Erstellen');g.wait_for_selector('#fenster input[readonly]');insekten=g.input_value('#fenster input');g.keyboard.press('Escape')
@@ -54,7 +54,7 @@ with sync_playwright() as p:
     # Wer den Code für die Familie hat, behält alles
     code=g.evaluate("api('zugang').then(z=>z.code)");cf,qf=seite(1440,900);qf.goto(U);qf.evaluate("code=>fetch('/api/anmelden',{method:'POST',body:JSON.stringify({code})})",code);qf.goto(U);qf.reload();qf.wait_for_selector("#wand .k img");qf.evaluate("a=>{location.hash=a.split('#')[1]}",ort);qf.wait_for_timeout(1500);qf.reload();qf.wait_for_timeout(1500);ok('Mit Familien-Code weiter alles',qf.evaluate('FOTOS.length')==len(texel+erfurt) and '#' not in qf.url);cf.close()
     # Handy
-    cm,h=seite(390,844,True,'/tmp/zustand-test.json');h.goto(U);h.wait_for_selector('#k-ansicht');h.wait_for_timeout(800);h.click('#k-ansicht');h.click('text=Neuer Link')
+    cm,h=seite(390,844,True,'/tmp/zustand-test.json');h.goto(U);h.wait_for_selector('#k-menue');h.wait_for_timeout(800);h.click('#k-menue');h.click('#k-ansicht');h.click('text=Neuer Link')
     for a in ['Alles','Bereiche','Orte','Bilder']: h.click('#fenster .awahl .reihe >> text='+a);s(h,'handy-'+a.lower());ok('Handy '+a+' passt',h.evaluate(breit))
     h.keyboard.press('Escape');h.evaluate("document.querySelector('.links').scrollIntoView({block:'center'})");s(h,'handy-liste');cm.close();cm,h=gast(ort,390,844,True);s(h,'handy-gast');ok('Handy Gast passt',h.evaluate(breit));cm.close()
     # Aufräumen

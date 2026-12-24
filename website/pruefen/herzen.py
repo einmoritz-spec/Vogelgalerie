@@ -19,7 +19,7 @@ with sync_playwright() as p:
     c,g=seite(1440,900);g.goto(adr);g.wait_for_selector('#wand .k img');ok('Aus: Gast sieht keine Herzen',g.evaluate("!Herz.an&&!document.querySelector('.herzk')"));ok('Aus: Server lehnt ab',ruf(g,'/api/herz/'+ids[0],'PUT')==403)
     g.click('#wand .k .bild');ok('Aus: kein Knopf in der Großansicht',g.evaluate("!$('herz')"));ok('Gast darf nicht einschalten',ruf(g,'/api/herzen','POST',{'an':True})==403);c.close()
     # Einschalten über den Schalter
-    gb.reload();gb.wait_for_selector('#wand .k img');gb.click('#k-ansicht');gb.click('text=Gäste dürfen Herzen geben');gb.wait_for_selector('.schalt[aria-checked=true]:has-text("Herzen")');ok('Schalter an',gb.evaluate("api('herzen').then(d=>d.an)"))
+    gb.reload();gb.wait_for_selector('#wand .k img');gb.click('#k-menue');gb.click('#k-ansicht');gb.click('text=Gäste dürfen Herzen geben');gb.wait_for_selector('.schalt[aria-checked=true]:has-text("Herzen")');ok('Schalter an',gb.evaluate("api('herzen').then(d=>d.an)"))
     # PC-Gast: Herz auf der Kachel
     c,g=seite(1440,900);g.goto(adr);g.wait_for_selector('#wand .k img');k=g.locator('#wand .k:not(.weg)').first;fid=k.get_attribute('data-id');k.hover();s(g,'pc-herz-leer');k.locator('.herzk').click();fertig(g);ok('PC: Kachel hat Herz, Großansicht bleibt zu',g.evaluate("i=>Herz.da.has(i)&&$('schau').hidden",fid));g.mouse.move(5,5);s(g,'pc-herz-kachel')
     ok('PC: noch einmal PUT zählt nicht doppelt',ruf(g,'/api/herz/'+fid,'PUT')==200);z=lambda i:gb.evaluate("i=>api('herzen').then(d=>d.zahl[i]||0)",i);ok('Besitzer zählt 1 dazu',z(fid)==n0(fid)+1)
@@ -38,7 +38,7 @@ with sync_playwright() as p:
     # Besitzer: Übersicht, Anzahl, kein eigenes Herz
     ok('Besitzer gibt selbst keine Herzen',ruf(gb,'/api/herz/'+fid,'PUT')==403)
     for n,b_,hh,m in [('pc',1440,900,False),('handy',390,844,True)]:
-        c2,x=seite(b_,hh,m,'/tmp/zustand-test.json');x.goto(U);x.wait_for_selector('#wand .k img');ok(n+': Besitzer hat keine Herz-Knöpfe auf der Wand',x.evaluate("!document.querySelector('.herzk')"));x.click('#k-ansicht');x.wait_for_selector('.herzz');x.evaluate("document.querySelector('.herzz').scrollIntoView({block:'center'})");s(x,n+'-herz-schalter');ok(n+': passt in die Breite',breit(x));x.click('.herzz');x.wait_for_selector('#fenster .kf');s(x,n+'-herz-liste')
+        c2,x=seite(b_,hh,m,'/tmp/zustand-test.json');x.goto(U);x.wait_for_selector('#wand .k img');ok(n+': Besitzer hat keine Herz-Knöpfe auf der Wand',x.evaluate("!document.querySelector('.herzk')"));x.click('#k-menue');x.click('#k-ansicht');x.wait_for_selector('.herzz');x.evaluate("document.querySelector('.herzz').scrollIntoView({block:'center'})");s(x,n+'-herz-schalter');ok(n+': passt in die Breite',breit(x));x.click('.herzz');x.wait_for_selector('#fenster .kf');s(x,n+'-herz-liste')
         x.click('#fenster .kf');x.wait_for_selector('div#herz');s(x,n+'-herz-anzahl');ok(n+': beliebtestes zuerst, Anzahl stimmt',x.evaluate("$('herz').textContent==Math.max(...Object.values(Herz.zahl))"));c2.close()
     # Papierkorb: Herzen bleiben beim Zurückholen, im Papierkorb gibt es keine neuen
     ruf(gb,'/api/foto/'+fid,'DELETE');ok('Papierkorb: kein neues Herz',ruf(h,'/api/herz/'+fid,'PUT')==404);ruf(gb,'/api/papierkorb/'+fid,'POST');ok('Zurückgeholt: Herzen noch da',z(fid)==n0(fid)+2)
