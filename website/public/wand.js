@@ -109,7 +109,7 @@ function kachel(f) {
   b.onclick = () => { if (!bearbeiten) zeigen(f.id); }; k.addEventListener('pointerdown', e => bearbeiten && fassen(e, f, k)); $('wand').append(k); kacheln.set(f.id, k); return k;
 }
 function wand(ruhig) {
-  const W = $('wand'), B = W.clientWidth; if (!B) return; W.classList.toggle('ruhig', !!ruhig); W.style.setProperty('--ecken', S.ecken + 'px'); const eine = eineArt(); nameOben = !!eine || nachArtGruppiert(); Lage = aufteilen(B); W.classList.toggle('zwei', zweizeilig); const da = new Set(), an = utAn(), unter = an && S.ut.lage === 'unter';
+  const W = $('wand'), B = W.clientWidth; if (!B) return void wandTitel(eineArt()); /* Startseite ohne Bilderwand */ W.classList.toggle('ruhig', !!ruhig); W.style.setProperty('--ecken', S.ecken + 'px'); const eine = eineArt(); nameOben = !!eine || nachArtGruppiert(); Lage = aufteilen(B); W.classList.toggle('zwei', zweizeilig); const da = new Set(), an = utAn(), unter = an && S.ut.lage === 'unter';
   for (const { f, x, y, w, h } of Lage.out) {
     da.add(f.id); let k = kacheln.get(f.id), frisch = !k; k ||= kachel(f);
     if (frisch || k.classList.contains('weg')) { k.classList.add('ruhe'); setTimeout(() => k.classList.remove('ruhe'), 80); }

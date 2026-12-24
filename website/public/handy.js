@@ -6,15 +6,15 @@
   let y0 = scrollY, weg = 0;
   const leisten = () => {
     const y = scrollY, R = $('reiche'), d = y - y0; y0 = y; if (!mobil()) return K.remove('handyweg');
-    const kopf = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--kopf')) || 56; R.classList.toggle('klebt', $('bilder').getBoundingClientRect().top < kopf + R.offsetHeight - 1);
+    const kopf = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--kopf')) || 56; R.classList.toggle('klebt', $('bilder').offsetHeight > 0 && $('bilder').getBoundingClientRect().top < kopf + R.offsetHeight - 1);
     weg = Math.sign(d) === Math.sign(weg) ? weg + d : d; const unten = y + innerHeight > document.documentElement.scrollHeight - 40;
     if (y < 90 || unten || offen || bearbeiten || seite === 'plakat') K.remove('handyweg'); else if (weg > 24) K.add('handyweg'); else if (weg < -12) K.remove('handyweg');
   };
   addEventListener('scroll', leisten, { passive: true });
 
   // Farbe der Android-Leiste oben wie die Seite
-  const farbe = () => { document.querySelector('meta[name=theme-color]').content = !$('schau').hidden ? getComputedStyle($('schau')).backgroundColor : { hell: seite === 'tafel' ? '#e5d5b8' : '#ffffff', schwarz: '#000000' }[document.documentElement.dataset.thema] || '#1a1a19'; };
-  new MutationObserver(farbe).observe(document.documentElement, { attributes: true, attributeFilter: ['data-thema'] }); new MutationObserver(farbe).observe(document.body, { attributes: true, attributeFilter: ['data-seite'] });
+  const farbe = () => { document.querySelector('meta[name=theme-color]').content = document.documentElement.dataset.auftakt && $('schau').hidden ? '#cfdcd8' : !$('schau').hidden ? getComputedStyle($('schau')).backgroundColor : { hell: seite === 'tafel' ? '#e5d5b8' : '#ffffff', schwarz: '#000000' }[document.documentElement.dataset.thema] || '#1a1a19'; };
+  new MutationObserver(farbe).observe(document.documentElement, { attributes: true, attributeFilter: ['data-thema', 'data-auftakt'] }); new MutationObserver(farbe).observe(document.body, { attributes: true, attributeFilter: ['data-seite'] });
 
   // ---------- Zurück am Gerät ----------
   // CloseWatcher (Android) fängt „Zurück“ ab, ohne den Verlauf anzufassen. Wo es ihn nicht gibt, bleibt alles wie bisher

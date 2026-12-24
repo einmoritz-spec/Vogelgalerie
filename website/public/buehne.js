@@ -4,7 +4,7 @@ const Buehne = { schl: '', i: 0, uhr: 0, ruhe: false, dran: null, wahl: false, s
 const BUEHNE_MAX = { bild: 1, raster: 9, galerie: 12 }, BUEHNE_AUTO = { bild: 1, raster: 5, galerie: 6 };
 const buehneStellen = () => offen === 'buehne';
 // Zu sehen nur auf der Startseite selbst, nicht wenn gefiltert oder ein Bereich gewählt ist
-const buehneDa = () => S.buehne.an && seite === 'bilder' && !klasse && !gefiltert();
+const buehneDa = () => S.buehne.an && S.start.art === 'wand' && seite === 'bilder' && !klasse && !gefiltert();
 // Alle gewählten Fotos, auch die, für die in der jetzigen Form kein Platz ist
 const buehneGewaehlt = () => S.buehne.fotos.map(i => FOTO[i]).filter(Boolean);
 function buehneFotos() {
@@ -59,6 +59,7 @@ function buehneTakt() {
 // ---------- Gestalten ----------
 function buehneAendern(f) { f(S.buehne); Speicher.merken(); neuzeichnen(true); }
 function buehneAuf() {
+  if (S.start.art !== 'wand') return startAuf(); // die Bühne gehört zur Bilderwand
   if (seite !== 'bilder') geh('bilder'); leeren(); klasse = ''; schliess(false); scrollTo(0, 0); Buehne.wahl = false; Buehne.such = ''; auf('buehne', feldAnker()); neuzeichnen(true);
 }
 // Bei offenem Feld lässt sich jedes Bild auf der Bühne mit Maus oder Finger zurechtrücken

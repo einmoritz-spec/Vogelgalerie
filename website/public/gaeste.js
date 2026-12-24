@@ -3,7 +3,7 @@
 // sicht = eigene Fassung der Felder aus SICHT. Solange an nicht gesetzt ist, sehen Gäste dieselbe Ansicht wie der Besitzer.
 // Beim Einstellen ist S eine Sicht auf Echt, die diese Felder aus gast.sicht nimmt. Dadurch arbeiten Anordnen, Bühne und „Ansicht“ von selbst für die Gäste.
 // Was Gäste wirklich bekommen, entscheidet der Server (gastStand und gastDarf in src/auswahl.js).
-const SICHT = ['thema', 'ut', 'layout', 'format', 'gross', 'abstand', 'ecken', 'sort', 'gruppe', 'saat', 'reihe', 'groesse', 'schnitt', 'weg', 'buehne'], SICHTDA = new Set(SICHT);
+const SICHT = ['thema', 'ut', 'layout', 'format', 'gross', 'abstand', 'ecken', 'sort', 'gruppe', 'saat', 'reihe', 'groesse', 'schnitt', 'weg', 'buehne', 'start'], SICHTDA = new Set(SICHT);
 // an = der Besitzer sieht gerade die Gästeansicht, fotos = alle seine Fotos (FOTOS enthält dann nur die für Gäste), alle = Bilder auf der Startseite ohne Grenze
 const Gast = { an: false, fotos: null, alle: 0, mehr: false, wahl: false, such: '', klasse: '', sicher: false };
 const alsGast = () => Gast.an || !besitzer();
@@ -21,12 +21,12 @@ const gastBlick = () => new Proxy(Echt, { get: (t, k) => SICHTDA.has(k) ? gastSi
 function sichtDazu(g, s, da) { const fehlt = GRUND.reihe.filter(i => !s.reihe.includes(i)); s.reihe = [...fehlt, ...s.reihe.filter(da)]; s.weg = [...s.weg.filter(da), ...(g.neue ? [] : fehlt.filter(i => !s.weg.includes(i)))]; }
 function gastErgaenzt(g, da) {
   const n = { ...kopie(GRUND.gast), ...(g || {}) }; n.filter = { ...GRUND.gast.filter, ...n.filter }; if (!n.sicht) return n;
-  const s = n.sicht = { ...sichtVon(GRUND), ...kopie(n.sicht) }; s.ut = { ...GRUND.ut, ...s.ut }; s.buehne = { ...kopie(GRUND.buehne), ...s.buehne }; sichtDazu(n, s, da); return n;
+  const s = n.sicht = { ...sichtVon(GRUND), ...kopie(n.sicht) }; s.ut = { ...GRUND.ut, ...s.ut }; s.buehne = { ...kopie(GRUND.buehne), ...s.buehne }; s.start = startVoll(s.start); sichtDazu(n, s, da); return n;
 }
 // Dieselbe Regel wie gastDarf auf dem Server: Ausgeblendetes bleibt nur in „Echte Größe“ und auf der von Hand bestückten Bühne. Was für Gäste abgewählt ist, fehlt überall
 function gastFotos(l) {
   const s = gastSicht(), zu = new Set(s.weg), weg = new Set(Echt.weg), da = l.filter(f => !zu.has(f.id)); if (!weg.size) return da;
-  const t = Echt.gast.tafel ? Echt.tafel.fotos : {}, zeigt = new Set(Object.values(t).flat()), dran = new Set(Object.keys(t)); if (s.buehne.an && !s.buehne.auto) for (const i of s.buehne.fotos) zeigt.add(i);
+  const t = Echt.gast.tafel ? Echt.tafel.fotos : {}, zeigt = new Set(Object.values(t).flat()), dran = new Set(Object.keys(t)); if (s.buehne.an && !s.buehne.auto && s.start.art === 'wand') for (const i of s.buehne.fotos) zeigt.add(i);
   if (Echt.gast.tafel) for (const f of da) if (f.t && f.ok && !f.ab && !dran.has(f.art)) { dran.add(f.art); zeigt.add(f.id); }
   return da.filter(f => !weg.has(f.id) || zeigt.has(f.id));
 }
@@ -91,9 +91,9 @@ function gastTeile() {
   for (const [k, name] of [...Object.entries(FNAME), ['sort', 'Sortieren']]) { const b = neu('button', 'chip' + (g.filter[k] ? ' an' : ''), name); b.type = 'button'; b.setAttribute('aria-pressed', !!g.filter[k]); b.onclick = () => gastAendern(g => { g.filter[k] = !g.filter[k]; }); c.append(b); }
   const u = neu('div', 'wfuss'), wie = neu('button', 'tk', Gast.sicher ? 'Wirklich alles?' : 'Wie bei mir'), ok = neu('button', 'ja', 'Fertig'); wie.type = ok.type = 'button'; wie.disabled = !g.an; wie.title = 'Gäste sehen wieder dieselbe Ansicht wie du'; ok.onclick = () => schliess();
   wie.onclick = () => { if (!Gast.sicher) { Gast.sicher = true; return inhalt(); } Gast.sicher = false; Speicher.merken(); Echt.gast = kopie(GRUND.gast); Verlauf.length = 0; neuzeichnen(); }; u.append(wie, ok);
-  return [neu('h3', '', 'Überschrift'), t,
-    neu('h3', '', 'Bilder'), zeile('Welche Bilder', `${n} von ${da.length}`, () => { Gast.wahl = true; inhalt(); $('feld').scrollTop = 0; }), zeile('Reihenfolge und Größe einzeln', '', () => umschalten(true)), zeile('Bühne', S.buehne.an ? 'An' : 'Aus', buehneAuf), um('Neue Bilder gleich zeigen', 'neue'),
-    neu('h3', '', 'Auf der Startseite'), wahlreihe([[false, 'Alle Bilder'], [true, 'Nur die ersten']], g.zahl > 0, k => gastAendern(g => { Gast.mehr = false; g.zahl = k ? Math.min(12, max) : 0; })), ...(g.zahl > 0 ? [schieber('Anzahl', 1, max, 1, zahl, v => { Gast.mehr = false; S.gast.zahl = v; Speicher.merken(); liste = holen(); wand(true); }, v => v), um('Knopf „Alle Bilder“', 'mehr')] : []),
+  return [zeile('Startseite', startName(), startAuf), ...(S.start.art === 'wand' ? [zeile('Bühne', S.buehne.an ? 'An' : 'Aus', buehneAuf)] : []), neu('h3', '', 'Überschrift'), t,
+    neu('h3', '', 'Bilder'), zeile('Welche Bilder', `${n} von ${da.length}`, () => { Gast.wahl = true; inhalt(); $('feld').scrollTop = 0; }), zeile('Reihenfolge und Größe einzeln', '', () => umschalten(true)), um('Neue Bilder gleich zeigen', 'neue'),
+    neu('h3', '', S.start.art === 'wand' ? 'Auf der Startseite' : 'Bilderwand darunter'), wahlreihe([[false, 'Alle Bilder'], [true, 'Nur die ersten']], g.zahl > 0, k => gastAendern(g => { Gast.mehr = false; g.zahl = k ? Math.min(12, max) : 0; })), ...(g.zahl > 0 ? [schieber('Anzahl', 1, max, 1, zahl, v => { Gast.mehr = false; S.gast.zahl = v; Speicher.merken(); liste = holen(); wand(true); }, v => v), um('Knopf „Alle Bilder“', 'mehr')] : []),
     neu('h3', '', 'Farbe'), themaReihe(), ...aussehenTeile(), r,
     neu('h3', '', 'Filter'), c,
     neu('h3', '', 'Gäste dürfen'), um('Bereiche wählen', 'reiche'), um('Echte Größe ansehen', 'tafel'), um('Ansicht für sich umstellen', 'ansicht'), geschichtenSchalter('Geschichten lesen'), herzSchalter('Herzen geben'), u];

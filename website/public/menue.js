@@ -22,7 +22,7 @@ function leiste() {
   if (gastWahl().ansicht) l.push(sym('k-ansicht', I.ansicht, 'Ansicht', offen === 'ansicht', b => auf('ansicht', b))); if (!alsGast()) l.push(sym('k-edit', I.stift, 'Bearbeiten', bearbeiten, () => umschalten()), sym('k-plus', I.plus, 'Bilder hochladen', false, () => hochladenAuf())); $('werkz').replaceChildren(...l);
 }
 function auf(k, b) {
-  if (offen === k) return schliess(); schliess(false); offen = k; suche = ''; aufgeklappt = new Set(); const d = neu('div'); d.id = 'dunkel'; d.onclick = () => schliess(); if (k === 'ansicht') d.className = 'klar'; if (k !== 'buehne' && k !== 'gast') document.body.append(d);
+  if (offen === k) return schliess(); schliess(false); offen = k; suche = ''; aufgeklappt = new Set(); const d = neu('div'); d.id = 'dunkel'; d.onclick = () => schliess(); if (k === 'ansicht') d.className = 'klar'; if (!['buehne', 'gast', 'start'].includes(k)) document.body.append(d);
   const r = b.getBoundingClientRect(), f = $('feld'); f.hidden = false; f.className = k; f.style.top = r.bottom + 8 + 'px'; f.style.right = Math.max(12, document.documentElement.clientWidth - r.right) + 'px'; f.style.left = 'auto'; leiste(); inhalt(); f.scrollTop = 0; if (k === 'art' && matchMedia('(hover:hover)').matches) f.querySelector('input').focus();
 }
 function schliess(malen = true) { const b = offen === 'buehne'; offen = null; if (Gast.an) gastRahmen(); if (b) buehne(); $('feld').hidden = true; $('dunkel')?.remove(); if (malen) leiste(); }
@@ -54,7 +54,7 @@ function fertigText() { const j = document.querySelector('#fertig .ja'); if (!j)
 const still = f => { aendern(f, { schritt: false }); if (offen) inhalt(); }, gleit = f => aendern(f, { schritt: false, ruhig: true });
 
 // ---------- Inhalte ----------
-const themaReihe = () => wahlreihe([['hell', 'Hell'], ['dunkel', 'Dunkel'], ['schwarz', 'Schwarz'], ['auto', 'Auto']], S.thema, k => still(s => { s.thema = k; }), 'farben');
+const themaReihe = () => wahlreihe([['hell', 'Hell'], ['dunkel', 'Dunkel'], ['schwarz', 'Schwarz'], ['auto', 'Auto']], document.documentElement.dataset.auftakt ? '' : S.thema, k => still(s => { s.thema = k; if (document.documentElement.dataset.auftakt) s.start.groesse.grund = 'seite'; }), 'farben');
 // Untertitel und Kacheln
 function aussehenTeile() {
   const teile = [];
@@ -86,11 +86,11 @@ function inhalt() {
     if (q) teile.push(...wenn('kat', () => katListe(q)), ...wenn('art', arten), ...wenn('ort', orte)); else teile.push(...wenn('art', () => klapp('art', 'Art', wahl.art.size || '', arten)), ...wenn('kat', () => S.kat.length || !alsGast() ? klapp('kat', 'Kategorie', wahl.kat.size || '', () => [...katListe(''), ...(alsGast() ? [] : [katFuss()])]) : []), ...wenn('cm', () => klapp('cm', 'Größe', cmAn() ? cmText() : '', () => [groessenwahl()])), ...wenn('ort', () => klapp('ort', 'Ort', wahl.ort.size || '', orte)), ...wenn('zeit', () => klapp('zeit', 'Zeit', wahl.zeit.size || '', zeiten)), ...(seite === 'bilder' && darf.sort ? [...klapp('sort', 'Sortieren', '', sort), ...klapp('ub', 'Überschriften', '', () => [gruppe()])] : []));
     const u = neu('div'); u.id = 'fertig'; if (gefiltert()) { const l = neu('button', '', 'Zurücksetzen'); l.onclick = () => { leeren(); neuzeichnen(); }; u.append(l); } const j = neu('button', 'ja'); j.onclick = () => schliess(); u.append(j); teile.push(u);
   } else if (offen === 'ansicht') {
-    teile.push(neu('h3', '', 'Hintergrund'), themaReihe());
+    if (!alsGast() || !document.documentElement.dataset.auftakt) teile.push(neu('h3', '', 'Hintergrund'), themaReihe()); // das Papier der Startseite legt der Besitzer fest
     if (seite === 'tafel') teile.push(...lueckenKnopf(), neu('h3', '', 'Darstellung'), wahlreihe([['blatt', 'Zeichnung'], ['natur', 'Originalfoto']], S.tafel.bild, k => still(s => { s.tafel.bild = k; })), neu('h3', '', 'Anordnung'), wahlreihe([['frei', 'Verteilt'], ['reihe', 'Der Größe nach']], S.tafel.lage, k => still(s => { s.tafel.lage = k; })), neu('h3', '', 'Beschriftung'), ...[['lat', 'Lateinischer Name'], ['cm', 'Größe in cm'], ['leiste', 'Maßstab']].map(([k, n]) => schalter(n, S.tafel[k], () => still(s => { s.tafel[k] = !s.tafel[k]; }))));
     else teile.push(...aussehenTeile());
   }
-  if (offen === 'ansicht' && !alsGast()) { const zeile = (name, z, tu) => { const b = neu('button', 'kzeile'); b.append(neu('span', '', name), neu('span', 'z', z)); b.insertAdjacentHTML('beforeend', I.rechts); b.onclick = tu; return b; }; teile.push(zeile('Gästeansicht', S.gast.an ? 'Eigene' : 'Wie bei dir', gastAuf)); if (seite === 'bilder') teile.push(zeile('Bühne auf der Startseite', S.buehne.an ? 'An' : 'Aus', buehneAuf), geschichtenSchalter()); }
+  if (offen === 'ansicht' && !alsGast()) { const zeile = (name, z, tu) => { const b = neu('button', 'kzeile'); b.append(neu('span', '', name), neu('span', 'z', z)); b.insertAdjacentHTML('beforeend', I.rechts); b.onclick = tu; return b; }; teile.push(zeile('Gästeansicht', S.gast.an ? 'Eigene' : 'Wie bei dir', gastAuf)); if (seite === 'bilder') teile.push(zeile('Startseite', startName(), startAuf), ...(S.start.art === 'wand' ? [zeile('Bühne auf der Startseite', S.buehne.an ? 'An' : 'Aus', buehneAuf)] : []), geschichtenSchalter()); }
   if (offen === 'ansicht') teile.push(...kontoTeile());
   f.replaceChildren(...teile); fertigText(); f.scrollTop = hoch; if (fokus) f.querySelector('#suchfeld')?.focus();
 }

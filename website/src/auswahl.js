@@ -30,6 +30,7 @@ export function auswahlStand(s, fotos, eigene) {
   // Kategorien ohne ein einziges Foto der Auswahl bleiben ganz weg, auch ihr Name
   if (Array.isArray(s.kat)) n.kat = s.kat.map(c => ({ id: c.id, name: c.name, g: nur(c.g, g => gruppen.has(g)), a: nur(c.a, i => arten.has(i)), f: nur(c.f, foto) })).filter(c => fotos.some(f => c.f[f.id] ?? c.a[f.art] ?? c.g[gruppe(f.art)] ?? a(f.art).raum.includes(c.id)));
   if (s.tafel) { const t = s.tafel, l = {}; for (const [i, x] of Object.entries(alsDing(t.fotos))) if (arten.has(i)) { const y = alsListe(x).filter(foto); if (y.length || !alsListe(x).length) l[i] = y; } n.tafel = { fotos: l, spiegel: nur(t.spiegel, foto), vorn: alsListe(t.vorn).filter(foto), fest: {}, ...nur(t, k => ['lage', 'lat', 'cm', 'leiste', 'bild'].includes(k)) }; }
+  if (s.start) { const g = alsDing(s.start.groesse); n.start = { ...nur(s.start, k => ['art', 'darunter', 'jahr', 'farben'].includes(k)), groesse: { ...g, arten: alsListe(g.arten).filter(i => arten.has(i)) } }; }
   if (s.gast) n.gast = { ...nur(s.gast, k => WAHL.includes(k)), zahl: 0 }; // wer eine Auswahl bekommt, soll sie ganz sehen
   if (s.buehne) n.buehne = { ...nur(s.buehne, k => ['an', 'art', 'auto', 'hoehe', 'rand', 'titel', 'text', 'namen', 'weiter', 'doppelt'].includes(k)), fotos: alsListe(s.buehne.fotos).filter(foto), punkt: nur(s.buehne.punkt, foto) };
   return n;
@@ -37,7 +38,7 @@ export function auswahlStand(s, fotos, eigene) {
 
 // Gästeansicht (public/gaeste.js): Stand, wie Gäste ihn bekommen. Hat der Besitzer sie eingerichtet, gelten seine Felder aus gast.sicht statt der eigenen.
 // zu = Fotos, die für Gäste abgewählt oder noch nicht freigegeben sind. Sie stehen getrennt, weil sie überall fehlen, während Ausgeblendetes (weg) in „Echte Größe“ bleiben darf
-const SICHT = ['thema', 'ut', 'layout', 'format', 'gross', 'abstand', 'ecken', 'sort', 'gruppe', 'saat', 'reihe', 'groesse', 'schnitt', 'buehne'], WAHL = ['an', 'name', 'titel', 'text', 'filter', 'ansicht', 'reiche', 'tafel', 'zahl', 'mehr'];
+const SICHT = ['thema', 'ut', 'layout', 'format', 'gross', 'abstand', 'ecken', 'sort', 'gruppe', 'saat', 'reihe', 'groesse', 'schnitt', 'buehne', 'start'], WAHL = ['an', 'name', 'titel', 'text', 'filter', 'ansicht', 'reiche', 'tafel', 'zahl', 'mehr'];
 export function gastStand(s, fotos) {
   if (!s) return { stand: null, zu: new Set() }; const { plakate, gast, ...n } = s, g = alsDing(gast), q = alsDing(g.sicht); if (!g.an || !g.sicht) return { stand: n, zu: new Set() };
   for (const k of SICHT) if (k in q) n[k] = q[k]; n.gast = nur(g, k => WAHL.includes(k)); const zu = new Set(alsListe(q.weg)); if (g.neue === false) { const da = new Set(alsListe(q.reihe)); for (const f of fotos) if (!da.has(f.id)) zu.add(f.id); }
@@ -48,7 +49,7 @@ export function gastStand(s, fotos) {
 // fotos = [{ id, art, gut }], neueste zuerst; gut = freigestellt, gemessen und ganz zu sehen, also als Vorschlag für die Tafel geeignet (wie a.foto in stand.js)
 export function gastDarf(alleFotos, s, zu = new Set()) {
   const fotos = alleFotos.filter(f => !zu.has(f.id)), tafel = s?.gast?.tafel !== false, weg = new Set(alsListe(s?.weg)), alle = new Set(fotos.map(f => f.id)); if (!weg.size) return alle;
-  const t = tafel ? alsDing(s.tafel?.fotos) : {}, zeigt = new Set(Object.values(t).flatMap(alsListe)), dran = new Set(Object.keys(t)); if (s.buehne?.an && !s.buehne.auto) for (const i of alsListe(s.buehne.fotos)) zeigt.add(i);
+  const t = tafel ? alsDing(s.tafel?.fotos) : {}, zeigt = new Set(Object.values(t).flatMap(alsListe)), dran = new Set(Object.keys(t)); if (s.buehne?.an && !s.buehne.auto && (s.start?.art || 'wand') === 'wand') for (const i of alsListe(s.buehne.fotos)) zeigt.add(i);
   if (tafel) for (const f of fotos) if (f.gut && !dran.has(f.art)) { dran.add(f.art); zeigt.add(f.id); }
   for (const i of weg) if (!zeigt.has(i)) alle.delete(i); return alle;
 }

@@ -52,12 +52,15 @@ const GRUND = {
   tafel: { fotos: {}, spiegel: {}, vorn: [], fest: {}, lage: 'frei', lat: true, cm: true, leiste: true, bild: 'blatt' },
   // Bühne oben auf der Startseite, siehe buehne.js
   buehne: { an: false, art: 'galerie', auto: true, fotos: [], punkt: {}, hoehe: 'mittel', rand: false, titel: '', text: '', namen: true, weiter: false, doppelt: true },
+  // Womit die Startseite beginnt, siehe auftakt.js: wand, groesse (Käfer bis Schwan), jahr oder farben. darunter = Bilderwand danach zeigen
+  start: { art: 'wand', darunter: true, groesse: { auto: true, zahl: 10, arten: [], bild: 'natur', grund: 'papier', richtung: 'auf', leiste: true }, jahr: { beginn: 'heute', ton: true, lat: true, ort: true, dreht: false }, farben: { zahl: 120, nach: 'farbe', wechsel: false, gemischt: true } },
   // Was Gäste sehen und dürfen, siehe gaeste.js. zahl = so viele Bilder auf der Startseite (0 = alle), mehr = Knopf für den Rest, neue = neue Fotos sofort zeigen
   gast: { an: false, name: '', titel: '', text: '', filter: { art: true, kat: true, cm: true, ort: true, zeit: true, sort: true }, ansicht: true, reiche: true, tafel: true, zahl: 0, mehr: true, neue: true },
   plakate: []
 };
+const startVoll = x => { const g = kopie(GRUND.start), n = { ...g, ...(x || {}) }; for (const k of ['groesse', 'jahr', 'farben']) n[k] = { ...g[k], ...(x?.[k] || {}) }; return n; };
 // roh = Fotos behalten, die dieses Gerät noch nicht kennt
-const ergaenzt = (s, roh) => { if ((s.v || 1) < 2) { s = { ...s, v: 2 }; delete s.tafel; } const n = { ...kopie(GRUND), ...s }; n.ut = { ...GRUND.ut, ...(s.ut || {}) }; n.tafel = { ...kopie(GRUND.tafel), ...(s.tafel || {}) }; n.buehne = { ...kopie(GRUND.buehne), ...(s.buehne || {}) }; n.reihe = [...GRUND.reihe.filter(i => !n.reihe.includes(i)), ...n.reihe.filter(i => roh || kennt(i))]; if (!roh) for (const c of n.kat) for (const i in c.f) if (!kennt(i)) delete c.f[i]; n.gast = gastErgaenzt(s.gast, i => roh || kennt(i)); return n; };
+const ergaenzt = (s, roh) => { if ((s.v || 1) < 2) { s = { ...s, v: 2 }; delete s.tafel; } const n = { ...kopie(GRUND), ...s }; n.ut = { ...GRUND.ut, ...(s.ut || {}) }; n.tafel = { ...kopie(GRUND.tafel), ...(s.tafel || {}) }; n.buehne = { ...kopie(GRUND.buehne), ...(s.buehne || {}) }; n.start = startVoll(s.start); n.reihe = [...GRUND.reihe.filter(i => !n.reihe.includes(i)), ...n.reihe.filter(i => roh || kennt(i))]; if (!roh) for (const c of n.kat) for (const i in c.f) if (!kennt(i)) delete c.f[i]; n.gast = gastErgaenzt(s.gast, i => roh || kennt(i)); return n; };
 // Echt = der gespeicherte Stand. S ist fast immer dasselbe, nur in der Gästeansicht eine Sicht darauf (gaeste.js). Senden und Abgleichen nehmen immer Echt
 let S = kopie(GRUND), Echt = S;
 const Verlauf = [], TEIL_S = ['reihe', 'groesse', 'schnitt', 'weg', 'layout', 'sort', 'gruppe', 'tafel'];
