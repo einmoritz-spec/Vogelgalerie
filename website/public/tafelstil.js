@@ -18,7 +18,50 @@ const helle = R => { const L = new Float32Array(R[0].length); for (let i = 0; i 
 // Am Rand schimmert der alte Hintergrund durch (Himmel, Gras): Farbton dort von innen holen, die Zeichnung bleibt
 function entsaeumen(R, A, W, H, u) {
   const n = W * H, nah = weich(A, W, H, u * 2), K = new Float32Array(n); for (let i = 0; i < n; i++) K[i] = A[i] * stufig(.86, .985, nah[i]); const G = weich(K, W, H, u * 4), L = helle(R), I = R.map(r => weichIn(r, K, W, H, u * 4, G)), LI = helle(I);
-  for (let i = 0; i < n; i++) { if (A[i] < .004 || G[i] < .01) continue; const sicher = stufig(.05, .28, G[i]), m = (1 - K[i]) * sicher, h = (1 - A[i]) * sicher, l = L[i] + (LI[i] - L[i]) * h; for (let c = 0; c < 3; c++) { const ziel = I[c][i] - LI[i] + l; R[c][i] = grenze(R[c][i] + (ziel - R[c][i]) * m, 0, 1); } } return R;
+  for (let i = 0; i < n; i++) { if (A[i] < .004 || G[i] < .01) continue; const m = (1 - K[i]) * stufig(.05, .28, G[i]); for (let c = 0; c < 3; c++) R[c][i] = grenze(R[c][i] + (I[c][i] - LI[i] + L[i] - R[c][i]) * m, 0, 1); } return R;
+}
+// Abstand jedes Punktes zum nächsten Punkt mit M = 1
+function abstand(M, W, H) {
+  const D = new Float32Array(M.length), q = Math.SQRT2; for (let i = 0; i < D.length; i++) D[i] = M[i] ? 0 : 1e6;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; let d = D[i]; if (x) d = Math.min(d, D[i - 1] + 1); if (y) { d = Math.min(d, D[i - W] + 1); if (x) d = Math.min(d, D[i - W - 1] + q); if (x < W - 1) d = Math.min(d, D[i - W + 1] + q); } D[i] = d; }
+  for (let y = H - 1; y >= 0; y--) for (let x = W - 1; x >= 0; x--) { const i = y * W + x; let d = D[i]; if (x < W - 1) d = Math.min(d, D[i + 1] + 1); if (y < H - 1) { d = Math.min(d, D[i + W] + 1); if (x < W - 1) d = Math.min(d, D[i + W + 1] + q); if (x) d = Math.min(d, D[i + W - 1] + q); } D[i] = d; } return D;
+}
+// Lange schmale Lücken zwischen dicken Körperteilen. Beine, Zehen, Schnabel und Federspitzen sind dünn und bleiben, wie sie sind
+function kerben(S, W, H, u) {
+  const n = W * H, dick = u * 13, weit = u * 21, um = (Q, f) => { const M = new Float32Array(n); for (let i = 0; i < n; i++) M[i] = f(Q[i]) ? 1 : 0; return M; };
+  const kern = um(abstand(um(S, v => !v), W, H), d => d > dick), leib = um(abstand(kern, W, H), d => d <= dick), dehn = um(abstand(leib, W, H), d => d <= weit), eng = abstand(um(dehn, v => !v), W, H), zu = new Float32Array(n), stapel = []; let etwas = false;
+  for (let i = 0; i < n; i++) { const x = i % W, y = i / W | 0; if (!S[i] && Math.min(eng[i], x + 1, y + 1, W - x, H - y) > weit) zu[i] = 1; } // außerhalb des Bildes ist kein Tier
+  const da = new Uint8Array(n); for (let s = 0; s < n; s++) {
+    if (!zu[s] || da[s]) continue; const teil = []; let x0 = W, x1 = 0, y0 = H, y1 = 0; stapel.push(s); da[s] = 1;
+    while (stapel.length) { const i = stapel.pop(), x = i % W, y = i / W | 0; teil.push(i); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); for (const [j, ok] of [[i - 1, x > 0], [i + 1, x < W - 1], [i - W, y > 0], [i + W, y < H - 1]]) if (ok && zu[j] && !da[j]) { da[j] = 1; stapel.push(j); } }
+    const lang = Math.hypot(x1 - x0 + 1, y1 - y0 + 1); if (lang > u * 40 && teil.length / lang < u * 26) etwas = true; else for (const i of teil) zu[i] = 0;
+  } return etwas ? zu : null;
+}
+// Der Freisteller trifft das Tier, aber nicht jede Kante. Hier wird er am Foto selbst nachgezogen: Schlieren weg, Kerben von Halmen zu,
+// und am Rand aus den Farben innen und außen berechnet, wie viel von jedem Punkt wirklich zum Tier gehört
+function nachschneiden(R, A, W, H, u) {
+  const n = W * H, S = new Float32Array(n); for (let i = 0; i < n; i++) S[i] = A[i] >= .5 ? 1 : 0;
+  // 1. Halb Durchsichtiges zählt nur dicht an festen Teilen
+  const fest = weich(S, W, H, u * 2.6); for (let i = 0; i < n; i++) A[i] *= S[i] ? 1 : stufig(.03, .2, fest[i]);
+  // 2. Schmale Kerben von Halmen im Körper schließen, mit den Farben daneben
+  const zu = kerben(S, W, H, u); if (zu) { const innen = new Float32Array(n); for (let i = 0; i < n; i++) innen[i] = S[i] * stufig(.8, 1, fest[i]) + 1e-5 * S[i]; const gi = weich(innen, W, H, u * 5), voll = R.map(r => weichIn(r, innen, W, H, u * 5, gi)), rand = weich(zu, W, H, u * 1.5); for (let i = 0; i < n; i++) { const z = Math.max(zu[i], grenze(rand[i] * 2, 0, 1)); if (z < .01 || !zu[i] && !S[i]) continue; for (let c = 0; c < 3; c++) R[c][i] += (voll[c][i] - R[c][i]) * z; A[i] = Math.max(A[i], z); } }
+  // 3. Rand: Farbe innen (F) und außen (B) schätzen, daraus Deckung und reine Tierfarbe
+  const nah = weich(A, W, H, u * 1.6), KF = new Float32Array(n), KB = new Float32Array(n); for (let i = 0; i < n; i++) { KF[i] = A[i] ** 4 * stufig(.72, .97, nah[i]) + 1e-4 * A[i] ** 4; KB[i] = (1 - A[i]) ** 4 * stufig(.72, .97, 1 - nah[i]); }
+  const gf = weich(KF, W, H, u * 2.8), gb = weich(KB, W, H, u * 2.8), F = R.map(r => weichIn(r, KF, W, H, u * 2.8, gf)), B = R.map(r => weichIn(r, KB, W, H, u * 2.8, gb)), neu = Float32Array.from(A);
+  for (let i = 0; i < n; i++) { const d = nah[i]; if (d < .02 || d > .985 || gb[i] < .004) continue; let zz = 0, nn = 0; for (let c = 0; c < 3; c++) { const e = F[c][i] - B[c][i]; zz += (R[c][i] - B[c][i]) * e; nn += e * e; } const sicher = stufig(.015, .12, nn) * stufig(.004, .05, gb[i]) * stufig(.004, .05, gf[i]) * .7, a = grenze(zz / (nn + 1e-5), 0, 1); neu[i] = A[i] + (a - A[i]) * sicher * stufig(.02, .2, d) * (1 - stufig(.86, .985, d)); }
+  const ruhig = weich(neu, W, H, u * .55);
+  for (let i = 0; i < n; i++) {
+    const a = ruhig[i] + (neu[i] - ruhig[i]) * .35, fremd = (1 - stufig(.8, .985, nah[i])) * stufig(.002, .03, gf[i]);
+    if (a > .004 && fremd > 0) { const t = Math.max(a, .35), m = gb[i] > .004 ? 1 - a : 0; for (let c = 0; c < 3; c++) { const rein = grenze((R[c][i] - m * B[c][i]) / (1 - m + (m ? t - a : 0) || 1), 0, 1), ziel = F[c][i] + (rein - F[c][i]) * stufig(.45, .98, a) * .75; R[c][i] += (ziel - R[c][i]) * fremd; } }
+    A[i] = nah[i] > .985 ? Math.max(A[i], a) : stufig(.1, .92, a);
+  }
+  // 4. Schmale Teile (Schwungfedern, Krallen) nehmen oft ganz die Farbe von Himmel oder Gras an: gleicht ihr Farbton dem Hintergrund, gilt der aus dem Körper
+  const tief = weich(A, W, H, u * 7), KI = new Float32Array(n), KA = new Float32Array(n); for (let i = 0; i < n; i++) { KI[i] = A[i] * stufig(.8, .99, tief[i]) + 1e-6 * A[i]; KA[i] = A[i] < .02 ? 1 : 0; }
+  const gi = weich(KI, W, H, u * 26), ga = weich(KA, W, H, u * 14), I = R.map(r => weichIn(r, KI, W, H, u * 26, gi)), U = R.map(r => weichIn(r, KA, W, H, u * 14, ga)), L = helle(R), LI = helle(I), LU = helle(U);
+  for (let i = 0; i < n; i++) {
+    if (A[i] < .004 || tief[i] > .985 || gi[i] < .002 || ga[i] < .002) continue; let pp = 0, uu = 0, pu = 0; for (let c = 0; c < 3; c++) { const a = R[c][i] - L[i], b = U[c][i] - LU[i]; pp += a * a; uu += b * b; pu += a * b; }
+    const m = stufig(.75, .93, pu / Math.sqrt(pp * uu + 1e-9)) * stufig(.04, .14, Math.sqrt(uu)) * stufig(.02, .08, Math.sqrt(pp)) * (1 - stufig(.8, .985, tief[i])); for (let c = 0; c < 3; c++) R[c][i] = grenze(R[c][i] + (I[c][i] - LI[i] - R[c][i] + L[i]) * m, 0, 1);
+  }
 }
 
 function zeichnen(R, A, W, H, zufall = streuung(7)) {
@@ -64,7 +107,7 @@ const rauschen = (n, z) => { const a = new Float32Array(n); for (let i = 0; i < 
 
 // D = Bildpunkte des Fotos, T = Bildpunkte des Freistellers (daraus nur die Deckung), beide gleich groß
 function stile(D, T, W, H) {
-  const n = W * H, u = Math.max(W, H) / 1000, R = [0, 1, 2].map(c => { const r = new Float32Array(n); for (let i = 0; i < n; i++) r[i] = D[i * 4 + c] / 255; return r; }), A = new Float32Array(n); for (let i = 0; i < n; i++) A[i] = T[i * 4 + 3] / 255; entsaeumen(R, A, W, H, u * 1.3);
+  const n = W * H, u = Math.max(W, H) / 1000, R = [0, 1, 2].map(c => { const r = new Float32Array(n); for (let i = 0; i < n; i++) r[i] = D[i * 4 + c] / 255; return r; }), A = new Float32Array(n); for (let i = 0; i < n; i++) A[i] = T[i * 4 + 3] / 255; nachschneiden(R, A, W, H, u); entsaeumen(R, A, W, H, u * .9);
   const natur = new Uint8ClampedArray(n * 4); for (let i = 0; i < n; i++) if (A[i] >= .004) { for (let c = 0; c < 3; c++) natur[i * 4 + c] = R[c][i] * 255 + .5; natur[i * 4 + 3] = A[i] * 255 + .5; } return { natur, blatt: zeichnen(R, A, W, H) };
 }
 onmessage = async e => {

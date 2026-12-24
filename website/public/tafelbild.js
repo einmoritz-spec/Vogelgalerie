@@ -1,6 +1,6 @@
 // Vögel in „Echte Größe“: als Zeichnung (b) oder als unverändertes Foto (n), beides im Umriss des Freistellers t.
 // Gerechnet wird beim Besitzer im Hintergrund (tafelstil.js), sobald die Tafel offen ist, und nur für Fotos, die darauf stehen. Bis dahin steht dort t. Plakate nehmen weiter t.
-const STIL = 1; // erhöhen, wenn sich tafelstil.js ändert, dann rechnet die Seite alle neu
+const STIL = 2; // erhöhen, wenn sich tafelstil.js ändert, dann rechnet die Seite alle neu
 const stilDa = f => f.tf && f.tf.t === f.t, bildTafel = f => stilDa(f) ? `/bild/${f.id}/${S.tafel.bild === 'natur' ? f.tf.n : f.tf.b}` : bildT(f);
 // Neues Bild erst laden, dann weich überblenden; b.firstChild ist immer das unterste
 function tafelbildSetzen(e, f, spiegel) {
