@@ -46,7 +46,7 @@ const GRUND = {
   // Kategorien: g = ganze Gruppen, a = einzelne Arten, f = einzelne Fotos, jeweils 1 dabei oder 0 nicht dabei. Ohne Eintrag gilt der Lebensraum der Art.
   kat: RAUM.map(([id, name]) => ({ id, name, g: {}, a: {}, f: {} })),
   // fotos = gewählte Fotos je Art (ohne Eintrag: das vorgeschlagene, leer: nicht auf der Tafel), fest = von Hand gelegte Tafeln je Auswahl
-  tafel: { fotos: {}, spiegel: {}, vorn: [], fest: {}, lage: 'frei', lat: true, cm: true, leiste: true },
+  tafel: { fotos: {}, spiegel: {}, vorn: [], fest: {}, lage: 'frei', lat: true, cm: true, leiste: true, bild: 'blatt' },
   // Bühne oben auf der Startseite, siehe buehne.js
   buehne: { an: false, art: 'galerie', auto: true, fotos: [], punkt: {}, hoehe: 'mittel', rand: false, titel: '', text: '', namen: true, weiter: false, doppelt: true },
   plakate: []
@@ -57,7 +57,7 @@ let S = kopie(GRUND);
 const Verlauf = [], TEIL_S = ['reihe', 'groesse', 'schnitt', 'weg', 'layout', 'sort', 'gruppe', 'tafel'];
 const merk = () => JSON.stringify(Object.fromEntries(TEIL_S.map(k => [k, S[k]])));
 // Was Besucher für sich umstellen dürfen, bleibt nur auf ihrem Gerät
-const NURHIER = ['thema', 'ut', 'layout', 'format', 'gross', 'abstand', 'ecken', 'sort', 'gruppe', 'saat'], NURTAFEL = ['lage', 'lat', 'cm', 'leiste'];
+const NURHIER = ['thema', 'ut', 'layout', 'format', 'gross', 'abstand', 'ecken', 'sort', 'gruppe', 'saat'], NURTAFEL = ['lage', 'lat', 'cm', 'leiste', 'bild'];
 // Senden und Abgleichen mit anderen Geräten: abgleich.js
 const Speicher = {
   uhr: 0, laeuft: false, nochmal: false,

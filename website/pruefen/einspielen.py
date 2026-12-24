@@ -19,7 +19,8 @@ with sync_playwright() as p:
         g.reload();g.wait_for_timeout(1200)
     # Etwas Eigenes an jedem Foto, damit man sieht, ob es zurückkommt
     g.evaluate("(async()=>{for(const k of KORB)await api('papierkorb/'+k.foto.id,{method:'DELETE'});const f=FOTOS[0];await fotoSichern({...f,ort:'Texel',geschichte:'Test'});S.tafel.spiegel[f.id]=true;S.kat[0].f[f.id]=1;S.buehne.titel='Vorher';Speicher.merken();await Speicher.senden();await laden()})()");g.wait_for_timeout(1500)
-    lies="""async()=>{const d=await api('daten'),h=async u=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',await(await fetch(u,{cache:'no-store'})).arrayBuffer()))].slice(0,8).join();const o={};for(const f of d.fotos)o[f.id]=[JSON.stringify(f),...await Promise.all(['g','d','m','k','t'].filter(k=>f[k]).map(k=>h('/bild/'+f.id+'/'+f[k])))];return o}"""
+    # tf (Bilder für „Echte Größe“) kommt nicht aus der Sicherung, die Seite rechnet es neu
+    lies="""async()=>{const d=await api('daten'),h=async u=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',await(await fetch(u,{cache:'no-store'})).arrayBuffer()))].slice(0,8).join();const o={};for(const f of d.fotos)o[f.id]=[JSON.stringify({...f,tf:undefined}),...await Promise.all(['g','d','m','k','t'].filter(k=>f[k]).map(k=>h('/bild/'+f.id+'/'+f[k])))];return o}"""
     alt=g.evaluate(lies);n=len(alt);erst=g.evaluate('FOTOS[0].id');teile=[];g.on('download',lambda d:teile.append(d))
     g.evaluate('sichern(sicherListe(),()=>{},()=>false)');g.wait_for_timeout(700);teile[0].save_as(f'{Z}/ganz.zip');teile.clear()
     g.evaluate('()=>{ZIPTEIL=3e5}');g.evaluate('sichern(sicherListe(),()=>{},()=>false)');g.wait_for_timeout(1200);T=[]

@@ -198,8 +198,8 @@ async function speicher(env) {
 }
 
 // ---------- Bilder ----------
-// k, m, g = klein, mittel, groß; t = Freisteller; o = unveränderte Kameradatei (dann ist d die große Fassung für den Bildschirm)
-const NAME = /^[kgmtod]\d{0,6}\.(webp|jpg|png|avif)$/, ART = { webp: 'image/webp', jpg: 'image/jpeg', png: 'image/png', avif: 'image/avif' }, LOEST_AB = { g: 'god', o: 'og' };
+// k, m, g = klein, mittel, groß; t = Freisteller; n, b = Ausschnitt für „Echte Größe“ unverändert und als Zeichnung (tafelbild.js); o = unveränderte Kameradatei (dann ist d die große Fassung für den Bildschirm)
+const NAME = /^[kgmtodnb]\d{0,6}\.(webp|jpg|png|avif)$/, ART = { webp: 'image/webp', jpg: 'image/jpeg', png: 'image/png', avif: 'image/avif' }, LOEST_AB = { g: 'god', o: 'og' };
 // Gäste bekommen Bilder nur innerhalb der Seite, nicht als eigene Adresse im Browser. „vary“ sorgt dafür, dass auch der Zwischenspeicher das nicht umgeht.
 async function bild(req, env, p, wer) {
   const b = wer.rolle === 'b', ziel = req.headers.get('sec-fetch-dest'), von = req.headers.get('sec-fetch-site'); if (!b && (ziel && ziel !== 'image' || von && von !== 'same-origin')) throw new Halt(403, 'Bilder gibt es nur auf der Seite.');

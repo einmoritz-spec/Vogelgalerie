@@ -37,16 +37,16 @@ function tafel(ruhig) {
   R.style.setProperty('--f', fs + 'px'); R.style.height = P.h * s + 'px'; const da = new Set();
   for (const v of l) {
     const { f, a } = v, p = P.v[f.id], id = f.id; da.add(id); let e = voegel.get(id);
-    if (!e) { e = { b: neu('button', 'v'), t: neu('div', 'bz') }; const i = neu('img');  i.alt = a.name; i.draggable = false; e.b.append(i); e.b.dataset.id = id; voegel.set(id, e); R.append(e.b, e.t); }
-    const { b, t } = e; if (e.t0 !== f.t) { b.firstChild.src = bildT(f); e.t0 = f.t; } b.className = 'v' + (bearbeiten && vogelwahl === id ? ' dran' : ''); b.firstChild.style.transform = v.spiegel ? 'scaleX(-1)' : ''; const by = p[3] ?? v.h / 2 + P.f * .3;
+    if (!e) { e = { b: neu('button', 'v'), t: neu('div', 'bz') }; e.b.append(neu('img')); e.b.setAttribute('aria-label', a.name); e.b.dataset.id = id; voegel.set(id, e); R.append(e.b, e.t); }
+    const { b, t } = e; tafelbildSetzen(e, f, v.spiegel); b.className = 'v' + (bearbeiten && vogelwahl === id ? ' dran' : ''); const by = p[3] ?? v.h / 2 + P.f * .3;
     b.style.cssText = `left:${rand + (p[0] - v.w / 2) * s}px;top:${(p[1] - v.h / 2) * s}px;width:${v.w * s}px;height:${v.h * s}px;z-index:${1 + T.vorn.indexOf(id) + 1}`;
-    t.className = 'bz ' + p[4]; t.replaceChildren(document.createTextNode(a.name)); if (T.lat) { const m = neu('em', '', a.lat); if (a.autor || v.zusatz) m.append(neu('span', '', ' ' + a.autor + v.zusatz)); t.append(m); } if (T.cm) t.append(neu('small', '', laenge(a)));
+    t.className = 'bz ' + p[4]; t.replaceChildren(neu('span', 'nm', a.name)); t.dataset.id = id; if (T.lat) { const m = neu('em', '', a.lat); if (a.autor || v.zusatz) m.append(neu('span', '', ' ' + a.autor + v.zusatz)); t.append(m); } if (T.cm) t.append(neu('small', '', laenge(a)));
     t.style.cssText = `left:${rand + (p[0] + p[2]) * s}px;top:${(p[1] + by) * s}px;z-index:${40}`;
     const hin = () => { if (bearbeiten) return; leeren(); wahl.art.add(a.id); geh('bilder'); }; b.onclick = hin; t.onclick = hin; b.onpointerdown = bearbeiten ? x => schieben(x, v, 'pos', b, t) : null; t.onpointerdown = bearbeiten ? x => schieben(x, v, 'bez', b, t) : null;
     b.onkeydown = bearbeiten ? x => { if (x.key === 'Enter' || x.key === ' ') { x.preventDefault(); vogelwahl = id; tafel(true); dock(); } } : null;
   }
   for (const [id, e] of voegel) if (!da.has(id)) { voegel.delete(id); for (const x of [e.b, e.t]) { x.classList.add('fort'); setTimeout(() => x.remove(), ruhig ? 0 : 260); } }
-  R.querySelector('.mst')?.remove(); R.querySelector('.keine')?.remove();
+  Blick.neu(l, s, rand, P); tafelbilderSpaeter(); R.querySelector('.mst')?.remove(); R.querySelector('.keine')?.remove();
   if (T.leiste) {
     const m = neu('div', 'mst'), { st, n } = Anordnen.leisteFuer(s, W, mob), u = st * s, k = fs * .72, [fk, eh] = st * n < 2 ? [10, 'mm'] : st >= 50 ? [.01, 'm'] : [1, 'cm']; m.style.cssText = `left:${W / 2}px;top:${P.h * s - k * 2.2}px`;
     m.innerHTML = `<svg width="${n * u}" height="${k * 1.6}" stroke-width="1">${Array.from({ length: n }, (_, i) => `<rect x="${i * u}" y="0" width="${u}" height="${k * .3}" fill="${i % 2 ? 'none' : '#3a2c1c'}"/>`).join('')}${Array.from({ length: n + 1 }, (_, i) => `<text x="${i * u}" y="${k * 1.35}" text-anchor="middle" fill="#3a2c1c" stroke="none">${zahlDe(i * st * fk)}${i === n ? ' ' + eh : ''}</text>`).join('')}</svg>`; R.append(m);

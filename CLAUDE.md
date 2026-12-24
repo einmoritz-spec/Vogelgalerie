@@ -25,6 +25,7 @@ python3 website/pruefen/einspielen.py  # Sicherung einspielen, fehlende Arten in
 python3 website/pruefen/herzen.py      # Herzen von Gästen (nach seite.py)
 python3 website/pruefen/grossansicht.py # Großansicht: Zurück, Zoom, kein Original für Gäste (nach seite.py)
 python3 website/pruefen/buehne.py      # Bühne auf der Startseite (nach seite.py)
+python3 website/pruefen/blick.py       # „Echte Größe“: Zeichnung, Originalfoto, Hervorheben (nach seite.py)
 python3 website/pruefen/geschichten.py  # Geschichten zu Bildern (nach seite.py)
 python3 website/pruefen/abgleich.py    # PC und Handy gleichzeitig (nach seite.py)
 python3 website/pruefen/artseite.py    # Seite je Art, auch als Gast (nach seite.py)

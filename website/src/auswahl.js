@@ -29,7 +29,7 @@ export function auswahlStand(s, fotos, eigene) {
   const gruppe = id => { const x = a(id); return x.k + ':' + x.gruppe; }, gruppen = new Set([...arten].map(gruppe));
   // Kategorien ohne ein einziges Foto der Auswahl bleiben ganz weg, auch ihr Name
   if (Array.isArray(s.kat)) n.kat = s.kat.map(c => ({ id: c.id, name: c.name, g: nur(c.g, g => gruppen.has(g)), a: nur(c.a, i => arten.has(i)), f: nur(c.f, foto) })).filter(c => fotos.some(f => c.f[f.id] ?? c.a[f.art] ?? c.g[gruppe(f.art)] ?? a(f.art).raum.includes(c.id)));
-  if (s.tafel) { const t = s.tafel, l = {}; for (const [i, x] of Object.entries(alsDing(t.fotos))) if (arten.has(i)) { const y = alsListe(x).filter(foto); if (y.length || !alsListe(x).length) l[i] = y; } n.tafel = { fotos: l, spiegel: nur(t.spiegel, foto), vorn: alsListe(t.vorn).filter(foto), fest: {}, ...nur(t, k => ['lage', 'lat', 'cm', 'leiste'].includes(k)) }; }
+  if (s.tafel) { const t = s.tafel, l = {}; for (const [i, x] of Object.entries(alsDing(t.fotos))) if (arten.has(i)) { const y = alsListe(x).filter(foto); if (y.length || !alsListe(x).length) l[i] = y; } n.tafel = { fotos: l, spiegel: nur(t.spiegel, foto), vorn: alsListe(t.vorn).filter(foto), fest: {}, ...nur(t, k => ['lage', 'lat', 'cm', 'leiste', 'bild'].includes(k)) }; }
   if (s.buehne) n.buehne = { ...nur(s.buehne, k => ['an', 'art', 'auto', 'hoehe', 'rand', 'titel', 'text', 'namen', 'weiter', 'doppelt'].includes(k)), fotos: alsListe(s.buehne.fotos).filter(foto), punkt: nur(s.buehne.punkt, foto) };
   return n;
 }

@@ -61,6 +61,7 @@ const Abgleich = (() => {
     const drin = new Set(Object.values(g).flat()); for (const k of new Set([...Object.keys(b), ...Object.keys(m), ...Object.keys(t)])) if (!drin.has(k)) g[k === 'geschichte' ? 'Geschichte' : k] = [k];
     for (const [name, l] of Object.entries(g)) {
       const x = teil(b, l), y = teil(m, l), z = teil(t, l); let r; if (gleich(y, z) || gleich(x, z)) r = y; else if (gleich(x, y)) r = z;
+      else if (name === 'tf') r = z; // rechnet jedes Gerät gleich, siehe tafelbild.js
       else if (name === 'Messung' && !(y.ok && z.ok)) r = z.ok ? z : y; // von selbst Freigestelltes ist keine Frage wert
       else { streit.push(name in GRUPPEN[sorte] || name === 'Geschichte' ? name : 'Angaben'); r = vor === 'ich' ? y : z; } Object.assign(aus, r);
     } return { wert: aus, streit: [...new Set(streit)] };

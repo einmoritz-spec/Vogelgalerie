@@ -40,7 +40,7 @@ async function einspielen({ a, je, neu: fehlt, korb }, ganz, zeig, ab) {
   for (const x of a.arten || []) if (ganz || !da.has(x.id) && braucht.has(x.id)) await versuche(() => abgeglichenSichern('art', x));
   for (const f of korb) { if (ab()) return fertig; await versuche(() => api('papierkorb/' + f.id, { method: 'POST' })); zeig(++fertig, m); }
   // Ältestes zuerst, damit die Reihenfolge stimmt. Das große Bild geht voran, die Angaben kommen zuletzt: ein halbes Foto taucht nie auf
-  const l = [...fehlt].reverse(); let i = 0; const helfer = async () => { while (i < l.length && !fehler && !ab()) { const f = l[i++]; try { for (const d of [...je[f.id]].sort((x, y) => 'god'.includes(y.n[0]) - 'god'.includes(x.n[0]) || (x.n[0] === 'd') - (y.n[0] === 'd'))) { const b = new Blob([await zipHolen(d.x)]); await versuche(() => bildAblegen(f.id, d.n, b)); } await versuche(() => abgeglichenSichern('foto', f)); zeig(++fertig, m); } catch (e) { fehler ||= e; } } };
+  const l = [...fehlt].reverse(); let i = 0; const helfer = async () => { while (i < l.length && !fehler && !ab()) { const f = l[i++]; try { for (const d of [...je[f.id]].sort((x, y) => 'god'.includes(y.n[0]) - 'god'.includes(x.n[0]) || (x.n[0] === 'd') - (y.n[0] === 'd'))) { const b = new Blob([await zipHolen(d.x)]); await versuche(() => bildAblegen(f.id, d.n, b)); } await versuche(() => abgeglichenSichern('foto', { ...f, tf: undefined })); zeig(++fertig, m); } catch (e) { fehler ||= e; } } };
   await Promise.all([helfer(), helfer(), helfer()]); if (fehler) throw fehler; if (ab()) return fertig; const zurueck = [...fehlt, ...korb];
   if (ganz) for (const f of a.fotos) { const j = FOTO[f.id]; if (j && !fehlt.includes(f)) await versuche(() => abgeglichenSichern('foto', angabenZurueck(j, f))); }
   if (ganz) for (const f of korb) await versuche(() => abgeglichenSichern('foto', angabenZurueck(KORB.find(k => k.foto.id === f.id).foto, f)));
@@ -48,7 +48,7 @@ async function einspielen({ a, je, neu: fehlt, korb }, ganz, zeig, ab) {
 }
 // Wurde das Bild inzwischen durch eine bessere Datei ersetzt, bleiben Bild und Messung, nur die Angaben gehen zurück
 function angabenZurueck(j, f) {
-  if (['g', 'd', 'm', 'k', 't', 'rev'].every(k => j[k] === f[k])) return f; const x = { ...j }; for (const k of ['art', 'ort', 'jahr', 'monat', 'tag', 'geschichte', 'zusatz']) if (k in f) x[k] = f[k]; else delete x[k];
+  if (['g', 'd', 'm', 'k', 't', 'rev'].every(k => j[k] === f[k])) return { ...f, tf: j.tf }; const x = { ...j }; for (const k of ['art', 'ort', 'jahr', 'monat', 'tag', 'geschichte', 'zusatz']) if (k in f) x[k] = f[k]; else delete x[k];
   if (x.art !== j.art) { const a = ALLEID[x.art]; if (!a || a.ohne) x.ok = 0; else if (x.t) Object.assign(x, messFuer(x, a)); } return x;
 }
 // Ausschnitt, Kachelgröße, Spiegelung und Kategorien eines zurückgeholten Fotos, soweit es dazu nichts Neueres gibt

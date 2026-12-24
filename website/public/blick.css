@@ -1,0 +1,10 @@
+/* Hervorheben in „Echte Größe“ (blick.js) und Überblenden der Bilder (tafelbild.js) */
+.v{--sanft:.42s cubic-bezier(.22,.8,.26,1);transform-origin:50% 100%;cursor:inherit;transition:left var(--w),top var(--w),width var(--w),height var(--w),opacity .38s ease,transform var(--sanft),filter var(--sanft)}
+.bz{transition:left var(--w),top var(--w),opacity .38s ease}
+.v img.drueber{position:absolute;inset:0;opacity:0;transition:opacity .4s ease}.v img.drueber.da{opacity:1}
+.nm{background:linear-gradient(currentColor,currentColor) 50% 100%/0 1px no-repeat;padding-bottom:.04em;transition:background-size var(--sanft,.42s cubic-bezier(.22,.8,.26,1))}.bz.li .nm{background-position-x:0}.bz.re .nm{background-position-x:100%}
+.schaut .v:not(.ist,.fort){opacity:.26}.schaut .bz:not(.ist,.fort){opacity:.3}.schaut .mst{opacity:.55}.mst{transition:opacity .38s ease}
+.rahmen .v.ist{transform:translateY(-3px) scale(var(--hub,1.03));filter:drop-shadow(0 9px 9px #3a2c1c4d);z-index:39!important}
+.bz.ist .nm{background-size:100% 1px}
+.rahmen.zeigt,.rahmen.zeigt .bz{cursor:pointer}.v:focus-visible{outline:none}
+.rahmen.ruhig .v:not(.fort){transition:opacity .38s ease,transform var(--sanft),filter var(--sanft)}.rahmen.ruhig .bz:not(.fort){transition:opacity .38s ease}
