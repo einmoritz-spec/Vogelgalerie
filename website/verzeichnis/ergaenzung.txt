@@ -79,3 +79,7 @@ Bryophyta | p | Moose | Moos | Moose
 Magnolia | p | Weitere Pflanzen | Magnolie | Magnolien
 Tulipa | p | Liliengewächse | Tulpe | Tulpen
 Viola × wittrockiana | p | Veilchengewächse | Garten-Stiefmütterchen | Stiefmütterchen
+Megachile ericetorum | i | Bienen, Wespen und Ameisen | Platterbsen-Mörtelbiene | Platterbsenmörtelbiene
+Panorpidae | i | Schnabelfliegen | Skorpionsfliege | Skorpionsfliegen
+Amblyteles armatorius | i | Bienen, Wespen und Ameisen | Gelbe Schlupfwespe
+Ichneumonidae | i | Bienen, Wespen und Ameisen | Schlupfwespe | Schlupfwespen, Echte Schlupfwespen
