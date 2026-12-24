@@ -3,12 +3,12 @@ let offen = null, aufgeklappt = new Set(), suche = '', nurOffen = false;
 const mobil = () => innerWidth <= 900;
 // Vögel, Insekten, Pflanzen …: erscheint erst, wenn es Bilder aus mehr als einem Bereich gibt
 function reiche() {
-  const R = $('reiche'), da = klassenDa().filter(k => seite !== 'tafel' || k !== 'l'); R.hidden = da.length < 2 || seite === 'plakat'; if (R.hidden) return R.replaceChildren();
+  const R = $('reiche'), da = klassenDa().filter(k => seite !== 'tafel' || k !== 'l'); R.hidden = da.length < 2 || seite === 'plakat' || seite === 'art'; if (R.hidden) return R.replaceChildren();
   R.replaceChildren(...(seite === 'tafel' ? da : ['', ...da]).map(k => { const b = neu('button', '', k ? KLASSEN[k] : 'Alle'); if (Reich === k) b.setAttribute('aria-current', 'true'); b.onclick = () => { klasse = k; wahl.art.clear(); cm.von = cm.bis = null; schliess(false); vogelwahl = null; neuzeichnen(); }; return b; }));
   const an = R.querySelector('[aria-current]'); if (an && R.scrollWidth > R.clientWidth) R.scrollLeft = an.offsetLeft - (R.clientWidth - an.offsetWidth) / 2;
 }
 function leiste() {
-  if (seite === 'plakat') return pLeiste();
+  if (seite === 'plakat') return pLeiste(); if (seite === 'art') return $('werkz').replaceChildren();
   const l = [], sym = (id, bild, name, an, tu) => { const b = neu('button', 'sym' + (an ? ' an' : '')); b.id = id; b.innerHTML = bild; b.title = name; b.setAttribute('aria-label', name); b.onclick = () => tu(b); return b; };
   if (!mobil()) {
     for (const k of ['art', 'kat', 'cm', 'ort', 'zeit']) {

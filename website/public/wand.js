@@ -169,4 +169,4 @@ function ausschnittZiehen(e, f, k) {
 }
 function zoomen(id, z) { const f = FOTO[id], o = Lage.out.find(t => t.f.id === id), w = o.w, h = o.h - Lage.R.ut, c = schnitt(f, w, h); S.schnitt[id] = { x: (w / 2 - c.l) / c.s, y: (h / 2 - c.t) / c.s, z }; Speicher.merken(); wand(true); }
 const zoomwert = id => { const o = Lage.out.find(t => t.f.id === id); if (!o) return 1; const c = schnitt(FOTO[id], o.w, o.h - Lage.R.ut); return c.s / c.s0; };
-const holen = () => ohneBuehne(sortiert(FOTOS.filter(f => sichtbar(f) && passt(f))));
+const holen = () => seite === 'art' ? artFotos(Artseite.id) : ohneBuehne(sortiert(FOTOS.filter(f => sichtbar(f) && passt(f))));

@@ -8,7 +8,7 @@ function zeigen(id, aus, stumm) {
   vorher = document.activeElement; nr = Math.max(0, liste.findIndex(f => f.id === id)); $('schau').hidden = false; $('schau').classList.remove('pur'); document.documentElement.style.overflow = 'hidden';
   $('band').replaceChildren(...liste.map(f => { const g = neu('figure'), i = neu('img'); i.loading = 'lazy'; i.draggable = false; i.alt = ART[f.art].name; i.sizes = `min(100vw, ${Math.round(f.w / f.h * 1000) / 10}vh)`; i.srcset = bildSatz(f); g.append(i); return g; })); $('band').scrollTo({ left: nr * $('band').clientWidth, behavior: 'instant' }); beschriften(); $('zu').focus({ preventScroll: true });
 }
-function beschriften() { const f = liste[nr], a = ART[f.art]; $('text').replaceChildren(neu('b', '', a.name), ...(a.lat ? [neu('i', '', a.lat)] : []), neu('span', '', [f.ort, f.jahr && (f.tag ? f.tag + '. ' : '') + zeittext(zeitvon(f))].filter(Boolean).join(', '))); $('vor').disabled = !nr; $('nach').disabled = nr === liste.length - 1; geschichteZeigen(f); herzSchau(); }
+function beschriften() { const f = liste[nr], a = ART[f.art]; $('text').replaceChildren(artName(a), ...(a.lat ? [neu('i', '', a.lat)] : []), neu('span', '', [f.ort, f.jahr && (f.tag ? f.tag + '. ' : '') + zeittext(zeitvon(f))].filter(Boolean).join(', '))); $('vor').disabled = !nr; $('nach').disabled = nr === liste.length - 1; geschichteZeigen(f); herzSchau(); }
 const blaettern = d => { zoomAus(); const n = klemm(nr + d, 0, liste.length - 1); $('band').scrollTo({ left: n * $('band').clientWidth, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth' }); };
 const zuklappen = () => { zoomAus(); $('schau').hidden = true; liste = holen(); document.documentElement.style.overflow = ''; vorher?.focus({ preventScroll: true }); };
 const zu = dann => { zuklappen(); fotoSchrittWeg(dann); }; // dann = was danach kommt, etwa eine andere Seite öffnen
@@ -24,16 +24,16 @@ addEventListener('keydown', e => {
 function neuzeichnen(ruhig) {
   if (!document.body.classList.contains('bereit')) return;
   document.documentElement.dataset.thema = S.thema === 'auto' ? (matchMedia('(prefers-color-scheme:light)').matches ? 'hell' : 'dunkel') : S.thema;
-  if (klasse && !klassenDa().includes(klasse)) klasse = ''; Reich = seite === 'tafel' ? tafelKlasse() : klasse; liste = holen(); buehne(); reiche(); leiste(); if (offen) inhalt(); if (seite === 'plakat') return plakat(ruhig); seite === 'tafel' ? tafel(ruhig) : wand(ruhig); dock();
+  if (klasse && !klassenDa().includes(klasse)) klasse = ''; Reich = seite === 'tafel' ? tafelKlasse() : klasse; liste = holen(); buehne(); reiche(); leiste(); if (offen) inhalt(); if (seite === 'plakat') return plakat(ruhig); if (seite === 'art') return artSeite(); seite === 'tafel' ? tafel(ruhig) : wand(ruhig); dock();
 }
 function geh(s, merken = true) {
-  if (s === 'plakat' && !besitzer()) s = 'bilder'; if (s === 'plakat' && bearbeiten) umschalten(false); seite = s; pgewaehlt = null; schliess(false); gewaehlt = vogelwahl = null; zuschneiden = false; document.body.dataset.seite = s; $('bilder').hidden = s !== 'bilder'; $('tafel').hidden = s !== 'tafel'; $('plakat').hidden = s !== 'plakat';
+  if (s === 'plakat' && !besitzer()) s = 'bilder'; if ((s === 'plakat' || s === 'art') && bearbeiten) umschalten(false); if (s === 'art' && !merken) Artseite.id = artAusHash(); seite = s; pgewaehlt = null; schliess(false); gewaehlt = vogelwahl = null; zuschneiden = false; document.body.dataset.seite = s; $('bilder').hidden = s !== 'bilder'; $('tafel').hidden = s !== 'tafel'; $('plakat').hidden = s !== 'plakat'; $('artseite').hidden = s !== 'art';
   for (const b of document.querySelectorAll('[data-geh]')) b.dataset.geh === s ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
-  scrollTo(0, 0); neuzeichnen(true); if (merken) location.hash = HASH[s];
+  scrollTo(0, 0); neuzeichnen(true); if (merken) location.hash = s === 'art' ? 'art-' + Artseite.id : HASH[s]; artStelle(s, merken);
 }
 for (const b of document.querySelectorAll('[data-geh]')) b.onclick = () => geh(b.dataset.geh);
 $('heim').onclick = () => { leeren(); klasse = ''; geh('bilder'); };
-const ausHash = () => Object.keys(HASH).find(k => '#' + HASH[k] === location.hash && (k !== 'plakat' || besitzer())) || 'bilder';
-addEventListener('hashchange', () => { if (ausHash() !== seite) geh(ausHash(), false); });
+const ausHash = () => artAusHash() ? 'art' : Object.keys(HASH).find(k => '#' + HASH[k] === location.hash && (k !== 'plakat' || besitzer())) || 'bilder';
+addEventListener('hashchange', () => { const s = ausHash(); if (s !== seite || s === 'art' && artAusHash() !== Artseite.id) geh(s, false); });
 let letzte = 0; const breite = new ResizeObserver(() => { const w = document.documentElement.clientWidth; if (w !== letzte) { letzte = w; if (!Zug) neuzeichnen(true); Mess?.lege?.(); } }); breite.observe(document.body);
 matchMedia('(prefers-color-scheme:light)').addEventListener('change', () => S.thema === 'auto' && neuzeichnen(true));

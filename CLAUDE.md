@@ -27,6 +27,7 @@ python3 website/pruefen/grossansicht.py # Großansicht: Zurück, Zoom, kein Orig
 python3 website/pruefen/buehne.py      # Bühne auf der Startseite (nach seite.py)
 python3 website/pruefen/geschichten.py  # Geschichten zu Bildern (nach seite.py)
 python3 website/pruefen/abgleich.py    # PC und Handy gleichzeitig (nach seite.py)
+python3 website/pruefen/artseite.py    # Seite je Art, auch als Gast (nach seite.py)
 python3 website/pruefen/auswahl.py     # Links für eine Auswahl (nach buehne.py)
 node website/pruefen/groesse.mjs; node website/pruefen/lebensraum.mjs; node website/pruefen/auswahl.mjs
 ```
