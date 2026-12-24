@@ -23,7 +23,7 @@ export function groesseLesen(text, k, gruppe = '') {
     for (const w of s.matchAll(wort)) {
       const p = w.index, e = p + w[0].length; let r = lage === 'nach' ? b.find(r => r.von >= e - 4 && r.von - e < 130) || (/\b(Spannweite|Höhe|Länge)/.test(w[0]) || lage ? b.filter(r => r.bis <= p && p - r.bis < 14).at(-1) : null) : b.filter(r => r.bis <= p && p - r.bis < 9).at(-1); if (!r) continue;
       // Männchen und Weibchen (oder Königin, Arbeiterin, Drohne) getrennt angegeben: beide zusammen ergeben die Spanne
-      let { a, b: c } = r; if (mass !== 'h' && (/Männchen/.test(s) && /Weibchen/.test(s) || /Königin/.test(s))) for (const q of [...b, ...ohneEinheit(s, r)]) if (q.a > a * .2 && q.b < c * 5) { a = Math.min(a, q.a); c = Math.max(c, q.b); }
+      let { a, b: c } = r; if (mass !== 'h' && (/Männchen/.test(s) && /Weibchen/.test(s) || /Königin/.test(s))) for (const q of [...b.filter((q, i) => !/pannweite|Flügel|Schwanz/.test(s.slice(i ? b[i - 1].bis : 0, q.von))), ...ohneEinheit(s, r)]) if (q.a > a * .2 && q.b < c * 5) { a = Math.min(a, q.a); c = Math.max(c, q.b); }
       const rund = v => Math.round(v * 100) / 100; return { laenge: [rund(a), rund(c)], mass, ...(r.nur && a === c ? { nurbis: 1 } : {}), satz: s.length > 260 ? '… ' + s.slice(Math.max(0, r.von - 110), r.bis + 90).trim() + ' …' : s };
     }
   }

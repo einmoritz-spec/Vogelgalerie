@@ -3,7 +3,7 @@
 #melde{position:fixed;z-index:120;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));translate:-50%;background:var(--tinte);color:var(--grund);padding:12px 18px;border-radius:6px;max-width:min(520px,calc(100vw - 32px));box-shadow:0 14px 40px -12px #000a}
 #lauf{position:fixed;z-index:30;left:24px;bottom:24px;height:42px;padding:0 18px;border-radius:6px;background:linear-gradient(90deg,#8886 calc(var(--p,0)*100%),#0000 0) var(--feld);box-shadow:0 12px 34px -12px #000a,0 0 0 1px #8883;font-variant-numeric:tabular-nums}
 .fe{display:block}.fe>span{display:block;font-size:14px;color:var(--leise);padding-bottom:6px}
-:is(.fe,.artfeld) input,.fe select{width:100%;height:46px;padding:0 13px;font:inherit;color:inherit;background:var(--feld);border:1.5px solid var(--hauch);border-radius:5px;-webkit-appearance:none;appearance:none}.fe input:focus,.fe select:focus{outline:none;border-color:var(--tinte)}.fe input::placeholder{color:var(--leise);opacity:1}
+:is(.fe,.artfeld) input,.fe select,.fe textarea{width:100%;height:46px;padding:0 13px;font:inherit;color:inherit;background:var(--feld);border:1.5px solid var(--hauch);border-radius:5px;-webkit-appearance:none;appearance:none}.fe :is(input,select,textarea):focus{outline:none;border-color:var(--tinte)}.fe input::placeholder{color:var(--leise);opacity:1}
 [data-thema=dunkel] .fe input[type=date],[data-thema=schwarz] .fe input[type=date]{color-scheme:dark}
 .angaben{display:grid;gap:16px}.angaben .chips{padding:0;margin-top:-8px}
 .artfeld{position:relative}.artliste{position:absolute;z-index:6;left:0;right:0;top:50px;max-height:min(340px,46vh);overflow:auto;background:var(--feld);border-radius:5px;padding:6px;box-shadow:0 18px 50px -10px #000c,0 0 0 1px #8884}.artliste .op{justify-content:space-between}.artliste .op em{font:italic 15px/1 var(--buch);color:var(--leise);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.artliste .jetzt{background:var(--hauch)}.artliste .neu{color:var(--leise);border-top:1px solid #8883;border-radius:0;margin-top:4px}
@@ -32,3 +32,5 @@ body{min-height:100dvh}
 .artgr{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--leise);font-size:14px;margin:-8px 0 0}.artgr .tk{height:36px;padding:0 8px;margin-right:-8px;color:var(--tinte);font-size:14px}.mkopf .artgr{margin:8px 0 0}
 .quelle{color:var(--leise);font-size:13.5px;line-height:1.45}.quelle a{color:var(--tinte)}
 .artliste .op span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}.artliste .op em{flex:0 2 auto;min-width:64px}
+.fe textarea{height:auto;padding:11px 13px;resize:vertical;line-height:1.45}
+.hk .ht span{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
