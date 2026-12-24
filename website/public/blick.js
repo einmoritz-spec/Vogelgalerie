@@ -22,7 +22,8 @@ const Blick = (() => {
   return {
     neu(l, s, rand, P) {
       lage = l.map((v, i) => { const p = P.v[v.id]; const w = v.w * s, h = v.h * s, e = voegel.get(v.id); e.b.style.setProperty('--hub', (1 + klemm(9 / Math.max(w, h), .02, .08)).toFixed(3)); return { id: v.id, um: v.um, spiegel: v.spiegel, x: rand + (p[0] - v.w / 2) * s, y: (p[1] - v.h / 2) * s, w, h, z: S.tafel.vorn.indexOf(v.id), i }; }).sort((a, b) => b.z - a.z || b.i - a.i);
-      const id = an; an = null; setzen(!bearbeiten && id && voegel.has(id) ? id : null);
+      const id = soll; an = undefined; // soll, nicht an: verlässt die Maus das Blatt gerade, darf nichts hängen bleiben
+      setzen(!bearbeiten && id && voegel.has(id) ? id : null);
     }
   };
 })();
