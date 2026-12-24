@@ -21,6 +21,7 @@ python3 website/pruefen/seite.py   # anmelden, Testbilder hochladen, alle Ansich
 python3 website/pruefen/qualitaet.py   # Qualitätsstufen, Speicheranzeige, Upload-Grenze (nach seite.py)
 python3 website/pruefen/freigabe.py # nach seite.py: Freigabe-Links und was Gäste dürfen
 python3 website/pruefen/sicherung.py   # Papierkorb, ZIP-Sicherung (nach seite.py)
+python3 website/pruefen/herzen.py      # Herzen von Gästen (nach seite.py)
 python3 website/pruefen/buehne.py      # Bühne auf der Startseite (nach seite.py)
 python3 website/pruefen/geschichten.py  # Geschichten zu Bildern (nach seite.py)
 node website/pruefen/groesse.mjs; node website/pruefen/lebensraum.mjs
@@ -51,7 +52,7 @@ Dauer 40 bis 90 Sekunden, Stand unter `/builds/workers/{tag}/builds` (`build_out
 Schlicht, professionell, dunkel als Vorgabe und umstellbar. Fotos stehen im Vordergrund, Bedienung ohne Erklärtexte. „Echte Größe“ und Plakate sehen aus wie alte Bestimmungstafeln (Old Standard, Papier, feiner Rahmen). Größen müssen fachlich stimmen, Quelle ist das Artenverzeichnis, nie geschätzt. Alles gilt für Vögel, Insekten, Pflanzen und den Rest gleichermaßen. Lange Listen haben Suche und zuklappbare Gruppen.
 
 ## Code
-Reines JavaScript ohne Bibliotheken und Bauschritt, deutsche Namen. CSP: nur eigene Dateien, kein `eval`, keine fremden Adressen. Änderungen am Stand laufen über `stand.js`, Schreiben darf nur der Besitzer (`worker.js` prüft das). Neue Bilder sehen Gäste genauso, Bearbeiten-Knöpfe nie. Plakate sind nur für den Besitzer. Eine Änderung am Aussehen eines Plakats gehört in `vorlagen.js`, dann stimmen Vorschau, kleine Vorschaubilder und PDF von selbst überein.
+Reines JavaScript ohne Bibliotheken und Bauschritt, deutsche Namen. CSP: nur eigene Dateien, kein `eval`, keine fremden Adressen. Änderungen am Stand laufen über `stand.js`, Schreiben darf nur der Besitzer (`worker.js` prüft das), einzige Ausnahme sind die Herzen von Gästen. Neue Bilder sehen Gäste genauso, Bearbeiten-Knöpfe nie. Plakate sind nur für den Besitzer. Eine Änderung am Aussehen eines Plakats gehört in `vorlagen.js`, dann stimmen Vorschau, kleine Vorschaubilder und PDF von selbst überein.
 
 ## Offen
 - Von Pixieset fehlen noch: Buntspecht-Nachwuchs, Plothen, Taunus, beide Erfurt-Galerien, einzelne Texel-Bilder. Er lädt sie selbst hoch.

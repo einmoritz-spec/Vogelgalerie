@@ -1,5 +1,6 @@
 import { groesseLesen } from './groesse.js';
 import { raumLesen } from './lebensraum.js';
+import { HERZEN, herzenLesen, herzSetzen } from './herzen.js';
 // Private Vogel-Website. Ohne Anmeldung gibt es nur die Anmeldeseite, sonst nichts.
 const TAG = 86400, GUELTIG = 400 * TAG, GRENZE_GB = 9; // Vorgabe für die Upload-Grenze; kostenlos sind 10 GB im ganzen Konto, der Besitzer kann sie selbst verstellen
 const OFFEN = new Set(['/anmelden.css', '/anmelden.js', '/mona.woff2', '/old-standard-tt-latin-400-normal.woff2', '/symbol.svg', '/symbol-192.png', '/symbol-512.png', '/app.webmanifest', '/robots.txt']);
@@ -27,7 +28,8 @@ const tabellen = env => bereit ||= env.DB.batch([
   // Gelöschte Fotos: die Zeile zieht um, die Bilder bleiben bis zum endgültigen Löschen in R2 liegen. weg = Zeitpunkt des Löschens
   'CREATE TABLE IF NOT EXISTS papierkorb (id TEXT PRIMARY KEY, daten TEXT NOT NULL, angelegt INTEGER NOT NULL, bytes INTEGER NOT NULL DEFAULT 0, weg INTEGER NOT NULL)',
   // Freigabe-Links: nr wird nie neu vergeben, bis = 0 heißt ohne Ende (sonst Sekunden)
-  'CREATE TABLE IF NOT EXISTS links (nr INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, geheim TEXT NOT NULL UNIQUE, angelegt INTEGER NOT NULL, bis INTEGER NOT NULL DEFAULT 0)'
+  'CREATE TABLE IF NOT EXISTS links (nr INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, geheim TEXT NOT NULL UNIQUE, angelegt INTEGER NOT NULL, bis INTEGER NOT NULL DEFAULT 0)',
+  HERZEN
 ].map(s => env.DB.prepare(s))).catch(e => { bereit = null; throw e; });
 async function zugang(env, frisch) {
   if (stand && !frisch && Date.now() - standZeit < 60000) return stand; await tabellen(env);
@@ -71,7 +73,10 @@ async function wege(req, env, ctx) {
   if (w[0] === 'daten' && m === 'GET') { const r = await daten(env, b, ctx); if (wer.alt > 30 * TAG) r.headers.append('set-cookie', await keks(env, wer.link ? 'l' : wer.rolle, wer.link)); return r; }
   if (w[0] === 'abmelden' && m === 'POST') return json({ ok: 1 }, 200, { 'set-cookie': '__Host-vogel=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax' });
   if (w[0] === 'stand' && m === 'GET') return json(await wert(env, 'stand') || 'null');
+  if (w[0] === 'herzen' && m === 'GET') { await tabellen(env); return json(await herzenLesen(req, env, b, t => hm(env, t))); }
+  if (w[0] === 'herz' && (m === 'PUT' || m === 'DELETE')) return herz(req, env, wer, kennung(w[1]), m === 'PUT');
   nurB();
+  if (w[0] === 'herzen' && m === 'POST') { const { an } = JSON.parse(await text(req, 100)); if (typeof an !== 'boolean') throw new Halt(400, 'Ungültig.'); await setze(env, { herzen: an ? 1 : 0 }); return json({ an }); }
   if (w[0] === 'stand' && m === 'PUT') { const t = await text(req, 900000); JSON.parse(t); await setze(env, { stand: t }); return json({ ok: 1 }); }
   if (w[0] === 'foto' && m === 'PUT') { const id = kennung(w[1]), t = await text(req, 30000), d = JSON.parse(t); if (d.id !== id || !d.art) throw new Halt(400, 'Angaben fehlen.'); await tabellen(env); const r = await env.DB.prepare('INSERT INTO fotos (id, daten, angelegt) SELECT ?1, ?2, ?3 WHERE NOT EXISTS (SELECT 1 FROM papierkorb WHERE id = ?1) ON CONFLICT(id) DO UPDATE SET daten = ?2').bind(id, JSON.stringify(d), Date.now()).run(); if (!r.meta.changes) throw new Halt(409, IMKORB); return json({ ok: 1 }); }
   if (w[0] === 'foto' && m === 'DELETE') { await umziehen(env, kennung(w[1]), 'fotos', 'papierkorb'); return json({ ok: 1 }); }
@@ -97,6 +102,11 @@ async function wege(req, env, ctx) {
   if (w[0] === 'passwort' && m === 'POST') { const { passwort = '' } = await req.json(); if (typeof passwort !== 'string' || passwort.length < 8 || passwort.length > 200) throw new Halt(400, 'Mindestens 8 Zeichen.'); const z = await zugang(env, true), salz = zufall(12); await setze(env, { besitzer: salz + '|' + await hm(env, `pw|${salz}|${passwort}`), besitzer_v: z.besitzer_v + 1 }); stand = null; return json({ ok: 1 }, 200, { 'set-cookie': await keks(env, 'b') }); }
   throw new Halt(404, 'Gibt es nicht.');
 }
+// Das Einzige, was Gäste speichern dürfen
+async function herz(req, env, wer, id, an) {
+  if (wer.rolle === 'b') throw new Halt(403, 'Herzen geben nur Gäste.'); await tabellen(env); const r = await herzSetzen(req, env, id, an, t => hm(env, t), zufall);
+  if (typeof r === 'number') throw new Halt(r, { 403: 'Herzen sind gerade ausgeschaltet.', 404: 'Das Bild gibt es nicht mehr.', 409: 'Mehr Herzen passen gerade nicht.' }[r]); return json({ ok: 1 }, 200, r ? { 'set-cookie': r } : {});
+}
 const linkListe = async env => { await tabellen(env); return (await env.DB.prepare('SELECT nr, name, geheim, bis FROM links ORDER BY nr DESC').all()).results; };
 const kennung = s => { if (!/^[a-z0-9_]{2,60}$/.test(s || '')) throw new Halt(400, 'Ungültig.'); return s; };
 const text = async (req, max) => { const t = await req.text(); if (t.length > max) throw new Halt(413, 'Zu groß.'); return t; };
@@ -112,7 +122,7 @@ async function umziehen(env, id, von, nach) {
 // Endgültig löschen, aber nur, was wirklich im Papierkorb liegt
 async function vernichten(env, id) {
   if (!await env.DB.prepare('SELECT 1 FROM papierkorb WHERE id = ?1').bind(id).first()) return; const o = (await env.BILDER.list({ prefix: `b/${id}/` })).objects; if (o.length) await env.BILDER.delete(o.map(x => x.key));
-  await env.DB.prepare('DELETE FROM papierkorb WHERE id = ?1').bind(id).run(); stand = null;
+  await env.DB.batch(['papierkorb WHERE id', 'herzen WHERE foto'].map(x => env.DB.prepare(`DELETE FROM ${x} = ?1`).bind(id))); stand = null;
 }
 
 // Abgebrochene Uploads hinterlassen Bilder ohne Angaben; nach einem Tag wieder weg damit

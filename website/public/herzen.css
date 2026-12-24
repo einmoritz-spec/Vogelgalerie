@@ -1,0 +1,11 @@
+/* Herzen von Gästen */
+.herzbild{transition:transform .2s}[aria-pressed=true]>.herzbild,.herzn .herzbild,div#herz .herzbild{fill:currentColor}
+.herzk{position:absolute;right:0;top:0;width:48px;height:48px;display:grid;place-items:center;color:#fff;filter:drop-shadow(0 0 3px #000a);opacity:0;pointer-events:none;transition:opacity .2s}.herzk[aria-pressed=true]{opacity:1}
+@media(hover:hover){.herzk{pointer-events:auto}.k:hover .herzk{opacity:1}.herzk:hover .herzbild{transform:scale(1.12)}}
+/* Schmale Kacheln: kleiner, damit das Foto sichtbar bleibt */
+@media(max-width:900px){.herzk{width:36px;height:36px}.herzk .herzbild{width:18px;height:18px}}
+#herz{position:absolute;right:74px;top:12px;height:56px;min-width:56px;display:flex;align-items:center;justify-content:center;gap:7px;transition:opacity .25s}#schau>button#herz{display:grid}
+div#herz{right:134px;padding:0 8px;pointer-events:none;opacity:.85;font-size:18px}div#herz .herzbild{width:22px}#schau.pur #herz{opacity:0;pointer-events:none}
+.herzz{width:100%;padding-left:0}.herzn{display:flex!important;align-items:center;gap:5px}.herzn .herzbild{width:14px;height:14px}
+/* Über dem Foto lesbar, auch wenn es hell ist */
+:root:not([data-thema=hell]) #herz{filter:drop-shadow(0 0 3px #000a)}

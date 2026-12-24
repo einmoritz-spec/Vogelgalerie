@@ -112,7 +112,7 @@ function wand(ruhig) {
     if (Zug?.id !== f.id || !Zug.aktiv) k.style.transform = `translate(${x}px,${y}px)`; k.style.width = w + 'px'; k.style.height = h + 'px'; k.classList.remove('weg'); k._b.tabIndex = 0;
     if (k._satz !== f.k) { if (k._satz) k._i.srcset = bildSatz(f); k._satz = f.k; } const bh = h - Lage.R.ut, c = schnitt(f, w, bh); k._b.style.height = bh + 'px'; k._g.style.top = bh - 44 + 'px'; k._i.sizes = Math.round(c.w) + 'px'; Object.assign(k._i.style, { width: c.w + 'px', height: c.h + 'px', left: c.l + 'px', top: c.t + 'px' });
     k.children[1].replaceWith(unter ? untertitel(f) : neu('span', 'ut aus')); const d = k._b.lastChild; d.className = 'drauf' + (S.ut.wann === 'immer' ? ' fest' : ''); k.classList.toggle('schmal', w < 136); d.hidden = !an || unter; d.replaceChildren(...(d.hidden ? [] : [untertitel(f)]));
-    k.classList.toggle('dran', gewaehlt === f.id && bearbeiten);
+    k.classList.toggle('dran', gewaehlt === f.id && bearbeiten); herzKachel(k, f);
   }
   for (const [id, k] of kacheln) if (!da.has(id)) { k.classList.add('weg'); k._b.tabIndex = -1; }
   W.querySelectorAll('.gk').forEach(e => e.remove()); for (const g of Lage.koepfe) { const h = neu('h2', 'gk', g.t); h.style.transform = `translate(${g.x}px,${g.y}px)`; W.append(h); }
