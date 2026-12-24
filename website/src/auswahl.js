@@ -33,3 +33,12 @@ export function auswahlStand(s, fotos, eigene) {
   if (s.buehne) n.buehne = { ...nur(s.buehne, k => ['an', 'art', 'auto', 'hoehe', 'rand', 'titel', 'text', 'namen', 'weiter', 'doppelt'].includes(k)), fotos: alsListe(s.buehne.fotos).filter(foto), punkt: nur(s.buehne.punkt, foto) };
   return n;
 }
+
+// Gäste ohne Auswahl: alle Fotos außer den ausgeblendeten. Was der Besitzer auf der Bühne oder in „Echte Größe“ zeigt, bleibt dabei, sonst fehlte es dort.
+// fotos = [{ id, art, gut }], neueste zuerst; gut = freigestellt, gemessen und ganz zu sehen, also als Vorschlag für die Tafel geeignet (wie a.foto in stand.js)
+export function gastDarf(fotos, s) {
+  const weg = new Set(alsListe(s?.weg)), alle = new Set(fotos.map(f => f.id)); if (!weg.size) return alle;
+  const t = alsDing(s.tafel?.fotos), zeigt = new Set(Object.values(t).flatMap(alsListe)), dran = new Set(Object.keys(t)); if (s.buehne?.an && !s.buehne.auto) for (const i of alsListe(s.buehne.fotos)) zeigt.add(i);
+  for (const f of fotos) if (f.gut && !dran.has(f.art)) { dran.add(f.art); zeigt.add(f.id); }
+  for (const i of weg) if (!zeigt.has(i)) alle.delete(i); return alle;
+}
