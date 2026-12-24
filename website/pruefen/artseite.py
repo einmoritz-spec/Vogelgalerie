@@ -21,25 +21,26 @@ with sync_playwright() as p:
         for n,b_,h,handy,gast in [('pc',1440,900,False,False),('tablet',1024,768,False,False),('handy',390,844,True,False),('gast',390,844,True,True)]:
             c,g=seite(b_,h,handy,None if gast else '/tmp/zustand-test.json');g.goto(link[1] if gast else U);g.wait_for_selector('#wand .k img');g.wait_for_timeout(600)
             y=g.evaluate("a=>{const k=[...document.querySelectorAll('#wand .k')].filter(k=>FOTO[k.dataset.id].art===a).at(-1);k.scrollIntoView({block:'center',behavior:'instant'});k._b.click();return scrollY}",art);s(g,n+'-art-name')
-            g.click('#text b button');g.wait_for_selector('#artseite .ak');s(g,n+'-art')
-            ok(n+': alle Fotos der Art',g.evaluate("document.querySelectorAll('#artseite .ak').length")==soll and g.evaluate("$('schau').hidden&&location.hash")=='#art-'+art)
-            t=g.inner_text('#artseite dl');ok(n+': Größe, Orte, Jahre und Monate',any(e in t for e in ['mm','cm']) and all(x in t for x in ['Texel','Erfurt','Nationalpark Hainich','2023 bis 2025']) and g.evaluate("document.querySelectorAll('.amonate .an').length")>=4)
-            ok(n+': passt in die Breite',g.evaluate("document.documentElement.scrollWidth<=innerWidth+1&&[...document.querySelectorAll('.ak')].every(k=>k.getBoundingClientRect().right<=innerWidth)"))
-            g.evaluate("scrollTo(0,1e6)");g.wait_for_timeout(500);s(g,n+'-art-unten');ok(n+': Bilder laden',g.evaluate("[...document.querySelectorAll('.ak img')].filter(i=>i.getBoundingClientRect().top<innerHeight).every(i=>i.complete&&i.naturalWidth>0)"))
-            g.click('.ak .bild >> nth=-1');g.wait_for_timeout(400);ok(n+': Großansicht blättert nur in dieser Art',g.evaluate("a=>liste.length===$('band').children.length&&liste.every(f=>f.art===a)",art) and g.locator('#text b button').count()==0)
+            g.click('#text b button');g.wait_for_selector('#artseite .artk');s(g,n+'-art')
+            ok(n+': alle Fotos der Art',g.evaluate("document.querySelectorAll('#artseite .artk').length")==soll and g.evaluate("$('schau').hidden&&location.hash")=='#art-'+art)
+            ok(n+': öffnet ganz oben',g.evaluate('scrollY')==0 and g.evaluate("getComputedStyle(document.querySelector('.artkopf dd')).color===getComputedStyle(document.body).color&&getComputedStyle(document.querySelector('.artkopf h1')).color===getComputedStyle(document.body).color"))
+            t=g.inner_text('#artseite dl');ok(n+': Größe, Orte, Jahre und Monate',any(e in t for e in ['mm','cm']) and all(x in t for x in ['Texel','Erfurt','Nationalpark Hainich','2023 bis 2025']) and g.evaluate("document.querySelectorAll('.artmonate .an').length")>=4)
+            ok(n+': passt in die Breite',g.evaluate("document.documentElement.scrollWidth<=innerWidth+1&&[...document.querySelectorAll('.artk')].every(k=>k.getBoundingClientRect().right<=innerWidth)"))
+            g.evaluate("scrollTo(0,1e6)");g.wait_for_timeout(500);s(g,n+'-art-unten');ok(n+': Bilder laden',g.evaluate("[...document.querySelectorAll('.artk img')].filter(i=>i.getBoundingClientRect().top<innerHeight).every(i=>i.complete&&i.naturalWidth>0)"))
+            g.click('.artk .bild >> nth=-1');g.wait_for_timeout(400);ok(n+': Großansicht blättert nur in dieser Art',g.evaluate("a=>liste.length===$('band').children.length&&liste.every(f=>f.art===a)",art) and g.locator('#text b button').count()==0)
             g.go_back();g.wait_for_timeout(500);ok(n+': Zurück schließt erst nur das Foto',g.evaluate("$('schau').hidden&&seite")=='art');g.go_back();g.wait_for_timeout(700);ok(n+': Zurück führt an dieselbe Stelle',g.evaluate("seite==='bilder'&&$('artseite').hidden") and abs(g.evaluate('scrollY')-y)<3)
-            g.go_forward();g.wait_for_timeout(500);ok(n+': Vorwärts',g.evaluate("seite")=='art');g.reload();g.wait_for_selector('#artseite .ak');g.click('.azurueck');g.wait_for_timeout(500);ok(n+': Neu geladen, Zurück geht zu den Bildern',g.evaluate("seite")=='bilder')
+            g.go_forward();g.wait_for_timeout(500);ok(n+': Vorwärts',g.evaluate("seite")=='art');g.reload();g.wait_for_selector('#artseite .artk');g.click('.artzurueck');g.wait_for_timeout(500);ok(n+': Neu geladen, Zurück geht zu den Bildern',g.evaluate("seite")=='bilder')
             g.evaluate("location.hash='art-gibtsnicht'");g.wait_for_timeout(400);ok(n+': Unbekannte Art zeigt die Bilder',g.evaluate("seite")=='bilder')
             if gast:
                 ok('Gast: keine Koordinaten',g.evaluate("!FOTOS.some(f=>'wo' in f)&&api('daten').then(d=>!JSON.stringify(d.fotos).includes('50.98'))"))
             c.close()
         # Ein Link nur für Texel zeigt auch auf der Artseite nur Texel, und keine Zahl verrät den Rest
-        nr,adr=m.evaluate("jpost('links',{name:'Texel',tage:1,auswahl:{ort:['Texel']}}).then(l=>[l.nr,linkAdresse(l)])");c,g=seite(390,844,True);g.goto(adr);g.wait_for_selector('#wand .k img');g.wait_for_timeout(500);g.click('#wand .k .bild >> nth=0');g.click('#text b button');g.wait_for_selector('.ak');t=g.inner_text('#artseite');s(g,'auswahl-art')
-        ok('Auswahl-Link: nur die Auswahl',g.locator('.ak').count()==2 and 'Texel' in t and not any(x in t for x in ['Erfurt','Hainich','2024']));c.close();m.evaluate("n=>api('links/'+n,{method:'DELETE'})",nr)
+        nr,adr=m.evaluate("jpost('links',{name:'Texel',tage:1,auswahl:{ort:['Texel']}}).then(l=>[l.nr,linkAdresse(l)])");c,g=seite(390,844,True);g.goto(adr);g.wait_for_selector('#wand .k img');g.wait_for_timeout(500);g.click('#wand .k .bild >> nth=0');g.click('#text b button');g.wait_for_selector('.artk');t=g.inner_text('#artseite');s(g,'auswahl-art')
+        ok('Auswahl-Link: nur die Auswahl',g.locator('.artk').count()==2 and 'Texel' in t and not any(x in t for x in ['Erfurt','Hainich','2024']));c.close();m.evaluate("n=>api('links/'+n,{method:'DELETE'})",nr)
         # Ausgeblendete Fotos bleiben auch hier weg, ein einzelnes Foto sieht ordentlich aus
-        m.evaluate("a=>{S.weg.push('kopie_3');neuzeichnen(true);artAuf(a)}",art);m.wait_for_timeout(500);ok('Ausgeblendetes Foto fehlt',m.locator('.ak').count()==6 and 'Hainich' not in m.inner_text('#artseite'))
+        m.evaluate("a=>{S.weg.push('kopie_3');neuzeichnen(true);artAuf(a)}",art);m.wait_for_timeout(500);ok('Ausgeblendetes Foto fehlt',m.locator('.artk').count()==6 and 'Hainich' not in m.inner_text('#artseite'))
         for n,b_,h in [('pc',1440,900),('handy',390,844)]:
-            m.set_viewport_size({'width':b_,'height':h});m.evaluate("a=>artAuf(ARTEN.find(x=>x.id!==a&&artHat(x.id)).id)",art);s(m,n+'-art-einzeln');ok(n+': einzelnes Foto',m.locator('.ak').count()==1)
+            m.set_viewport_size({'width':b_,'height':h});m.evaluate("a=>artAuf(ARTEN.find(x=>x.id!==a&&artHat(x.id)).id)",art);s(m,n+'-art-einzeln');ok(n+': einzelnes Foto',m.locator('.artk').count()==1)
         m.set_viewport_size({'width':1440,'height':900});m.evaluate("S.thema='hell';neuzeichnen(true)");m.evaluate('a=>artAuf(a)',art);s(m,'pc-art-hell');m.evaluate("S.thema='dunkel'")
     finally:
         m.evaluate(WEG);m.evaluate("n=>api('links/'+n,{method:'DELETE'})",link[0])
