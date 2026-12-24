@@ -27,9 +27,9 @@ function neuzeichnen(ruhig) {
   if (klasse && !klassenDa().includes(klasse)) klasse = ''; Reich = seite === 'tafel' ? tafelKlasse() : klasse; liste = holen(); buehne(); reiche(); leiste(); if (offen) inhalt(); if (seite === 'plakat') return plakat(ruhig); if (seite === 'art') return artSeite(); seite === 'tafel' ? tafel(ruhig) : wand(ruhig); dock();
 }
 function geh(s, merken = true) {
-  if (s === 'plakat' && !besitzer()) s = 'bilder'; if ((s === 'plakat' || s === 'art') && bearbeiten) umschalten(false); if (s === 'art' && !merken) Artseite.id = artAusHash(); seite = s; pgewaehlt = null; schliess(false); gewaehlt = vogelwahl = null; zuschneiden = false; document.body.dataset.seite = s; $('bilder').hidden = s !== 'bilder'; $('tafel').hidden = s !== 'tafel'; $('plakat').hidden = s !== 'plakat'; $('artseite').hidden = s !== 'art';
+  if (s === 'plakat' && !besitzer()) s = 'bilder'; if ((s === 'plakat' || s === 'art') && bearbeiten) umschalten(false); if (s === 'art' && !merken) Artseite.id = artAusHash(); seite = s; pgewaehlt = null; schliess(false); gewaehlt = vogelwahl = null; zuschneiden = false; const y = s === 'tafel' ? tafelWieder() : 0; document.body.dataset.seite = s; $('bilder').hidden = s !== 'bilder'; $('tafel').hidden = s !== 'tafel'; $('plakat').hidden = s !== 'plakat'; $('artseite').hidden = s !== 'art';
   for (const b of document.querySelectorAll('[data-geh]')) b.dataset.geh === s ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
-  scrollTo(0, 0); neuzeichnen(true); if (merken) location.hash = s === 'art' ? 'art-' + Artseite.id : HASH[s]; artStelle(s, merken);
+  scrollTo(0, 0); neuzeichnen(true); if (y && !merken) scrollTo(0, y); if (merken) location.hash = s === 'art' ? 'art-' + Artseite.id : HASH[s]; artStelle(s, merken);
 }
 for (const b of document.querySelectorAll('[data-geh]')) b.onclick = () => geh(b.dataset.geh);
 $('heim').onclick = () => { leeren(); klasse = ''; geh('bilder'); };

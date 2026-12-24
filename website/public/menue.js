@@ -100,7 +100,7 @@ function dock() {
       for (const [w, h, n] of [[1, 1, 'Klein'], [2, 1, 'Breit'], [1, 2, 'Hoch'], [2, 2, 'Groß'], [99, 3, 'Volle Breite']]) { const b = neu('button', g && g[0] === w && g[1] === h ? 'an' : ''); b.title = n; b.setAttribute('aria-label', n); const i = neu('i'); i.style.cssText = `width:${w === 99 ? 30 : w * 11}px;height:${w === 99 ? 15 : h * 9}px`; b.append(i); b.onclick = () => setz(w, h); gr.append(b); } z1.append(gr);
       z1.append(tk(I.schnitt, 'Ausschnitt', () => { zuschneiden = !zuschneiden; wand(true); dock(); }, zuschneiden ? 'an' : ''), tk(I.weg, 'Ausblenden', () => { const id = gewaehlt; gewaehlt = null; aendern(s => { s.weg.push(id); }); }));
       if (zuschneiden) { const z = neu('div', 'dz zoom'); z.addEventListener('pointerdown', e => { if (e.target.type === 'range') Verlauf.push(merk()); }); z.append(schieber('Zoom', 1, 4, .05, klemm(zoomwert(f.id), 1, 4), v => zoomen(f.id, v)), tk('', 'Automatisch', () => aendern(s => { delete s.schnitt[f.id]; }))); d.replaceChildren(z1, z, z2); fuss(); document.body.classList.add('schneidet'); return; }
-    } else if (S.weg.length) z1.append(streifen('Ausgeblendet', S.weg.map(id => ({ id, bild: bildK(FOTO[id]), name: ART[FOTO[id].art].name, tu: () => aendern(s => { s.weg = s.weg.filter(x => x !== id); }) }))));
+    } else if (S.weg.some(i => FOTO[i])) z1.append(streifen('Ausgeblendet', S.weg.filter(i => FOTO[i]).map(id => ({ id, bild: bildK(FOTO[id]), name: ART[FOTO[id].art].name, tu: () => aendern(s => { s.weg = s.weg.filter(x => x !== id); }) }))));
     else z1.append(neu('p', '', 'Kachel ziehen oder antippen'));
     if (!gewaehlt) z1.append(tk(I.vorn, 'Bühne', buehneAuf));
   } else {

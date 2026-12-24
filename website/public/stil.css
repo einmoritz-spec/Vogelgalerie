@@ -102,7 +102,7 @@ body[data-seite=tafel]{--alt:#3a2c1c}
 .mst{position:absolute;font:calc(var(--f)*.72)/1 var(--buch);transform:translateX(-50%)}.mst svg{overflow:visible}
 .edit :is(.v,.bz){cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.v.dran{outline:1.5px dashed #3a2c1c;outline-offset:5px;z-index:39!important}
 [data-thema=hell] body[data-seite=tafel]{--grund:#0000;--tinte:#3a2c1c;--leise:#7b6747;--hauch:#3a2c1c1c;--feld:#f3e8d2;background:#e5d5b8 url(papier.jpg) 0 0/900px}
-[data-thema=hell] body[data-seite=tafel] .blatt{background:none;box-shadow:none;isolation:auto}[data-thema=hell] body[data-seite=tafel] .blatt::before{position:fixed}
+[data-thema=hell] body[data-seite=tafel] .blatt{background:none;box-shadow:none;isolation:auto}[data-thema=hell] body[data-seite=tafel] #blatt{isolation:isolate}[data-thema=hell] body[data-seite=tafel] .blatt::before{position:fixed}
 [data-thema=hell] body[data-seite=tafel] #kopf{position:relative}[data-thema=hell] body[data-seite=tafel] :is(.knopf.an,#k-edit.an,#sieb.an,.chip.an,.tk.ja){color:#f3e8d2}
 
 /* Nachmessen */

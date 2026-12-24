@@ -109,11 +109,11 @@ Object.assign(Speicher, {
   nr: 0, lauf: 0, basis: '', ich: Math.random().toString(36).slice(2, 10), gesendet: new Map(), fremd: null, fehl: false, geladen: false,
   offen() { return !!(this.uhr || this.laeuft || this.fehl); },
   // Fotos, die das andere Gerät gerade hochgeladen hat und die hier noch fehlen, behalten ihren Platz
-  jetzt() { const s = kopie(S), r = this.fremd; if (r) { for (const i of r.reihe) if (!FOTO[i] && !s.reihe.includes(i)) Abgleich.einsetzen(s.reihe, r.reihe, i); for (const i of r.weg) if (!FOTO[i] && !s.weg.includes(i)) s.weg.push(i); for (const c of r.kat) { const z = s.kat.find(x => x.id === c.id); if (z) for (const i in c.f) if (!FOTO[i]) z.f[i] = c.f[i]; } } return s; },
+  jetzt() { const s = kopie(S), r = this.fremd; if (r) { for (const i of r.reihe) if (!kennt(i) && !s.reihe.includes(i)) Abgleich.einsetzen(s.reihe, r.reihe, i); for (const i of r.weg) if (!kennt(i) && !s.weg.includes(i)) s.weg.push(i); for (const c of r.kat) { const z = s.kat.find(x => x.id === c.id); if (z) for (const i in c.f) if (!kennt(i)) z.f[i] = c.f[i]; } } return s; },
   text() { const lauf = this.lauf = Math.max(Date.now(), this.lauf + 1), s = this.jetzt(); s.von = Object.fromEntries(Object.entries({ ...s.von, [this.ich]: lauf }).sort((a, b) => b[1] - a[1]).slice(0, 8)); S.von = s.von; const t = JSON.stringify(s); this.gesendet.set(lauf, t); for (const k of this.gesendet.keys()) if (this.gesendet.size > 8) this.gesendet.delete(k); return t; },
   // Neuen Inhalt an Ort und Stelle einsetzen. Rückgängig nimmt danach nur eigene Schritte zurück, nicht die des anderen Geräts
   uebernehmen(neuer, still) {
-    const alt = kopie(S), n = kopie(neuer), ohne = ({ zeit, von, ...r }) => r; n.reihe = n.reihe.filter(i => FOTO[i]); n.weg = n.weg.filter(i => FOTO[i]); for (const c of n.kat) for (const i in c.f) if (!FOTO[i]) delete c.f[i]; const anders = !Abgleich.gleich(ohne(alt), ohne(n)); Abgleich.einpflegen(S, n); if (!anders) return false;
+    const alt = kopie(S), n = kopie(neuer), ohne = ({ zeit, von, ...r }) => r; n.reihe = n.reihe.filter(kennt); n.weg = n.weg.filter(kennt); for (const c of n.kat) for (const i in c.f) if (!kennt(i)) delete c.f[i]; const anders = !Abgleich.gleich(ohne(alt), ohne(n)); Abgleich.einpflegen(S, n); if (!anders) return false;
     const teil = s => Object.fromEntries(TEIL_S.map(k => [k, s[k]])); Verlauf.forEach((t, i) => { Verlauf[i] = JSON.stringify(Abgleich.drei(teil(alt), JSON.parse(t), teil(kopie(S)), 'zurueck').wert); });
     const plakat = (s, id) => { const { mini, zeit, ...r } = s.plakate.find(p => p.id === id) || {}; return r; }; for (let i = PVerlauf.length; i--;) { const id = JSON.parse(PVerlauf[i]).id; if (!Abgleich.gleich(plakat(alt, id), plakat(S, id))) PVerlauf.splice(i, 1); }
     if (!still) { this.zeichnen(); melden('Änderungen vom anderen Gerät übernommen.'); } return true;
@@ -130,7 +130,7 @@ Object.assign(Speicher, {
         const t = this.text(); try { this.nr = (await api('stand?nr=' + this.nr, { method: 'PUT', body: t })).nr; this.basis = t; break; }
         catch (e) {
           if (!e.daten?.stand || n > 20) throw e; if (n) await Abgleich.pause(n); const roh = e.daten.stand, andere = ergaenzt(roh, true), bis = roh.von?.[this.ich], alt = JSON.parse(this.basis), meiner = bis !== alt.von?.[this.ich] && this.gesendet.get(bis); // kam eine Sendung an, deren Antwort verloren ging, ist sie der gemeinsame Ausgangspunkt
-          if ([...roh.reihe || [], ...roh.weg || []].some(i => !FOTO[i])) { this.fremd = kopie(andere); await this.fotosHolen(); }
+          if ([...roh.reihe || [], ...roh.weg || []].some(i => !kennt(i))) { this.fremd = kopie(andere); await this.fotosHolen(); }
           await this.zusammen(meiner ? JSON.parse(meiner) : alt, andere, () => this.jetzt()); this.basis = JSON.stringify(andere); this.nr = e.daten.nr; clearTimeout(this.uhr); this.uhr = 0; this.nochmal = false;
         }
       } this.fehl = false; if (!this.nochmal) this.ausparken();

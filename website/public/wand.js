@@ -130,7 +130,7 @@ let Zug = null;
 function eigen(s) {
   if (s.layout === 'frei' && s.sort === 'eigen') return; const B = $('wand').clientWidth, gr = s.gruppe; s.gruppe = ''; const alle = sortiert(FOTOS.filter(sichtbar)), o = ART_DER[s.layout](alle, B - 2 * rahmen(B).rand, rahmen(B)).out;
   if (s.layout !== 'frei') { s.groesse = {}; for (const x of o) s.groesse[x.f.id] = x.s; o.sort((a, b) => Math.abs(a.y - b.y) > 3 ? a.y - b.y : a.x - b.x); }
-  s.reihe = [...o.map(x => x.f.id), ...s.weg]; s.reihe.push(...FOTOS.map(f => f.id).filter(i => !s.reihe.includes(i))); s.layout = 'frei'; s.sort = 'eigen';
+  s.reihe = [...o.map(x => x.f.id), ...s.weg]; s.reihe.push(...[...FOTOS, ...KORB.map(k => k.foto)].map(f => f.id).filter(i => !s.reihe.includes(i))); s.layout = 'frei'; s.sort = 'eigen';
 }
 function fassen(e, f, k) {
   if (e.button) return; const griff = e.target === k._g, r = k.getBoundingClientRect();

@@ -16,14 +16,28 @@ function belegung() {
   const da = new Set(FOTOS.filter(f => passt(f)).map(f => f.art));
   return ARTEN.filter(a => da.has(a.id) && imReich(a)).flatMap(a => tafelfotos(a).map(f => { const [w, h] = mitMass(f); return { id: f.id, um: f.um, cm: mitte(a), f, a, w, h, spiegel: !!S.tafel.spiegel[f.id], zusatz: f.zusatz ? ', ' + f.zusatz : '' }; }));
 }
+// Fertige Anordnungen bleiben auf dem Gerät, am Handy dauert das Rechnen sonst bei jedem Besuch einige Sekunden
+const LEGEN = 1; // erhöhen, wenn sich anordnen.js ändert
+// Alles, was die Anordnung bestimmt, als kurze Zahl: auch Umriss und Breite der Schrift, die vor dem Laden der Schriftart noch anders ist
+const kurzwert = t => { let a = 5381, b = 52711; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); a = Math.imul(a, 33) ^ c; b = Math.imul(b, 31) + c | 0; } return (a >>> 0).toString(36) + (b >>> 0).toString(36); };
+const tafelMerk = {
+  alle() { try { const d = JSON.parse(localStorage.getItem('natur-tafel')); return d?.v === LEGEN && Array.isArray(d.l) ? d.l : []; } catch { return []; } },
+  lesen(schl) { const P = this.alle().find(x => x[0] === schl)?.[1]; if (P) gelegt.set(schl, P); return P; },
+  schreiben(schl, P) { try { localStorage.setItem('natur-tafel', JSON.stringify({ v: LEGEN, l: [[schl, P], ...this.alle().filter(x => x[0] !== schl)].slice(0, 6) })); } catch { } }
+};
 // Das Anordnen läuft nebenher, damit bei vielen Vögeln nichts stockt
 let rechner = null, offenes = null; const gescheitert = new Set();
 function legen(schl, art, l, o) {
-  const da = gelegt.get(schl); if (da) return da; if (gescheitert.has(schl)) return null;
-  if (!rechner) { rechner = new Worker('anordnen.js'); rechner.onmessage = e => { const { schl, P } = e.data; if (P) { if (gelegt.size > 60) gelegt.clear(); gelegt.set(schl, P); } else gescheitert.add(schl); if (offenes === schl) { offenes = null; if (seite === 'tafel' && !Zieht) { tafel(!voegel.size); dock(); } } }; }
+  const da = gelegt.get(schl) || tafelMerk.lesen(schl); if (da) return da; if (gescheitert.has(schl)) return null;
+  if (!rechner) { rechner = new Worker('anordnen.js'); rechner.onmessage = e => { const { schl, P } = e.data; if (P) { if (gelegt.size > 60) gelegt.clear(); gelegt.set(schl, P); tafelMerk.schreiben(schl, P); } else gescheitert.add(schl); if (offenes === schl) { offenes = null; if (seite === 'tafel' && !Zieht) { tafel(!voegel.size); dock(); } } }; }
   if (offenes !== schl) { offenes = schl; rechner.postMessage({ schl, art, l: l.map(({ id, um, w, h, cm, spiegel, schild }) => ({ id, um, w, h, cm, spiegel, schild })), o }); } return null;
 }
-let Zieht = false;
+// Von einem Tier zu seinen Bildern und zurück: die Tafel zeigt wieder, was vorher darauf stand. Wer inzwischen anders gefiltert hat, behält seine Filter
+let Zieht = false, Tafelweg = null;
+function tafelWieder() {
+  const v = Tafelweg; Tafelweg = null; if (!v || cmAn() || Object.entries(wahl).some(([k, s]) => k === 'art' ? s.size !== 1 || !s.has(v.art) : s.size)) return 0;
+  leeren(); for (const [k, l] of v.wahl) l.forEach(x => wahl[k].add(x)); Object.assign(cm, v.cm); return v.y;
+}
 function tafel(ruhig) {
   const R = $('blatt'), W = R.clientWidth; if (W < 50) return; const mob = innerWidth <= 900, l = belegung(), T = S.tafel, name = (mob ? 'h' : 'b') + (T.lage === 'reihe' ? 'r' : '') + auswahlname();
   const frei = mob ? innerHeight * 1.45 : Math.max(380, innerHeight - R.getBoundingClientRect().top - scrollY - 42), viele = l.length > 26; R.classList.toggle('ruhig', !!ruhig || !voegel.size);
@@ -32,7 +46,7 @@ function tafel(ruhig) {
   for (const v of l) v.schild = Anordnen.schild(v.a, { ...o, zusatz: v.zusatz });
   let P = T.fest[name];
   if (P) { const neue = l.filter(v => !P.v[v.id]); if (neue.length) { const fs = P.f * W / P.b; for (const v of l) v.schild = Anordnen.schild(v.a, { ...o, fs, zusatz: v.zusatz }); P = Anordnen.nachsetzen(P, l.filter(v => P.v[v.id]), neue, o); } }
-  else { P = legen(JSON.stringify([name, Math.round(W), Math.round(frei / 24), o.lat, o.cm, o.leiste, l.map(v => [v.id, v.w.toFixed(1), v.spiegel])]), T.lage === 'reihe' ? 'gereiht' : 'verteilt', l, o); R.parentNode.classList.toggle('rechnet', !P); if (!P) return; }
+  else { P = legen(JSON.stringify([name, Math.round(W), Math.round(frei / 24), o.lat, o.cm, o.leiste, kurzwert(JSON.stringify(l.map(v => [v.id, v.w.toFixed(1), v.h.toFixed(1), v.spiegel, v.um, v.schild])))]), T.lage === 'reihe' ? 'gereiht' : 'verteilt', l, o); R.parentNode.classList.toggle('rechnet', !P); if (!P) return; }
   let s = W / P.b; if (!mob) s = Math.min(s, Math.max(frei / P.h, s * .84)); const rand = (W - P.b * s) / 2, fs = P.f * s; Blatt = { s, rand, P, name };
   R.style.setProperty('--f', fs + 'px'); R.style.height = P.h * s + 'px'; const da = new Set();
   for (const v of l) {
@@ -42,7 +56,7 @@ function tafel(ruhig) {
     b.style.cssText = `left:${rand + (p[0] - v.w / 2) * s}px;top:${(p[1] - v.h / 2) * s}px;width:${v.w * s}px;height:${v.h * s}px;z-index:${1 + T.vorn.indexOf(id) + 1}`;
     t.className = 'bz ' + p[4]; t.replaceChildren(neu('span', 'nm', a.name)); t.dataset.id = id; if (T.lat) { const m = neu('em', '', a.lat); if (a.autor || v.zusatz) m.append(neu('span', '', ' ' + a.autor + v.zusatz)); t.append(m); } if (T.cm) t.append(neu('small', '', laenge(a)));
     t.style.cssText = `left:${rand + (p[0] + p[2]) * s}px;top:${(p[1] + by) * s}px;z-index:${40}`;
-    const hin = () => { if (bearbeiten) return; leeren(); wahl.art.add(a.id); geh('bilder'); }; b.onclick = hin; t.onclick = hin; b.onpointerdown = bearbeiten ? x => schieben(x, v, 'pos', b, t) : null; t.onpointerdown = bearbeiten ? x => schieben(x, v, 'bez', b, t) : null;
+    const hin = () => { if (bearbeiten) return; Tafelweg = { wahl: Object.entries(wahl).map(([k, s]) => [k, [...s]]), cm: { ...cm }, art: a.id, y: scrollY }; leeren(); wahl.art.add(a.id); geh('bilder'); }; b.onclick = hin; t.onclick = hin; b.onpointerdown = bearbeiten ? x => schieben(x, v, 'pos', b, t) : null; t.onpointerdown = bearbeiten ? x => schieben(x, v, 'bez', b, t) : null;
     b.onkeydown = bearbeiten ? x => { if (x.key === 'Enter' || x.key === ' ') { x.preventDefault(); vogelwahl = id; tafel(true); dock(); } } : null;
   }
   for (const [id, e] of voegel) if (!da.has(id)) { voegel.delete(id); for (const x of [e.b, e.t]) { x.classList.add('fort'); setTimeout(() => x.remove(), ruhig ? 0 : 260); } }

@@ -22,20 +22,22 @@ with sync_playwright() as p:
         g.reload();g.wait_for_timeout(1200)
     n=g.evaluate('FOTOS.length');ids=g.evaluate('FOTOS.slice(0,3).map(f=>f.id)');url=g.evaluate('bildG(FOTOS[0])');vorher=g.evaluate("api('zugang').then(z=>z.bytes)")
     soll('Gast sieht Bild vorher',gast.evaluate(laedt,url),True)
+    # Ausgeblendet, nicht auf der Tafel (dort sähen es Gäste trotzdem) und mit eigenem Platz: beides muss Löschen und Zurückholen überstehen
+    g.evaluate("async id=>{aendern(s=>{s.reihe=[...s.reihe.filter(x=>x!==id),id];s.weg.push(id);s.tafel.fotos[FOTO[id].art]=[]});await Speicher.senden()}",ids[0])
     # Über die Oberfläche löschen
-    g.evaluate('id=>{leeren();neuzeichnen();zeigen(id)}',ids[0]);g.wait_for_timeout(400);g.click('#aendern');g.click('#fenster .weg');g.screenshot(path=f'{Z}/korb-loeschen.png');g.click('#fenster .weg');g.wait_for_timeout(700);g.screenshot(path=f'{Z}/korb-geloescht.png')
+    g.evaluate('id=>{leeren();neuzeichnen();zeigen(id,[FOTO[id]])}',ids[0]);g.wait_for_timeout(400);g.click('#aendern');g.click('#fenster .weg');g.screenshot(path=f'{Z}/korb-loeschen.png');g.click('#fenster .weg');g.wait_for_timeout(700);g.screenshot(path=f'{Z}/korb-geloescht.png')
     for i in ids[1:]: g.evaluate("async id=>{await api('foto/'+id,{method:'DELETE'});insPapier(FOTO[id]);neuzeichnen()}",i)
     soll('nach dem Löschen',g.evaluate('[FOTOS.length,KORB.length]'),[n-3,3]);soll('Speicher zählt den Papierkorb mit',g.evaluate("api('zugang').then(z=>z.bytes)"),vorher)
     soll('Gast nach dem Löschen',gast.evaluate(laedt,url),False);soll('Gast bekommt keinen Papierkorb',gast.evaluate("api('daten').then(d=>'korb' in d)"),False);soll('Gast darf nicht zurückholen',gast.evaluate("id=>fetch('/api/papierkorb/'+id,{method:'POST'}).then(r=>r.status)",ids[0]),403)
     soll('Nachzügler ändern nichts',g.evaluate("id=>api('foto/'+id,{method:'PUT',body:JSON.stringify(KORB.find(k=>k.foto.id===id).foto)}).then(()=>200,e=>e.status)",ids[0]),409)
     soll('Freisteller-Nachzügler',g.evaluate("id=>api('bild/'+id+'/t9.png',{method:'PUT',body:new Blob(['x'])}).then(()=>200,e=>e.status)",ids[0]),409)
-    g.reload();g.wait_for_timeout(1200);soll('nach dem Neuladen',g.evaluate('[FOTOS.length,KORB.length]'),[n-3,3])
+    g.evaluate('aendern(s=>{s.abstand=11});Speicher.senden()');g.wait_for_timeout(500);g.reload();g.wait_for_timeout(1200);soll('nach dem Neuladen',g.evaluate('[FOTOS.length,KORB.length]'),[n-3,3])
     for name,b_,h,m in [('pc',1440,900,False),('handy',390,844,True)]:
         d,s=seite(b_,h,m);s.click('#k-ansicht');s.wait_for_timeout(900);s.locator('#feld .konto').last.evaluate('e=>e.scrollIntoView({block:"end"})');s.wait_for_timeout(200);s.screenshot(path=f'{Z}/sicherung-{name}-ansicht.png');s.click('text=/^Papierkorb/');s.wait_for_timeout(500);s.click('.korb .kf >> nth=0');s.click('.korb .kf >> nth=1');s.wait_for_timeout(300);s.screenshot(path=f'{Z}/korb-{name}.png');s.click('.korbf .weg');s.wait_for_timeout(100);s.evaluate("[...document.querySelectorAll('.korbf .kr .tk')].some(b=>b.scrollWidth>b.clientWidth+1)") and F.append(name+': Knopf zu eng');s.screenshot(path=f'{Z}/korb-{name}-sicher.png')
         if s.evaluate("(()=>{const f=$('fenster');return f.scrollWidth>f.clientWidth+1||document.documentElement.scrollWidth>innerWidth+1})()"): F.append(name+': zu breit')
         s.click('.korbf .sym');s.click('text=Alles sichern');s.wait_for_timeout(300);s.screenshot(path=f'{Z}/sicherung-{name}.png');d.close()
     # Eins zurückholen, eins endgültig löschen
-    g.evaluate('korbFenster()');g.click('.korb .kf >> nth=2');g.click('.korbf .ja');g.wait_for_timeout(900);soll('zurückgeholt',g.evaluate('[FOTOS.length,KORB.length]'),[n-2,2]);soll('Gast sieht es wieder',gast.evaluate(laedt,url),True)
+    g.evaluate('korbFenster()');g.click('.korb .kf >> nth=2');g.click('.korbf .ja');g.wait_for_timeout(900);soll('zurückgeholt',g.evaluate('[FOTOS.length,KORB.length]'),[n-2,2]);soll('ausgeblendet geblieben',[g.evaluate('id=>S.weg.includes(id)',ids[0]),gast.evaluate(laedt,url)],[True,False]);soll('am alten Platz',g.evaluate("S.reihe.at(-1)"),ids[0]);g.evaluate("id=>{aendern(s=>{s.weg=s.weg.filter(x=>x!==id);delete s.tafel.fotos[FOTO[id].art]});return Speicher.senden()}",ids[0]);g.wait_for_timeout(300);soll('Gast sieht es wieder',gast.evaluate(laedt,url),True)
     soll('Bild und Angaben heil',g.evaluate("async id=>{const f=(await api('daten')).fotos.find(f=>f.id===id);return (await Promise.all(['g','k','t'].filter(k=>f[k]).map(k=>fetch('/bild/'+id+'/'+f[k]).then(r=>r.status)))).every(s=>s===200)}",ids[0]),True)
     weg=g.evaluate('bildG(KORB[0].foto)');g.click('.korb .kf >> nth=0');g.click('.korbf .weg');g.click('.korbf .weg');g.wait_for_timeout(900);soll('endgültig weg',[g.evaluate('KORB.length'),g.evaluate(status,weg)],[1,404])
     # Dieselbe Datei noch einmal hochladen, während sie im Papierkorb liegt
