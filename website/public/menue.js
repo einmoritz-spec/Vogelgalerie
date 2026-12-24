@@ -22,10 +22,10 @@ function leiste() {
   l.push(sym('k-ansicht', I.ansicht, 'Ansicht', offen === 'ansicht', b => auf('ansicht', b))); if (besitzer()) l.push(sym('k-edit', I.stift, 'Bearbeiten', bearbeiten, () => umschalten()), sym('k-plus', I.plus, 'Bilder hochladen', false, () => hochladenAuf())); $('werkz').replaceChildren(...l);
 }
 function auf(k, b) {
-  if (offen === k) return schliess(); schliess(false); offen = k; suche = ''; aufgeklappt = new Set(); const d = neu('div'); d.id = 'dunkel'; d.onclick = () => schliess(); if (k === 'ansicht') d.className = 'klar'; document.body.append(d);
+  if (offen === k) return schliess(); schliess(false); offen = k; suche = ''; aufgeklappt = new Set(); const d = neu('div'); d.id = 'dunkel'; d.onclick = () => schliess(); if (k === 'ansicht') d.className = 'klar'; if (k !== 'buehne') document.body.append(d);
   const r = b.getBoundingClientRect(), f = $('feld'); f.hidden = false; f.className = k; f.style.top = r.bottom + 8 + 'px'; f.style.right = Math.max(12, document.documentElement.clientWidth - r.right) + 'px'; f.style.left = 'auto'; leiste(); inhalt(); f.scrollTop = 0; if (k === 'art' && matchMedia('(hover:hover)').matches) f.querySelector('input').focus();
 }
-function schliess(malen = true) { offen = null; $('feld').hidden = true; $('dunkel')?.remove(); if (malen) leiste(); }
+function schliess(malen = true) { const b = offen === 'buehne'; offen = null; if (b) buehne(); $('feld').hidden = true; $('dunkel')?.remove(); if (malen) leiste(); }
 
 // ---------- Bausteine ----------
 function option(k, v) { const n = anzahl(k, v), an = wahl[k].has(v), b = haken(k === 'zeit' ? MONATE[+v.split('-')[1]] : ftext[k](v), an, () => { an ? wahl[k].delete(v) : wahl[k].add(v); neuzeichnen(); }, n); b.disabled = !n && !an; return b; }
@@ -84,6 +84,7 @@ function inhalt() {
       teile.push(schieber('Größe', -2, 2, 1, S.gross, v => gleit(s => { s.gross = v; })), schieber('Abstand', 0, 40, 1, S.abstand, v => gleit(s => { s.abstand = v; }), v => v), schieber('Ecken', 0, 24, 1, S.ecken, v => gleit(s => { s.ecken = v; }), v => v));
     }
   }
+  if (offen === 'ansicht' && besitzer() && seite === 'bilder') { const b = neu('button', 'kzeile'); b.append(neu('span', '', 'Bühne auf der Startseite'), neu('span', 'z', S.buehne.an ? 'An' : 'Aus')); b.insertAdjacentHTML('beforeend', I.rechts); b.onclick = buehneAuf; teile.push(b); }
   if (offen === 'ansicht') teile.push(...kontoTeile());
   f.replaceChildren(...teile); fertigText(); f.scrollTop = hoch; if (fokus) f.querySelector('#suchfeld')?.focus();
 }
@@ -101,6 +102,7 @@ function dock() {
       if (zuschneiden) { const z = neu('div', 'dz zoom'); z.addEventListener('pointerdown', e => { if (e.target.type === 'range') Verlauf.push(merk()); }); z.append(schieber('Zoom', 1, 4, .05, klemm(zoomwert(f.id), 1, 4), v => zoomen(f.id, v)), tk('', 'Automatisch', () => aendern(s => { delete s.schnitt[f.id]; }))); d.replaceChildren(z1, z, z2); fuss(); document.body.classList.add('schneidet'); return; }
     } else if (S.weg.length) z1.append(streifen('Ausgeblendet', S.weg.map(id => ({ id, bild: bildK(FOTO[id]), name: ART[FOTO[id].art].name, tu: () => aendern(s => { s.weg = s.weg.filter(x => x !== id); }) }))));
     else z1.append(neu('p', '', 'Kachel ziehen oder antippen'));
+    if (!gewaehlt) z1.append(tk(I.vorn, 'Bühne', buehneAuf));
   } else {
     const f = FOTO[vogelwahl], a = f && ART[f.art];
     if (a && voegel.has(f.id)) {

@@ -47,9 +47,11 @@ const GRUND = {
   kat: RAUM.map(([id, name]) => ({ id, name, g: {}, a: {}, f: {} })),
   // fotos = gewählte Fotos je Art (ohne Eintrag: das vorgeschlagene, leer: nicht auf der Tafel), fest = von Hand gelegte Tafeln je Auswahl
   tafel: { fotos: {}, spiegel: {}, vorn: [], fest: {}, lage: 'frei', lat: true, cm: true, leiste: true },
+  // Bühne oben auf der Startseite, siehe buehne.js
+  buehne: { an: false, art: 'galerie', auto: true, fotos: [], punkt: {}, hoehe: 'mittel', rand: false, titel: '', text: '', namen: true, weiter: false, doppelt: true },
   plakate: []
 };
-const ergaenzt = s => { if ((s.v || 1) < 2) { s = { ...s, v: 2 }; delete s.tafel; } const n = { ...kopie(GRUND), ...s }; n.ut = { ...GRUND.ut, ...(s.ut || {}) }; n.tafel = { ...kopie(GRUND.tafel), ...(s.tafel || {}) }; n.reihe = [...GRUND.reihe.filter(i => !n.reihe.includes(i)), ...n.reihe.filter(i => FOTO[i])]; for (const c of n.kat) for (const i in c.f) if (!FOTO[i]) delete c.f[i]; return n; };
+const ergaenzt = s => { if ((s.v || 1) < 2) { s = { ...s, v: 2 }; delete s.tafel; } const n = { ...kopie(GRUND), ...s }; n.ut = { ...GRUND.ut, ...(s.ut || {}) }; n.tafel = { ...kopie(GRUND.tafel), ...(s.tafel || {}) }; n.buehne = { ...kopie(GRUND.buehne), ...(s.buehne || {}) }; n.reihe = [...GRUND.reihe.filter(i => !n.reihe.includes(i)), ...n.reihe.filter(i => FOTO[i])]; for (const c of n.kat) for (const i in c.f) if (!FOTO[i]) delete c.f[i]; return n; };
 let S = kopie(GRUND);
 const Verlauf = [], TEIL_S = ['reihe', 'groesse', 'schnitt', 'weg', 'layout', 'sort', 'gruppe', 'tafel'];
 const merk = () => JSON.stringify(Object.fromEntries(TEIL_S.map(k => [k, S[k]])));
