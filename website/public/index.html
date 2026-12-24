@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Moritz Müller</title>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#1a1a19">
 <link rel="icon" href="symbol.svg" type="image/svg+xml">
@@ -22,14 +22,15 @@
 <link rel="stylesheet" href="blick.css">
 <link rel="stylesheet" href="abgleich.css">
 <link rel="stylesheet" href="artseite.css">
+<link rel="stylesheet" href="handy.css">
 </head>
 <body data-seite="bilder">
 <header id="kopf">
   <button class="name" id="heim">Moritz Müller</button>
   <nav aria-label="Ansicht">
-    <button data-geh="bilder">Bilder</button>
-    <button data-geh="tafel">Echte Größe</button>
-    <button data-geh="plakat" class="nurmein">Plakate</button>
+    <button data-geh="bilder"><svg viewBox="0 0 24 24" class="navb" aria-hidden="true"><path d="M4 4h9v16H4zM16 4h4v7h-4zM16 14h4v6h-4z"/></svg>Bilder</button>
+    <button data-geh="tafel"><svg viewBox="0 0 24 24" class="navb" aria-hidden="true"><path d="M2.5 8h19v8h-19zM6.5 8v3M10.2 8v4.5M13.9 8v3M17.6 8v4.5"/></svg>Echte Größe</button>
+    <button data-geh="plakat" class="nurmein"><svg viewBox="0 0 24 24" class="navb" aria-hidden="true"><path d="M5 3h14v18H5zM8.5 6.5h7v7h-7zM8.5 17h7"/></svg>Plakate</button>
   </nav>
   <div class="werkz" id="werkz"></div>
 </header>
@@ -97,6 +98,7 @@
 <script src="artseite.js"></script>
 <script src="ordner.js"></script>
 <script src="seite.js"></script>
+<script src="handy.js"></script>
 <script src="start.js"></script>
 </body>
 </html>

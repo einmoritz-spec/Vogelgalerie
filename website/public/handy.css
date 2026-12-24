@@ -1,0 +1,75 @@
+/* Handy und kleines Tablet: Kopf in einer Zeile, Ansichten unten am Daumen, Felder als Blatt von unten.
+   Wird zuletzt geladen. --leiste = Höhe der Leiste unten samt Rand des Geräts, damit nichts darunter verschwindet */
+.navb{display:none}
+/* „#bilder“ in der Adresse ließ den Browser zur Wand springen, die Bereiche lagen dann unter dem Kopf */
+#bilder{scroll-margin-top:500vh}
+/* Auf dem hellen Papier ist --grund durchsichtig, der Schalter hatte dort keinen Knopf */
+.schalt[aria-checked=true] i::after{background:var(--feld)}
+@media(max-width:900px){
+ :root{--kopf:56px;--unten:env(safe-area-inset-bottom,0px);--leiste:calc(60px + var(--unten));--ruck:.28s cubic-bezier(.2,.8,.2,1)}
+ body:not(.mein):has([data-geh=tafel][hidden]),body.edit{--leiste:var(--unten)}
+ *{-webkit-tap-highlight-color:#0000}
+ main{padding-bottom:calc(28px + var(--leiste))}
+
+ /* Kopf: gleitet beim Herunterscrollen weg. Verschoben werden die Teile, nicht der Kopf, sonst wandert die Leiste unten mit */
+ #kopf{flex-wrap:nowrap;align-content:normal;gap:8px;padding:0 12px;background:none;pointer-events:none}#kopf>*{pointer-events:auto}
+ #kopf::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--grund)}
+ #kopf::before,.name,.werkz{transition:translate var(--ruck),background .3s}.handyweg :is(#kopf::before,.name,.werkz),.handyweg #kopf::before{translate:0 calc(-1*var(--kopf) - 4px)}
+ .name{flex:none;height:48px;font-size:min(26px,6.7vw)}.werkz{flex:none;margin-right:-10px}.werkz .sym{border-radius:22px}
+
+ /* Ansichten unten */
+ nav{position:fixed;z-index:1;left:0;right:0;bottom:0;width:auto;height:var(--leiste);gap:0;justify-content:center;padding:0 6px var(--unten);background:var(--grund);box-shadow:0 -1px #8883;transition:translate var(--ruck),background .3s}
+ nav button{flex:1 1 0;max-width:180px;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;line-height:16px;text-decoration:none}
+ .navb{display:block;box-sizing:content-box;width:22px;height:22px;padding:3px 17px;border-radius:14px;transition:background .2s}nav [aria-current] .navb{background:var(--hauch)}
+ .handyweg nav,.edit nav{translate:0 100%}.edit nav{visibility:hidden}
+ body:not(.mein):has([data-geh=tafel][hidden]) nav{display:none}
+ [data-thema=hell] body[data-seite=tafel] nav{background:#ecdfc6}
+
+ /* Bereiche: bleiben unter dem Kopf stehen */
+ #reiche{gap:0 20px;padding:0 12px;height:48px;align-items:center;font-size:22px;background:var(--grund);overscroll-behavior-x:contain}#reiche button{flex:none;height:44px;padding:0}
+ #reiche::after{content:"";flex:none;position:sticky;right:-12px;width:34px;height:100%;margin-left:-22px;background:linear-gradient(90deg,#0000,var(--grund));pointer-events:none}[data-thema=hell] body[data-seite=tafel] #reiche::after{display:none}
+ body[data-seite=bilder] #reiche{position:sticky;top:var(--kopf);z-index:19;transition:translate var(--ruck),background .3s}.handyweg #reiche.klebt{translate:0 calc(-100% - var(--kopf) - 4px)}
+ body[data-seite=tafel] #reiche{margin-bottom:6px}
+ #titel{padding:6px 12px 16px}#artseite{padding:0 12px}
+ #buehne.h-hoch{--h:calc(100svh - var(--kopf) - var(--leiste))}
+
+ /* Felder von unten: Griff zum Herunterziehen */
+ #feld{overscroll-behavior:contain;animation:handyauf .3s cubic-bezier(.2,.8,.2,1)}
+ #feld,#feld.ansicht,#feld.sort,#feld.voegel,#feld.buehne,#feld:is(.p-wahl,.p-titelbild,.p-papier,.p-meine){border-radius:18px 18px 0 0;padding-top:0;box-shadow:0 -12px 50px -10px #000a,0 0 0 1px #8882}
+ #feld::before{content:"";display:block;flex:none;position:sticky;top:0;z-index:3;height:22px;margin:0 -10px;background:linear-gradient(var(--leise),var(--leise)) 50% 9px/36px 4px no-repeat var(--feld)}
+ #feld .suche{top:22px;margin-top:0;padding-top:2px}
+ #feld.ansicht{padding-bottom:calc(22px + var(--unten))}#feld.ansicht h3:first-child{padding-top:2px}
+ #feld:is(.p-papier,.p-meine){padding-bottom:calc(22px + var(--unten))}
+ #feld .wfuss{padding-bottom:calc(12px + var(--unten))}#fertig{padding-bottom:calc(14px + var(--unten))}
+ .gr,.op{min-height:48px}.pfeil{height:48px}#dunkel:not(.klar){animation:handyein .25s}
+ .reihe button{min-height:42px}.chip{height:40px;padding:0 15px;border-radius:20px}
+ #dock{border-radius:18px 18px 0 0;padding-bottom:calc(12px + var(--unten));animation:handyauf .3s cubic-bezier(.2,.8,.2,1)}
+
+ /* Fenster ebenso */
+ #fenster:not(.kat){width:100vw;max-width:none;max-height:calc(100dvh - 28px);margin:auto 0 0;border-radius:18px 18px 0 0;padding:24px 16px calc(16px + var(--unten))}
+ #fenster[open],#zwist[open]{animation:handyauf .3s cubic-bezier(.2,.8,.2,1)}#fenster.kat:not(.eine){border-radius:18px 18px 0 0}
+ #fenster.hoch .kr{bottom:calc(-16px - var(--unten));margin-bottom:calc(-16px - var(--unten));padding-bottom:calc(16px + var(--unten))}
+ #fenster .kr .ja{justify-content:center;min-width:112px}
+
+ /* Meldungen über der Leiste */
+ #melde{bottom:calc(var(--leiste) + 14px)}#lauf{left:12px;bottom:calc(var(--leiste) + 12px)}
+
+ /* Plakate: nur der Platz für die Leiste, sonst unverändert */
+ #pfuss{bottom:var(--leiste);padding-bottom:10px}#pwerk{bottom:var(--leiste);padding-bottom:10px}#pfelder{padding-bottom:calc(84px + var(--leiste))}body[data-seite=plakat] main{padding-bottom:0}
+
+ /* Großansicht */
+ #schau{--oben:env(safe-area-inset-top,0px)}#schau>button,#schau>div#herz{top:calc(6px + var(--oben))}#zu{right:6px}#aendern{right:62px}#herz{right:62px}div#herz{right:122px}
+ #band figure{padding:calc(62px + var(--oben)) 0 calc(112px + var(--unten))}#band figure.mitg{padding-bottom:calc(200px + var(--unten))}
+ #text{left:16px;right:16px;bottom:calc(20px + var(--unten))}#text b{font-size:29px}#text i{font-size:18px}
+ #handyzahl{position:absolute;left:16px;top:calc(6px + var(--oben));height:56px;display:flex;align-items:center;font-size:15px;font-variant-numeric:tabular-nums;opacity:.75;pointer-events:none;transition:opacity .25s}#schau:is(.pur,.nah) #handyzahl{opacity:0}
+ #schau.handyzug{background:rgb(12 12 11/var(--deck,1))}[data-thema=hell] #schau.handyzug{background:rgb(255 255 255/var(--deck,1))}#schau.handyzug :is(#text,#handyzahl,#zu,#aendern,#herz){opacity:0;transition:none}
+ #schau:not([hidden]){animation:handyein .18s}
+}
+@media(min-width:901px){#handyzahl{display:none}}
+/* Ab 700 px hat die Wand 24 px Rand, Kopf und Bereiche stehen damit bündig */
+@media(min-width:700px) and (max-width:900px){#kopf,#reiche,#artseite,#titel{padding-left:24px;padding-right:24px}}
+/* Handy quer: wenig Höhe, also flachere Leisten */
+@media(max-width:900px) and (max-height:480px){:root{--kopf:48px;--leiste:calc(44px + var(--unten))}nav button{flex-direction:row;height:44px;gap:4px;font-size:13px}.navb{padding:3px 9px}#feld,#feld.ansicht{max-height:calc(100dvh - 20px)}
+ #band figure{padding:0}#text{text-shadow:0 0 6px #000a}[data-thema=hell] #text{text-shadow:0 0 6px #fffa}}
+@media(hover:none){.ablage span{display:none}.bild,.kf,.tk,.sym,nav button,#reiche button,.chip{transition:opacity .15s}:is(.tk,.sym,.chip,nav button,#reiche button,.kzeile,.gr,.op):not(:disabled):active{opacity:.55}}
+@keyframes handyauf{from{translate:0 100%}}@keyframes handyein{from{opacity:0}}

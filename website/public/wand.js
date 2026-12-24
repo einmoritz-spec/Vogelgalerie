@@ -18,7 +18,7 @@ const utAn = () => S.ut.an && (!nameOben && (S.ut.name || S.ut.lat) || S.ut.ort 
 function rahmen(B) {
   const mob = B < 700, ut = utAn() && S.ut.lage === 'unter' ? (mob ? 27 : 32) + (zweizeilig ? 17 : 0) : 0, g = mob ? Math.round(S.abstand * .6) : S.abstand;
   const C = (mob ? [4, 3, 2, 1, 1] : B < 2000 ? [8, 6, 4, 3, 2] : [10, 8, 6, 4, 3])[S.gross + 2];
-  return { mob, ut, g, C, rand: ut || g >= (mob ? 5 : 8) ? Math.max(g, mob ? 10 : 24) : 0 };
+  return { mob, ut, g, C, rand: ut || g >= (mob ? 5 : 8) ? Math.max(g, mob ? 12 : 24) : 0 };
 }
 // Mosaik: G = groß über zwei Spalten, H = Hochformat, Q = zwei Querformate übereinander. Jede Reihe geht genau auf.
 const REIHEN = {};
