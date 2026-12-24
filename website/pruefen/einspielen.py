@@ -38,7 +38,7 @@ with sync_playwright() as p:
     d,h=seite(390,844,True);auf(h);lade(h,[f'{Z}/ganz.zip']);h.click('#fenster .schalt');h.wait_for_timeout(200);h.screenshot(path=f'{Z}/einspielen-handy.png');h.click('#fenster .ja');h.wait_for_timeout(200);soll('Nachfrage',h.inner_text('#fenster .ja'),'Wirklich zurücksetzen?');h.screenshot(path=f'{Z}/einspielen-handy-sicher.png');h.click('#fenster .ja');h.wait_for_timeout(3000)
     soll('alles wie gesichert',h.evaluate(lies),alt);h.reload();h.wait_for_timeout(1200);soll('Stand wie gesichert',h.evaluate('S.buehne.titel'),'Vorher')
     # Alles weg, dann aus der Sicherung neu aufgebaut
-    h.evaluate("(async()=>{for(const f of [...FOTOS]){await api('foto/'+f.id,{method:'DELETE'});await api('papierkorb/'+f.id,{method:'DELETE'})}await api('stand',{method:'PUT',body:'{}'})})()");h.wait_for_timeout(1500);h.reload();h.wait_for_timeout(1200);soll('leer',h.evaluate('FOTOS.length'),0)
+    h.evaluate("(async()=>{for(const f of [...FOTOS]){await api('foto/'+f.id,{method:'DELETE'});await api('papierkorb/'+f.id,{method:'DELETE'})}await api('stand?nr='+Speicher.nr,{method:'PUT',body:'{}'})})()");h.wait_for_timeout(1500);h.reload();h.wait_for_timeout(1200);soll('leer',h.evaluate('FOTOS.length'),0)
     auf(h);lade(h,T);h.click('#fenster .ja');h.wait_for_timeout(4000);print('  ',h.inner_text('#fenster .sinfo'));soll('neu aufgebaut',h.evaluate(lies),alt);soll('mit Stand',h.evaluate('S.buehne.titel'),'Vorher')
     h.evaluate("$('fenster').close()");h.evaluate("()=>{S.buehne.titel='';S.qualitaet='standard';Speicher.merken()}");h.wait_for_timeout(1000);d.close()
     # Fehlende Arten nacheinander

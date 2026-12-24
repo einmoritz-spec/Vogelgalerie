@@ -83,15 +83,15 @@ async function wege(req, env, ctx) {
   if (w[0] === 'herz' && (m === 'PUT' || m === 'DELETE')) return herz(req, env, wer, kennung(w[1]), m === 'PUT');
   nurB();
   if (w[0] === 'herzen' && m === 'POST') { const { an } = JSON.parse(await text(req, 100)); if (typeof an !== 'boolean') throw new Halt(400, 'Ungültig.'); await setze(env, { herzen: an ? 1 : 0 }); return json({ an }); }
-  if (w[0] === 'stand' && m === 'PUT') { const t = await text(req, 900000); JSON.parse(t); await setze(env, { stand: t }); gezeigt.clear(); return json({ ok: 1 }); }
-  if (w[0] === 'foto' && m === 'PUT') { const id = kennung(w[1]), t = await text(req, 30000), d = JSON.parse(t); if (d.id !== id || !d.art) throw new Halt(400, 'Angaben fehlen.'); await tabellen(env); const r = await env.DB.prepare('INSERT INTO fotos (id, daten, angelegt) SELECT ?1, ?2, ?3 WHERE NOT EXISTS (SELECT 1 FROM papierkorb WHERE id = ?1) ON CONFLICT(id) DO UPDATE SET daten = ?2').bind(id, JSON.stringify(d), Date.now()).run(); if (!r.meta.changes) throw new Halt(409, IMKORB); gezeigt.clear(); return json({ ok: 1 }); }
+  if (w[0] === 'stand' && m === 'PUT') return standSichern(env, u.searchParams.get('nr'), await text(req, 900000));
+  if (w[0] === 'foto' && m === 'PUT') return eintragSichern(env, 'fotos', kennung(w[1]), await text(req, 60000), 30000);
   if (w[0] === 'foto' && m === 'DELETE') { await umziehen(env, kennung(w[1]), 'fotos', 'papierkorb'); return json({ ok: 1 }); }
   if (w[0] === 'papierkorb' && m === 'POST') { await umziehen(env, kennung(w[1]), 'papierkorb', 'fotos'); return json({ ok: 1 }); }
   if (w[0] === 'papierkorb' && m === 'DELETE') { await tabellen(env); await vernichten(env, kennung(w[1])); return json({ ok: 1 }); }
   if (w[0] === 'geschichten' && m === 'POST') { const { an } = JSON.parse(await text(req, 100)); if (typeof an !== 'boolean') throw new Halt(400, 'Ungültig.'); await setze(env, { geschichten: an ? 1 : 0 }); return json({ an }); }
   if (w[0] === 'gesichert' && m === 'POST') { const gesichert = Date.now(); await setze(env, { gesichert }); return json({ gesichert }); }
   if (w[0] === 'bild' && m === 'PUT') return ablegen(req, env, kennung(w[1]), w[2]);
-  if (w[0] === 'art' && m === 'PUT') { const id = kennung(w[1]), t = await text(req, 4000), d = JSON.parse(t); if (d.id !== id) throw new Halt(400, 'Angaben fehlen.'); await tabellen(env); await env.DB.prepare('INSERT INTO arten (id, daten) VALUES (?1, ?2) ON CONFLICT(id) DO UPDATE SET daten = ?2').bind(id, JSON.stringify(d)).run(); return json({ ok: 1 }); }
+  if (w[0] === 'art' && m === 'PUT') return eintragSichern(env, 'arten', kennung(w[1]), await text(req, 8000), 4000);
   if (w[0] === 'frei' && m === 'POST') return freistellen(req, env);
   if (w[0] === 'holen' && m === 'GET') return holen(u.searchParams.get('u'));
   if (w[0] === 'groesse' && m === 'GET') return json(await groesse(u.searchParams));
@@ -121,6 +121,26 @@ const kennung = s => { if (!/^[a-z0-9_]{2,60}$/.test(s || '')) throw new Halt(40
 const text = async (req, max) => { const t = await req.text(); if (t.length > max) throw new Halt(413, 'Zu groß.'); return t; };
 const wert = async (env, n) => { await tabellen(env); return (await env.DB.prepare('SELECT wert FROM werte WHERE name = ?1').bind(n).first())?.wert; };
 
+// ---------- Sichern ohne Überschreiben ----------
+// Mehrere Geräte können gleichzeitig offen sein. Angenommen wird nur, was auf dem neuesten Stand aufbaut, sonst kommt 409 mit dem jetzigen Inhalt und abgleich.js führt zusammen
+const VERALTET = 'Die Seite wurde erneuert. Bitte neu laden.';
+async function standSichern(env, nr, t) {
+  JSON.parse(t); await tabellen(env); const n = /^\d{1,12}$/.test(nr || '') ? +nr : -1, passt = "WHERE COALESCE((SELECT CAST(wert AS INTEGER) FROM werte WHERE name = 'stand_nr'), 0) = ?2 ON CONFLICT(name) DO UPDATE SET wert = excluded.wert";
+  const [r] = await env.DB.batch([env.DB.prepare(`INSERT INTO werte (name, wert) SELECT 'stand', ?1 ${passt}`).bind(t, n), env.DB.prepare(`INSERT INTO werte (name, wert) SELECT 'stand_nr', ?1 ${passt}`).bind(String(n + 1), n)]); if (r.meta.changes) { gezeigt.clear(); return json({ nr: n + 1 }); }
+  if (n < 0) throw new Halt(409, VERALTET); const z = Object.fromEntries((await env.DB.prepare("SELECT name, wert FROM werte WHERE name IN ('stand','stand_nr')").all()).results.map(r => [r.name, r.wert])); return json(`{"fehler":"Ein anderes Gerät war schneller.","nr":${+(z.stand_nr || 0)},"stand":${z.stand || '{}'}}`, 409);
+}
+async function eintragSichern(env, tab, id, t, max) {
+  const d = JSON.parse(t), alt = !d.neu, x = d.neu || d, neu = JSON.stringify(x), basis = d.basis ? JSON.stringify(d.basis) : '', foto = tab === 'fotos'; if (x.id !== id || foto && !x.art) throw new Halt(400, 'Angaben fehlen.'); if (neu.length > max) throw new Halt(413, 'Zu groß.'); await tabellen(env);
+  for (let i = 0; i < 4; i++) {
+    const da = await env.DB.prepare(`SELECT daten FROM ${tab} WHERE id = ?1`).bind(id).first(); let r;
+    if (!da) { r = await (foto ? env.DB.prepare('INSERT INTO fotos (id, daten, angelegt) SELECT ?1, ?2, ?3 WHERE NOT EXISTS (SELECT 1 FROM papierkorb WHERE id = ?1) ON CONFLICT(id) DO NOTHING').bind(id, neu, Date.now()) : env.DB.prepare('INSERT INTO arten (id, daten) VALUES (?1, ?2) ON CONFLICT(id) DO NOTHING').bind(id, neu)).run(); if (!r.meta.changes && foto && await env.DB.prepare('SELECT 1 FROM papierkorb WHERE id = ?1').bind(id).first()) throw new Halt(409, IMKORB); }
+    else {
+      const jetzt = da.daten && JSON.stringify(JSON.parse(da.daten)); if (jetzt && jetzt !== neu && jetzt !== basis) { if (alt) throw new Halt(409, VERALTET); return json(`{"fehler":"Ein anderes Gerät war schneller.","jetzt":${jetzt}}`, 409); }
+      r = await env.DB.prepare(`UPDATE ${tab} SET daten = ?2 WHERE id = ?1 AND daten = ?3`).bind(id, neu, da.daten).run();
+    } if (r.meta.changes) { gezeigt.clear(); return json({ ok: 1 }); }
+  } throw new Halt(409, 'Gerade wird viel geändert. Bitte noch einmal.');
+}
+
 // ---------- Papierkorb ----------
 const KORB_TAGE = 30, IMKORB = 'Das Bild liegt im Papierkorb.';
 async function umziehen(env, id, von, nach) {
@@ -145,9 +165,10 @@ const GASTDATEN = "CASE WHEN EXISTS (SELECT 1 FROM werte WHERE name = 'geschicht
 // Gäste mit einem Link für eine Auswahl bekommen nur diese Fotos, deren Arten und den passenden Teil des Standes
 async function daten(env, wer, ctx) {
   const b = wer.rolle === 'b'; if (wer.auswahl) return json({ rolle: 'g', ...await ausschnitt(env, wer) });
-  await tabellen(env); const [f, a, s, k, g] = await env.DB.batch([env.DB.prepare(`SELECT ${b ? 'daten' : GASTDATEN} FROM fotos WHERE daten != '' ORDER BY angelegt DESC, id`), env.DB.prepare('SELECT daten FROM arten'), env.DB.prepare("SELECT wert FROM werte WHERE name = 'stand'"), ...(b ? [env.DB.prepare("SELECT daten, weg FROM papierkorb WHERE daten != '' ORDER BY weg DESC"), env.DB.prepare("SELECT wert FROM werte WHERE name = 'geschichten'")] : [])]);
+  await tabellen(env); const [f, a, s, k, g] = await env.DB.batch([env.DB.prepare(`SELECT ${b ? 'daten' : GASTDATEN} FROM fotos WHERE daten != '' ORDER BY angelegt DESC, id`), env.DB.prepare('SELECT daten FROM arten'), env.DB.prepare("SELECT name, wert FROM werte WHERE name IN ('stand','stand_nr')"), ...(b ? [env.DB.prepare("SELECT daten, weg FROM papierkorb WHERE daten != '' ORDER BY weg DESC"), env.DB.prepare("SELECT wert FROM werte WHERE name = 'geschichten'")] : [])]);
   if (b) ctx.waitUntil(aufraeumen(env).catch(e => console.error('Aufräumen', e.message)));
-  return json(`{"rolle":"${b ? 'b' : 'g'}",${b || wer.link ? '' : '"code":true,'}"stand":${s.results[0]?.wert || 'null'},"arten":[${a.results.map(r => r.daten).join(',')}],"fotos":[${f.results.map(r => r.daten).join(',')}]${k ? `,"korb":[${k.results.map(r => `{"weg":${r.weg},"foto":${r.daten}}`).join(',')}],"geschichten":${g.results[0]?.wert === '1'}` : ''}}`);
+  const z = Object.fromEntries(s.results.map(r => [r.name, r.wert]));
+  return json(`{"rolle":"${b ? 'b' : 'g'}",${b || wer.link ? '' : '"code":true,'}"nr":${+(z.stand_nr || 0)},"stand":${z.stand || 'null'},"arten":[${a.results.map(r => r.daten).join(',')}],"fotos":[${f.results.map(r => r.daten).join(',')}]${k ? `,"korb":[${k.results.map(r => `{"weg":${r.weg},"foto":${r.daten}}`).join(',')}],"geschichten":${g.results[0]?.wert === '1'}` : ''}}`);
 }
 
 // ---------- Auswahl eines Links ----------

@@ -26,6 +26,7 @@ python3 website/pruefen/herzen.py      # Herzen von Gästen (nach seite.py)
 python3 website/pruefen/grossansicht.py # Großansicht: Zurück, Zoom, kein Original für Gäste (nach seite.py)
 python3 website/pruefen/buehne.py      # Bühne auf der Startseite (nach seite.py)
 python3 website/pruefen/geschichten.py  # Geschichten zu Bildern (nach seite.py)
+python3 website/pruefen/abgleich.py    # PC und Handy gleichzeitig (nach seite.py)
 python3 website/pruefen/auswahl.py     # Links für eine Auswahl (nach buehne.py)
 node website/pruefen/groesse.mjs; node website/pruefen/lebensraum.mjs; node website/pruefen/auswahl.mjs
 ```
@@ -55,7 +56,7 @@ Dauer 40 bis 90 Sekunden, Stand unter `/builds/workers/{tag}/builds` (`build_out
 Schlicht, professionell, dunkel als Vorgabe und umstellbar. Fotos stehen im Vordergrund, Bedienung ohne Erklärtexte. „Echte Größe“ und Plakate sehen aus wie alte Bestimmungstafeln (Old Standard, Papier, feiner Rahmen). Größen müssen fachlich stimmen, Quelle ist das Artenverzeichnis, nie geschätzt. Alles gilt für Vögel, Insekten, Pflanzen und den Rest gleichermaßen. Lange Listen haben Suche und zuklappbare Gruppen.
 
 ## Code
-Reines JavaScript ohne Bibliotheken und Bauschritt, deutsche Namen. CSP: nur eigene Dateien, kein `eval`, keine fremden Adressen. Änderungen am Stand laufen über `stand.js`, Schreiben darf nur der Besitzer (`worker.js` prüft das), einzige Ausnahme sind die Herzen von Gästen. Neue Bilder sehen Gäste genauso, Bearbeiten-Knöpfe nie. Plakate sind nur für den Besitzer. Eine Änderung am Aussehen eines Plakats gehört in `vorlagen.js`, dann stimmen Vorschau, kleine Vorschaubilder und PDF von selbst überein.
+Reines JavaScript ohne Bibliotheken und Bauschritt, deutsche Namen. CSP: nur eigene Dateien, kein `eval`, keine fremden Adressen. Änderungen am Stand laufen über `stand.js`, gesichert wird nur über `Speicher.merken()`, `fotoSichern` und `artSichern` (`abgleich.js` gleicht dabei mit anderen Geräten ab), nie mit eigenem PUT. Schreiben darf nur der Besitzer (`worker.js` prüft das), einzige Ausnahme sind die Herzen von Gästen. Neue Bilder sehen Gäste genauso, Bearbeiten-Knöpfe nie. Plakate sind nur für den Besitzer. Eine Änderung am Aussehen eines Plakats gehört in `vorlagen.js`, dann stimmen Vorschau, kleine Vorschaubilder und PDF von selbst überein.
 
 ## Offen
 - Von Pixieset fehlen noch: Buntspecht-Nachwuchs, Plothen, Taunus, beide Erfurt-Galerien, einzelne Texel-Bilder. Er lädt sie selbst hoch.

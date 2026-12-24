@@ -51,4 +51,5 @@ with sync_playwright() as p:
     code=h.evaluate("api('zugang').then(z=>z.code)");cg,q=seite(390,844,True,None);q.evaluate("code=>fetch('/api/anmelden',{method:'POST',body:JSON.stringify({code})})",code);q.goto(U);q.wait_for_timeout(1500);s(q,'handy-gast')
     ok('Gast sieht die Bühne',q.evaluate("!besitzer()&&document.querySelectorAll('#buehne .bk').length===6&&document.querySelector('#buehne img').naturalWidth>0"));q.click('#k-ansicht');ok('Gast kann sie nicht ändern',q.locator('text=Bühne auf der Startseite').count()==0)
     q.keyboard.press('Escape');q.evaluate("document.querySelector('.bband').scrollBy({left:390,behavior:'instant'})");q.wait_for_timeout(400);ok('Wischen zählt mit',q.evaluate('Buehne.i')==1);q.click('#buehne .bk >> nth=1');ok('Gast öffnet groß',q.evaluate("!$('schau').hidden"))
+    g.reload();g.wait_for_timeout(1200) # das Handy hat inzwischen geändert, sonst käme die Frage aus abgleich.js
     g.evaluate("S.buehne=kopie(GRUND.buehne);Speicher.senden()");g.wait_for_timeout(500);b.close();print('Fehler:',F or 'keine');sys.exit(bool(F))

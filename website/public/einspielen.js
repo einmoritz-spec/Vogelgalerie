@@ -28,7 +28,7 @@ function einspielenFenster() {
   const los = async () => {
     if (ganz && FOTOS.length && !sicher) { sicher = true; return zeig(); } if (laufend) return melden('Bitte warte, bis das Hochladen fertig ist.'); laeuft = laufend = true; ja.disabled = true; extra.hidden = true; bahn.hidden = false; const wach = await navigator.wakeLock?.request('screen').catch(() => null); let n = 0, fehler = null;
     try { n = await einspielen(sich, ganz, (i, m) => { b.style.width = i / m * 100 + '%'; text.textContent = `${i} von ${fotos(m)}`; }, () => ab); } catch (e) { fehler = e; }
-    laeuft = laufend = false; wach?.release?.(); Zugang = null; try { await laden(); } catch { } neuzeichnen(); if (offen === 'ansicht') inhalt(); if (!f.isConnected) return fehler && melden(fehler.message);
+    laeuft = laufend = false; wach?.release?.(); Zugang = null; try { if (!Speicher.offen()) await laden(true); } catch { } neuzeichnen(); if (offen === 'ansicht') inhalt(); if (!f.isConnected) return fehler && melden(fehler.message);
     if (fehler) { text.textContent = `Nicht fertig: ${fehler.message} Was schon da ist, bleibt.`; try { sich = await sicherungLesen([...new Set(Object.values(sich.je).flat().map(d => d.x?.datei).filter(Boolean))]); ja.disabled = false; ja.textContent = 'Weiter'; } catch { } return; }
     text.textContent = 'Fertig. ' + (n ? `${fotos(n)} ${n === 1 ? 'ist' : 'sind'} wieder da.` : 'Angaben und Anordnung sind zurückgesetzt.'); ja.remove(); zuK.textContent = 'Schließen';
   };
@@ -37,14 +37,14 @@ function einspielenFenster() {
 async function einspielen({ a, je, neu: fehlt, korb }, ganz, zeig, ab) {
   if (Speicher.uhr) await Speicher.senden(); const m = fehlt.length + korb.length, da = new Set(laden.arten.map(x => x.id)), braucht = new Set([...fehlt, ...korb].map(f => f.art)); let fertig = 0, fehler = null; zeig(0, m);
   // Erst die Arten, sonst kennt die Seite die Fotos nicht
-  for (const x of a.arten || []) if (ganz || !da.has(x.id) && braucht.has(x.id)) await versuche(() => jpost('art/' + x.id, x, 'PUT'));
+  for (const x of a.arten || []) if (ganz || !da.has(x.id) && braucht.has(x.id)) await versuche(() => abgeglichenSichern('art', x));
   for (const f of korb) { if (ab()) return fertig; await versuche(() => api('papierkorb/' + f.id, { method: 'POST' })); zeig(++fertig, m); }
   // Ältestes zuerst, damit die Reihenfolge stimmt. Das große Bild geht voran, die Angaben kommen zuletzt: ein halbes Foto taucht nie auf
-  const l = [...fehlt].reverse(); let i = 0; const helfer = async () => { while (i < l.length && !fehler && !ab()) { const f = l[i++]; try { for (const d of [...je[f.id]].sort((x, y) => 'god'.includes(y.n[0]) - 'god'.includes(x.n[0]) || (x.n[0] === 'd') - (y.n[0] === 'd'))) { const b = new Blob([await zipHolen(d.x)]); await versuche(() => bildAblegen(f.id, d.n, b)); } await versuche(() => jpost('foto/' + f.id, f, 'PUT')); zeig(++fertig, m); } catch (e) { fehler ||= e; } } };
+  const l = [...fehlt].reverse(); let i = 0; const helfer = async () => { while (i < l.length && !fehler && !ab()) { const f = l[i++]; try { for (const d of [...je[f.id]].sort((x, y) => 'god'.includes(y.n[0]) - 'god'.includes(x.n[0]) || (x.n[0] === 'd') - (y.n[0] === 'd'))) { const b = new Blob([await zipHolen(d.x)]); await versuche(() => bildAblegen(f.id, d.n, b)); } await versuche(() => abgeglichenSichern('foto', f)); zeig(++fertig, m); } catch (e) { fehler ||= e; } } };
   await Promise.all([helfer(), helfer(), helfer()]); if (fehler) throw fehler; if (ab()) return fertig; const zurueck = [...fehlt, ...korb];
-  if (ganz) for (const f of a.fotos) { const j = FOTO[f.id]; if (j && !fehlt.includes(f)) await versuche(() => jpost('foto/' + f.id, angabenZurueck(j, f), 'PUT')); }
-  if (ganz) for (const f of korb) await versuche(() => jpost('foto/' + f.id, angabenZurueck(KORB.find(k => k.foto.id === f.id).foto, f), 'PUT'));
-  await laden(); if (a.stand) { if (ganz) S = ergaenzt(kopie(a.stand)); else for (const { id } of zurueck) standZurueck(a.stand, id); Speicher.merken(); await Speicher.senden(); } return fertig;
+  if (ganz) for (const f of a.fotos) { const j = FOTO[f.id]; if (j && !fehlt.includes(f)) await versuche(() => abgeglichenSichern('foto', angabenZurueck(j, f))); }
+  if (ganz) for (const f of korb) await versuche(() => abgeglichenSichern('foto', angabenZurueck(KORB.find(k => k.foto.id === f.id).foto, f)));
+  await laden(true); if (a.stand) { if (ganz) S = ergaenzt(kopie(a.stand)); else for (const { id } of zurueck) standZurueck(a.stand, id); Speicher.merken(); await Speicher.senden(); } return fertig;
 }
 // Wurde das Bild inzwischen durch eine bessere Datei ersetzt, bleiben Bild und Messung, nur die Angaben gehen zurück
 function angabenZurueck(j, f) {

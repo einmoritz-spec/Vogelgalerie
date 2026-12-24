@@ -51,24 +51,25 @@ const GRUND = {
   buehne: { an: false, art: 'galerie', auto: true, fotos: [], punkt: {}, hoehe: 'mittel', rand: false, titel: '', text: '', namen: true, weiter: false, doppelt: true },
   plakate: []
 };
-const ergaenzt = s => { if ((s.v || 1) < 2) { s = { ...s, v: 2 }; delete s.tafel; } const n = { ...kopie(GRUND), ...s }; n.ut = { ...GRUND.ut, ...(s.ut || {}) }; n.tafel = { ...kopie(GRUND.tafel), ...(s.tafel || {}) }; n.buehne = { ...kopie(GRUND.buehne), ...(s.buehne || {}) }; n.reihe = [...GRUND.reihe.filter(i => !n.reihe.includes(i)), ...n.reihe.filter(i => FOTO[i])]; for (const c of n.kat) for (const i in c.f) if (!FOTO[i]) delete c.f[i]; return n; };
+// roh = Fotos behalten, die dieses Gerät noch nicht kennt
+const ergaenzt = (s, roh) => { if ((s.v || 1) < 2) { s = { ...s, v: 2 }; delete s.tafel; } const n = { ...kopie(GRUND), ...s }; n.ut = { ...GRUND.ut, ...(s.ut || {}) }; n.tafel = { ...kopie(GRUND.tafel), ...(s.tafel || {}) }; n.buehne = { ...kopie(GRUND.buehne), ...(s.buehne || {}) }; n.reihe = [...GRUND.reihe.filter(i => !n.reihe.includes(i)), ...n.reihe.filter(i => roh || FOTO[i])]; if (!roh) for (const c of n.kat) for (const i in c.f) if (!FOTO[i]) delete c.f[i]; return n; };
 let S = kopie(GRUND);
 const Verlauf = [], TEIL_S = ['reihe', 'groesse', 'schnitt', 'weg', 'layout', 'sort', 'gruppe', 'tafel'];
 const merk = () => JSON.stringify(Object.fromEntries(TEIL_S.map(k => [k, S[k]])));
 // Was Besucher für sich umstellen dürfen, bleibt nur auf ihrem Gerät
 const NURHIER = ['thema', 'ut', 'layout', 'format', 'gross', 'abstand', 'ecken', 'sort', 'gruppe', 'saat'], NURTAFEL = ['lage', 'lat', 'cm', 'leiste'];
+// Senden und Abgleichen mit anderen Geräten: abgleich.js
 const Speicher = {
   uhr: 0, laeuft: false, nochmal: false,
-  laden(vomServer) {
-    S = ergaenzt(vomServer || {}); if (besitzer()) return; let h = {}; try { h = JSON.parse(localStorage.getItem('vogel-hier')) || {}; } catch { }
+  laden(vomServer, nr = 0) {
+    const n = ergaenzt(vomServer || {}); if (besitzer()) { this.geladen ? this.uebernehmen(n, true) : S = n; this.geladen = true; this.nr = nr; this.basis = JSON.stringify(S); this.fremd = null; return; } S = n; let h = {}; try { h = JSON.parse(localStorage.getItem('vogel-hier')) || {}; } catch { }
     for (const k of NURHIER) if (k in h) S[k] = k === 'ut' ? { ...S.ut, ...h.ut } : h[k]; for (const k of NURTAFEL) if (h.tafel && k in h.tafel) S.tafel[k] = h.tafel[k];
   },
-  merken() { S.zeit = Date.now(); if (besitzer()) { clearTimeout(this.uhr); this.uhr = setTimeout(() => this.senden(), 700); return; } try { const h = Object.fromEntries(NURHIER.map(k => [k, S[k]])); h.tafel = Object.fromEntries(NURTAFEL.map(k => [k, S.tafel[k]])); localStorage.setItem('vogel-hier', JSON.stringify(h)); } catch { } },
-  async senden() { clearTimeout(this.uhr); this.uhr = 0; if (this.laeuft) { this.nochmal = true; return; } this.laeuft = true; try { await api('stand', { method: 'PUT', body: JSON.stringify(S) }); } catch (e) { melden(e.message); } this.laeuft = false; if (this.nochmal) { this.nochmal = false; this.senden(); } }
+  merken() { S.zeit = Date.now(); if (besitzer()) { clearTimeout(this.uhr); this.uhr = setTimeout(() => this.senden(), 700); return; } try { const h = Object.fromEntries(NURHIER.map(k => [k, S[k]])); h.tafel = Object.fromEntries(NURTAFEL.map(k => [k, S.tafel[k]])); localStorage.setItem('vogel-hier', JSON.stringify(h)); } catch { } }
 };
 async function api(weg, o = {}) {
   let r; try { r = await fetch('/api/' + weg, o); } catch { throw new Error('Keine Verbindung.'); } if (r.status === 401) { location.reload(); throw new Error('Bitte neu anmelden.'); }
-  if (!r.ok) { const e = new Error((await r.json().catch(() => ({}))).fehler || 'Das hat nicht geklappt.'); e.status = r.status; throw e; } return (r.headers.get('content-type') || '').includes('json') ? r.json() : r;
+  if (!r.ok) { const d = await r.json().catch(() => ({})), e = new Error(d.fehler || 'Das hat nicht geklappt.'); e.status = r.status; e.daten = d; throw e; } return (r.headers.get('content-type') || '').includes('json') ? r.json() : r;
 }
 const jpost = (weg, d, method = 'POST') => api(weg, { method, body: JSON.stringify(d), headers: { 'content-type': 'application/json' } });
 let meldeUhr = 0; function melden(t) { let m = $('melde'); if (!m) { m = neu('div'); m.id = 'melde'; m.setAttribute('role', 'status'); document.body.append(m); } m.textContent = t; m.hidden = false; clearTimeout(meldeUhr); meldeUhr = setTimeout(() => { m.hidden = true; }, 5000); }

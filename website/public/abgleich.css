@@ -1,0 +1,3 @@
+/* Frage, wenn PC und Handy dasselbe geändert haben */
+#zwist{margin:auto;width:min(440px,calc(100vw - 32px));border:0;border-radius:8px;padding:26px 26px 22px;background:var(--grund);color:var(--tinte);box-shadow:0 30px 90px -20px #000,0 0 0 1px #8883}
+#zwist[open]{display:grid;gap:12px}#zwist::backdrop{background:#000a}#zwist h2{font:27px/1.1 var(--buch)}#zwist p{line-height:1.45;color:var(--leise)}#zwist .zwas{color:var(--tinte)}#zwist:focus{outline:none}#zwist .kr{margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:10px}#zwist .kr .tk{justify-content:center;margin:0;padding:0 10px;white-space:nowrap}#zwist .kr .tk:not(.ja){box-shadow:inset 0 0 0 1px #8886}@media(max-width:420px){#zwist .kr{grid-template-columns:1fr}}
