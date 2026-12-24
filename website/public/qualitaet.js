@@ -4,19 +4,21 @@ const QSTUFEN = {
   sparsam: { name: 'Sparsam', max: 2048, q: .8, m: .78, k: .78 },
   standard: { name: 'Standard', max: 3840, q: .86, m: .84, k: .82 },
   hoch: { name: 'Hoch', max: 5760, q: .9, m: .9, k: .86 },
-  voll: { name: 'Volle Auflösung', max: 16383, q: .93, m: .92, k: .88 } // 16383: mehr kann WebP nicht
+  voll: { name: 'Original', max: 0, q: 0, m: .9, k: .86 } // die Datei selbst, Byte für Byte; dazu eine Fassung in „Standard“ für den Bildschirm
 };
-const LEINWAND = 16.7e6, BILD_MAX = 14.5e6, NEBEN = 6.5e5; // Pixel, die jedes Gerät zeichnen kann; Grenze des Servers je Datei; Handyfassung, Vorschau und Freisteller zusammen
+const LEINWAND = 16.7e6, BILD_MAX = 14.5e6, ORIGINAL_MAX = 95e6, NEBEN = 6.5e5; // Pixel, die jedes Gerät zeichnen kann; Grenzen des Servers je Datei; Handyfassung, Vorschau und Freisteller zusammen
 const stufeJetzt = () => QSTUFEN[S.qualitaet] ? S.qualitaet : 'standard';
 const quelleVon = async q => q.datei || versuche(async () => (await api('holen?u=' + encodeURIComponent(q.url))).blob());
 
 // Manche Handys liefern über einer gewissen Größe stillschweigend ein leeres Bild, deshalb vorher ausprobieren
 function leinwandGeht(w, h) { const c = neu('canvas'); try { c.width = w; c.height = h; const x = c.getContext('2d'); x.fillRect(w - 1, h - 1, 1, 1); return x.getImageData(w - 1, h - 1, 1, 1).data[3] === 255; } catch { return false; } finally { c.width = c.height = 0; } }
 function laengste(b, max) { const l = Math.max(b.width, b.height), z = Math.min(1, max / l), w = Math.round(b.width * z), h = Math.round(b.height * z); return w * h <= LEINWAND || leinwandGeht(w, h) ? Math.min(max, l) : Math.floor(l * Math.sqrt(LEINWAND / (b.width * b.height))); }
-async function grossBild(b, stufe) {
+// g = Zeichenfläche für die kleineren Fassungen, blob = das große Bild mit den Maßen w × h, d = nur beim Original die Fassung für den Bildschirm
+async function grossBild(b, stufe, quelle) {
+  if (stufe === 'voll') { if (quelle.size > ORIGINAL_MAX) throw new Error('Das Original ist größer als 95 MB.'); const { g, blob: d } = await grossBild(b, 'standard'); return { g, d, w: b.width, h: b.height, blob: quelle }; }
   const s = QSTUFEN[stufe] || QSTUFEN.standard; let max = laengste(b, s.max), g = klein(b, max), q = s.q, blob = await encode(g, q);
   while (blob.size > BILD_MAX) { if (q > .8) q -= .05; else { max = Math.round(Math.max(g.width, g.height) * .85); g = klein(b, max); } blob = await encode(g, q); }
-  return [g, blob];
+  return { g, blob, w: g.width, h: g.height };
 }
 
 function qualitaetKnopf() { const b = neu('button', 'tk qknopf'); b.append(neu('span', '', 'Qualität: '), neu('b', '', QSTUFEN[stufeJetzt()].name)); b.onclick = qualitaetFenster; return b; }
@@ -28,7 +30,7 @@ async function qualitaetFenster() {
   // Alle Stufen liegen deckungsgleich übereinander, so springt beim Umschalten nur die Schärfe
   const legen = () => { x = klemm(x, sicht.clientWidth - breit, 0); y = klemm(y, sicht.clientHeight - hoch, 0); for (const { bild } of Object.values(fertig)) Object.assign(bild.style, { width: breit + 'px', height: hoch + 'px', transform: `translate(${x}px,${y}px)` }); };
   const malen = () => {
-    for (const id in reihen) { const [o, t] = reihen[id], e = fertig[id]; o.setAttribute('aria-checked', id === wahlS); if (e) { t.textContent = `${e.w} × ${e.h}, ${menge(e.bytes)}`; e.bild.style.visibility = id === wahlS ? '' : 'hidden'; } }
+    for (const id in reihen) { const [o, t] = reihen[id], e = fertig[id]; o.setAttribute('aria-checked', id === wahlS); if (e) { t.textContent = `${e.w} × ${e.h}, ${menge(e.datei)}`; e.bild.style.visibility = id === wahlS ? '' : 'hidden'; } }
     const e = fertig[wahlS]; warte.hidden = !!e; frei.replaceChildren(); if (!sp) return;
     // Hochgerechnet vom Beispielfoto: eine doppelt so große Kameradatei wird auch auf der Website etwa doppelt so groß
     const n = bereit.length, dazu = e ? bereit.reduce((s, y) => s + e.bytes * (y.datei && q.datei ? y.datei.size / q.datei.size : 1) + NEBEN, 0) : 0, rest = sp.max - sp.bytes - sp.andere, zeile = (a, b, c) => { const p = neu('p', c); p.append(neu('span', '', a), neu('span', '', b)); return p; };
@@ -38,12 +40,12 @@ async function qualitaetFenster() {
   f.addEventListener('close', () => { zu = true; urls.forEach(u => URL.revokeObjectURL(u)); }); malen(); api('zugang').then(z => { Zugang = sp = z; malen(); }).catch(() => { });
   sicht.onpointerdown = e => { if (!breit) return; e.preventDefault(); sicht.setPointerCapture(e.pointerId); const [a, b] = [e.clientX - x, e.clientY - y]; sicht.onpointermove = e => { x = e.clientX - a; y = e.clientY - b; legen(); }; }; sicht.onpointerup = sicht.onpointercancel = () => { sicht.onpointermove = null; };
   let b; try {
-    b = await createImageBitmap(await quelleVon(q), { imageOrientation: 'from-image' }); if (zu) return;
+    const quelle = await quelleVon(q); b = await createImageBitmap(quelle, { imageOrientation: 'from-image' }); if (zu) return;
     // Ein Bildpunkt der Kamera ist ein Bildpunkt des Bildschirms, mindestens aber füllt das Foto das Feld
     const z = Math.max(1 / devicePixelRatio, sicht.clientWidth / b.width, sicht.clientHeight / b.height); breit = b.width * z; hoch = b.height * z; x = (sicht.clientWidth - breit) / 2; y = (sicht.clientHeight - hoch) / 2;
     for (const id of [wahlS, ...Object.keys(QSTUFEN).filter(k => k !== wahlS)]) {
-      const [g, blob] = await grossBild(b, id); if (zu) return; const bild = neu('img'), u = URL.createObjectURL(blob); urls.push(u); bild.alt = ''; bild.draggable = false; bild.src = u; await bild.decode().catch(() => { }); if (zu) return;
-      fertig[id] = { w: g.width, h: g.height, bytes: blob.size, bild }; g.width = g.height = 0; sicht.append(bild); legen(); malen();
+      const { g, blob, d, w, h } = await grossBild(b, id, quelle); if (zu) return; const bild = neu('img'), u = URL.createObjectURL(blob); urls.push(u); bild.alt = ''; bild.draggable = false; bild.src = u; await bild.decode().catch(() => { }); if (zu) return;
+      fertig[id] = { w, h, datei: blob.size, bytes: blob.size + (d?.size || 0), bild }; g.width = g.height = 0; sicht.append(bild); legen(); malen();
     }
   } catch (e) { console.error(e); if (!zu) { warte.textContent = 'Vergleich hat nicht geklappt'; warte.hidden = !!fertig[wahlS]; } } finally { b?.close(); }
 }

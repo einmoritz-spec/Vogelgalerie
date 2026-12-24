@@ -3,7 +3,7 @@
 # Voraussetzung: pruefen/start.sh läuft. Bilder landen in /tmp/pruefung.
 from playwright.sync_api import sync_playwright
 from PIL import Image
-import glob,os,sys
+import glob,hashlib,os,sys
 U='http://localhost:8787/';Z='/tmp/pruefung';os.makedirs(Z,exist_ok=True);D='/tmp/testgross/Kohlmeise_99.jpg';os.makedirs(os.path.dirname(D),exist_ok=True)
 # Gezeichnetes Muster in Kameragröße (24 Megapixel), fein genug, um Unterschiede zu sehen
 W,H=6000,4000;im=Image.linear_gradient('L').resize((W,H)).convert('RGB');n=Image.effect_noise((W,H),60).convert('RGB');im=Image.blend(im,n,.35)
@@ -16,22 +16,27 @@ with sync_playwright() as p:
     b=p.chromium.launch()
     for name,b_,h,m in [('pc',1440,900,False),('handy',390,844,True)][:0 if 'alltag' in sys.argv else None]:
         c=b.new_context(viewport={'width':b_,'height':h},device_scale_factor=2,is_mobile=m,has_touch=m,storage_state='/tmp/zustand-test.json',locale='de-DE');g=c.new_page();g.set_default_timeout(60000);g.on('pageerror',lambda e:F.append(str(e)[:300]));g.on('console',lambda x:x.type=='error' and F.append(x.text[:200]))
-        g.goto(U);g.wait_for_timeout(1200);laeufe={'sparsam':2048,'hoch':5760} if name=='pc' else {'standard':3840}
+        g.goto(U);g.wait_for_timeout(1200);laeufe={'sparsam':2048,'voll':6000,'hoch':5760} if name=='pc' else {'standard':3840}
         for st,px in laeufe.items():
             g.evaluate('hochladenAuf()');g.set_input_files('#dateien',[D])
             while not g.evaluate("Q.length&&Q.every(q=>q.status!=='liest')"): g.wait_for_timeout(200)
             g.wait_for_timeout(500);g.screenshot(path=f'{Z}/qualitaet-{name}-liste.png');g.click('.qknopf')
             while g.evaluate("[...document.querySelectorAll('.qliste .z')].some(z=>z.textContent==='…')"): g.wait_for_timeout(200)
-            g.click(f'.qliste .op:has-text("{ {"sparsam":"Sparsam","standard":"Standard","hoch":"Hoch","voll":"Volle"}[st]}")');g.wait_for_timeout(500);g.screenshot(path=f'{Z}/qualitaet-{name}-{st}.png')
+            g.click(f'.qliste .op:has-text("{ {"sparsam":"Sparsam","standard":"Standard","hoch":"Hoch","voll":"Original"}[st]}")');g.wait_for_timeout(500);g.screenshot(path=f'{Z}/qualitaet-{name}-{st}.png')
             if g.evaluate("document.documentElement.scrollWidth>innerWidth+1"): F.append(name+': zu breit')
             print(name,st,g.evaluate("[...document.querySelectorAll('.qliste .op')].map(o=>o.textContent).join(' | ')"),g.inner_text('.qfrei').replace('\n',' '))
             g.evaluate('window.gid=Q[0].id');g.click('#fenster .ja');g.click('#hoch footer .ja');g.wait_for_timeout(800)
             while g.evaluate('laufend'): g.wait_for_timeout(300)
             f=g.evaluate("(async()=>{const f=FOTOS.find(f=>f.id===window.gid);const r=await fetch(bildG(f));const i=await createImageBitmap(await r.blob());return [f.w,f.h,i.width,i.height,f.rev]})()");print(' gespeichert',f)
+            if st=='voll': # Byte für Byte die Kameradatei, für Gäste gesperrt, auf dem Bildschirm die kleinere Fassung
+                r=g.evaluate("(async()=>{const f=FOTO[window.gid],h=async r=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',await r.arrayBuffer()))].map(x=>x.toString(16).padStart(2,'0')).join('');const d=await fetch('/bild/'+f.id+'/'+f.d);return [await h(await fetch(bildG(f))),f.g,d.status,bildSatz(f),(await api('zugang')).code]})()")
+                if r[0]!=hashlib.sha256(open(D,'rb').read()).hexdigest(): F.append('Original verändert')
+                if r[2]!=200 or f'/{r[1]}' in r[3]: F.append(f'Fassungen {r[:4]}')
+                k=b.new_context();q=k.new_page();q.goto(U);u=g.evaluate("[bildG(FOTO[window.gid]),'/bild/'+window.gid+'/'+FOTO[window.gid].d]")
+                e=q.evaluate("async([c,u])=>{await fetch('/api/anmelden',{method:'POST',body:JSON.stringify({code:c})});const lade=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(1);i.onerror=()=>r(0);i.src=s});return [await lade(u[0]),await lade(u[1])]}",[r[4],u]);print(' Gast: Original, Bildschirm',e);k.close()
+                if e!=[0,1]: F.append(f'Gast {e}')
+            if st=='hoch' and [g.request.get(U[:-1]+x).status for x in u]!=[404,404]: F.append('Altes Original liegt noch da')
             if f[0]!=px or f[2]!=px: F.append(f'{st}: {f} statt {px}')
-        if name=='pc':
-            r=g.evaluate("(async()=>{const b=await vomServer(FOTO[window.gid]);const o=await grossBild(b,'voll');return [o[0].width,o[1].size]})()");print('voll',r)
-            if r[0]!=5760: F.append(f'voll {r}')
         g.wait_for_timeout(900);g.reload();g.wait_for_timeout(1200)
         if g.evaluate('stufeJetzt()')!=list(laeufe)[-1]: F.append('Wahl nicht gemerkt')
         c.close()

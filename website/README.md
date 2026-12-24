@@ -3,6 +3,7 @@
 Private Galerie auf Cloudflare. Sie läuft im Zweig `website`, das frühere Pixieset-Werkzeug liegt unverändert in `main`.
 
 - `src/worker.js`: Anmeldung, Bilder (R2), Angaben (D1), Freistellen (Cloudflare Images)
+- Fassungen je Foto in R2 (`b/<id>/`): `k` 800 px, `m` 1600 px, `g` groß in der gewählten Qualität, `t` Freisteller. Bei „Original“ liegt statt `g` die unveränderte Kameradatei als `o` (nur für den Besitzer, `f.g` zeigt darauf, Plakate nehmen sie von selbst) und dazu `d` mit 3840 px für den Bildschirm
 - `public/`: die Seite. `daten/arten.json` (Vögel), `arten-tiere.json` und `arten-pflanzen.json` sind das Artenverzeichnis, erzeugt in `verzeichnis/`
 - Hochladen: `hochladen.js` liest, verkleinert und legt ab, `stapel.js` gruppiert nach Art und wählt mehrere Bilder auf einmal aus
 - Zugang: Besitzer (Passwort), Gast mit Code oder Gast über einen Freigabe-Link. `freigabe.js` erstellt und beendet die Links (Tabelle `links`) und sperrt Gästen Rechtsklick, Herausziehen und Speichern. Was Gäste dürfen, prüft immer `worker.js`; Bilder liefert er ihnen nur innerhalb der Seite

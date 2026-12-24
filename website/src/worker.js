@@ -118,17 +118,18 @@ async function speicher(env) {
 }
 
 // ---------- Bilder ----------
-const NAME = /^[kgmt]\d{0,6}\.(webp|jpg|png)$/, ART = { webp: 'image/webp', jpg: 'image/jpeg', png: 'image/png' };
+// k, m, g = klein, mittel, groß; t = Freisteller; o = unveränderte Kameradatei (dann ist d die große Fassung für den Bildschirm)
+const NAME = /^[kgmtod]\d{0,6}\.(webp|jpg|png|avif)$/, ART = { webp: 'image/webp', jpg: 'image/jpeg', png: 'image/png', avif: 'image/avif' }, LOEST_AB = { g: 'god', o: 'og' };
 // Gäste bekommen Bilder nur innerhalb der Seite, nicht als eigene Adresse im Browser. „vary“ sorgt dafür, dass auch der Zwischenspeicher das nicht umgeht.
 async function bild(req, env, p, b) {
   const ziel = req.headers.get('sec-fetch-dest'), von = req.headers.get('sec-fetch-site'); if (!b && (ziel && ziel !== 'image' || von && von !== 'same-origin')) throw new Halt(403, 'Bilder gibt es nur auf der Seite.');
-  const [, , id, n] = p.split('/'); if (!NAME.test(n || '')) throw new Halt(404, 'Gibt es nicht.'); const o = await env.BILDER.get(`b/${kennung(id)}/${n}`, { onlyIf: req.headers }); if (!o) throw new Halt(404, 'Gibt es nicht.');
+  const [, , id, n] = p.split('/'); if (!NAME.test(n || '')) throw new Halt(404, 'Gibt es nicht.'); if (n[0] === 'o' && !b) throw new Halt(403, 'Originale sieht nur der Besitzer.'); /* darin steht auch der genaue Aufnahmeort */ const o = await env.BILDER.get(`b/${kennung(id)}/${n}`, { onlyIf: req.headers }); if (!o) throw new Halt(404, 'Gibt es nicht.');
   const h = { 'cache-control': 'private, max-age=31536000, immutable', etag: o.httpEtag, 'content-type': o.httpMetadata?.contentType || 'image/jpeg', 'cross-origin-resource-policy': 'same-origin', ...(b ? {} : { vary: 'sec-fetch-dest, sec-fetch-site' }) }; return o.body ? new Response(o.body, { headers: { ...h, 'content-length': String(o.size) } }) : new Response(null, { status: 304, headers: h });
 }
 async function ablegen(req, env, id, n) {
-  if (!NAME.test(n || '')) throw new Halt(400, 'Ungültig.'); const l = +req.headers.get('content-length'); if (!(l > 0 && l < 15e6)) throw new Halt(413, 'Das Bild ist zu groß.'); await tabellen(env);
+  if (!NAME.test(n || '')) throw new Halt(400, 'Ungültig.'); const l = +req.headers.get('content-length'); if (!(l > 0 && l < (n[0] === 'o' ? 95e6 : 15e6))) throw new Halt(413, 'Das Bild ist zu groß.'); await tabellen(env);
   const s = await speicher(env); if (s.bytes + s.andere + l > s.max) throw new Halt(507, 'Die Upload-Grenze ist erreicht. Du kannst sie unter „Ansicht“ ändern.');
-  const alt = (await env.BILDER.list({ prefix: `b/${id}/${n[0]}` })).objects; await env.BILDER.put(`b/${id}/${n}`, req.body, { httpMetadata: { contentType: ART[n.split('.').pop()] } });
+  const alt = (await env.BILDER.list({ prefix: `b/${id}/` })).objects.filter(o => (LOEST_AB[n[0]] || n[0]).includes(o.key.split('/')[2][0])); await env.BILDER.put(`b/${id}/${n}`, req.body, { httpMetadata: { contentType: ART[n.split('.').pop()] } });
   const weg = alt.filter(o => o.key !== `b/${id}/${n}`); if (weg.length) await env.BILDER.delete(weg.map(o => o.key)); const d = l - alt.reduce((a, o) => a + o.size, 0);
   await env.DB.prepare("INSERT INTO fotos (id, daten, angelegt, bytes) VALUES (?1, '', ?3, ?2) ON CONFLICT(id) DO UPDATE SET bytes = MAX(0, bytes + ?2)").bind(id, d, Date.now()).run(); return json({ ok: 1 });
 }
