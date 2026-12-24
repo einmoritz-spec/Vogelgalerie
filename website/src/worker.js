@@ -1,7 +1,7 @@
 import { groesseLesen } from './groesse.js';
 import { raumLesen } from './lebensraum.js';
 // Private Vogel-Website. Ohne Anmeldung gibt es nur die Anmeldeseite, sonst nichts.
-const TAG = 86400, GUELTIG = 400 * TAG, SPEICHER_MAX = 7e9; // unter der kostenlosen Grenze von 10 GB bleiben
+const TAG = 86400, GUELTIG = 400 * TAG, GRENZE_GB = 9; // Vorgabe für die Upload-Grenze; kostenlos sind 10 GB im ganzen Konto, der Besitzer kann sie selbst verstellen
 const OFFEN = new Set(['/anmelden.css', '/anmelden.js', '/mona.woff2', '/old-standard-tt-latin-400-normal.woff2', '/symbol.svg', '/symbol-192.png', '/symbol-512.png', '/app.webmanifest', '/robots.txt']);
 const enc = new TextEncoder();
 class Halt extends Error { constructor(status, text) { super(text); this.status = status; } }
@@ -70,8 +70,9 @@ async function wege(req, env, ctx) {
   if (w[0] === 'frei' && m === 'POST') return freistellen(req, env);
   if (w[0] === 'holen' && m === 'GET') return holen(u.searchParams.get('u'));
   if (w[0] === 'groesse' && m === 'GET') return json(await groesse(u.searchParams));
-  if (w[0] === 'zugang' && m === 'GET') { const z = await zugang(env, true), s = await env.DB.prepare('SELECT COUNT(*) n, COALESCE(SUM(bytes), 0) b FROM fotos').first(); return json({ code: z.gastcode, passwort: !!z.besitzer, bilder: s.n, bytes: s.b, max: SPEICHER_MAX }); }
+  if (w[0] === 'zugang' && m === 'GET') { const z = await zugang(env, true), s = await env.DB.prepare('SELECT COUNT(*) n FROM fotos').first(); return json({ code: z.gastcode, passwort: !!z.besitzer, bilder: s.n, ...await speicher(env) }); }
   if (w[0] === 'zugang' && m === 'POST') { const z = await zugang(env, true), c = neuerCode(); await setze(env, { gastcode: c, gast_v: z.gast_v + 1 }); stand = null; return json({ code: c }); }
+  if (w[0] === 'grenze' && m === 'POST') { const { gb } = await req.json(); if (typeof gb !== 'number' || !(gb >= 1 && gb <= 1000)) throw new Halt(400, 'Bitte 1 bis 1.000 GB.'); await setze(env, { grenze: gb }); return json(await speicher(env)); }
   if (w[0] === 'passwort' && m === 'POST') { const { passwort = '' } = await req.json(); if (typeof passwort !== 'string' || passwort.length < 8 || passwort.length > 200) throw new Halt(400, 'Mindestens 8 Zeichen.'); const z = await zugang(env, true), salz = zufall(12); await setze(env, { besitzer: salz + '|' + await hm(env, `pw|${salz}|${passwort}`), besitzer_v: z.besitzer_v + 1 }); stand = null; return json({ ok: 1 }, 200, { 'set-cookie': await keks(env, 'b') }); }
   throw new Halt(404, 'Gibt es nicht.');
 }
@@ -91,6 +92,16 @@ async function daten(env, b, ctx) {
   return json(`{"rolle":"${b ? 'b' : 'g'}","stand":${s.results[0]?.wert || 'null'},"arten":[${a.results.map(r => r.daten).join(',')}],"fotos":[${f.results.map(r => r.daten).join(',')}]}`);
 }
 
+// ---------- Speicher ----------
+// Abgerechnet wird der R2-Speicher des ganzen Kontos. Die übrigen Buckets (Bindungen in ANDERE) werden nur gezählt, nie verändert, höchstens einmal je Stunde
+const ANDERE = ['ANDERE_LERN'];
+async function speicher(env) {
+  await tabellen(env); const [f, w] = await env.DB.batch([env.DB.prepare('SELECT COALESCE(SUM(bytes), 0) b FROM fotos'), env.DB.prepare("SELECT name, wert FROM werte WHERE name IN ('grenze','andere','andere_zeit')")]), z = Object.fromEntries(w.results.map(r => [r.name, +r.wert]));
+  let andere = z.andere; if (!(Date.now() - z.andere_zeit < 3600e3)) try { andere = 0; for (const n of ANDERE) for (let cursor, l; !l || l.truncated; cursor = l.cursor) { l = await env[n].list({ cursor }); for (const o of l.objects) andere += o.size; } await setze(env, { andere, andere_zeit: Date.now() }); }
+  catch (e) { console.error('Speicher zählen', e.message); if (!(z.andere >= 0)) throw new Halt(503, 'Der Speicher lässt sich gerade nicht prüfen.'); andere = z.andere; }
+  return { bytes: f.results[0].b, andere, max: (z.grenze || GRENZE_GB) * 1e9 };
+}
+
 // ---------- Bilder ----------
 const NAME = /^[kgmt]\d{0,6}\.(webp|jpg|png)$/, ART = { webp: 'image/webp', jpg: 'image/jpeg', png: 'image/png' };
 async function bild(req, env, p) {
@@ -99,7 +110,7 @@ async function bild(req, env, p) {
 }
 async function ablegen(req, env, id, n) {
   if (!NAME.test(n || '')) throw new Halt(400, 'Ungültig.'); const l = +req.headers.get('content-length'); if (!(l > 0 && l < 15e6)) throw new Halt(413, 'Das Bild ist zu groß.'); await tabellen(env);
-  const s = await env.DB.prepare('SELECT COALESCE(SUM(bytes), 0) b FROM fotos').first(); if (s.b + l > SPEICHER_MAX) throw new Halt(507, 'Der kostenlose Speicher ist voll.');
+  const s = await speicher(env); if (s.bytes + s.andere + l > s.max) throw new Halt(507, 'Die Upload-Grenze ist erreicht. Du kannst sie unter „Ansicht“ ändern.');
   const alt = (await env.BILDER.list({ prefix: `b/${id}/${n[0]}` })).objects; await env.BILDER.put(`b/${id}/${n}`, req.body, { httpMetadata: { contentType: ART[n.split('.').pop()] } });
   const weg = alt.filter(o => o.key !== `b/${id}/${n}`); if (weg.length) await env.BILDER.delete(weg.map(o => o.key)); const d = l - alt.reduce((a, o) => a + o.size, 0);
   await env.DB.prepare("INSERT INTO fotos (id, daten, angelegt, bytes) VALUES (?1, '', ?3, ?2) ON CONFLICT(id) DO UPDATE SET bytes = MAX(0, bytes + ?2)").bind(id, d, Date.now()).run(); return json({ ok: 1 });

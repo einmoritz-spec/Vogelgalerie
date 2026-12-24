@@ -18,6 +18,7 @@ Antworten auf Deutsch, kurz, er liest meist am Handy. Aufbau und Datenquellen st
 ```bash
 bash website/pruefen/start.sh      # Seite auf http://localhost:8787, leere Datenbank, ohne Cloudflare
 python3 website/pruefen/seite.py   # anmelden, Testbilder hochladen, alle Ansichten ablichten (/tmp/pruefung)
+python3 website/pruefen/qualitaet.py   # Qualitätsstufen, Speicheranzeige, Upload-Grenze (nach seite.py)
 node website/pruefen/groesse.mjs; node website/pruefen/lebensraum.mjs
 ```
 Zustand im Browser lesen: `S` (gespeicherter Stand), `FOTOS`, `ARTEN`, `ALLEID`, `geh('tafel')`. Playwrights `wait_for_function` geht wegen der CSP nicht, stattdessen `evaluate` in einer Schleife.
@@ -35,8 +36,8 @@ Dauer 40 bis 90 Sekunden, Stand unter `/builds/workers/{tag}/builds` (`build_out
 
 ## Feste Regeln
 - Das Repo ist öffentlich: **keine Fotos, keine Zugangsdaten, keine Einladungslinks**. Zum Testen die gezeichneten Bilder aus `pruefen/bilder.py`.
-- Im Cloudflare-Konto nur `natur`, die D1 `vogelwebsite` und den R2-Bucket `vogelwebsite-bilder` anfassen. Alles andere gehört zu seinen anderen Werkzeugen.
-- Nichts darf Geld kosten. Bremsen: 7 GB Speicher, 5.000 Umwandlungen im Monat bei Cloudflare Images (etwa 2 je Foto).
+- Im Cloudflare-Konto nur `natur`, die D1 `vogelwebsite` und den R2-Bucket `vogelwebsite-bilder` anfassen. Alles andere gehört zu seinen anderen Werkzeugen. Einzige Ausnahme: `natur` ist an `lernplattform-material` gebunden und zählt dort nur die Belegung, nie schreiben oder löschen. Neue Buckets in `wrangler.jsonc` und in `ANDERE` (`worker.js`) eintragen, damit sie mitzählen.
+- Nichts darf Geld kosten. Bremsen: Upload-Grenze 9 GB über alle R2-Buckets des Kontos (Moritz kann sie unter „Ansicht“ selbst ändern, kostenlos sind 10 GB), 5.000 Umwandlungen im Monat bei Cloudflare Images (etwa 2 je Foto).
 - Keine Passwörter eintippen oder erfragen. Das Besitzer-Passwort legt er auf der Seite selbst fest.
 - Bilder lädt er selbst hoch. Keine Bilder für ihn übernehmen, außer er bittet darum.
 - Commits ohne Claude-Zeilen (kein „Co-Authored-By“, kein Sitzungslink), Autor `einmoritz-spec <einmoritz-spec@users.noreply.github.com>`.

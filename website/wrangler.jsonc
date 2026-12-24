@@ -7,7 +7,8 @@
   "preview_urls": false,
   "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
   "d1_databases": [{ "binding": "DB", "database_name": "vogelwebsite", "database_id": "19de5c51-460f-4d44-a31f-b5ec9244ce14" }],
-  "r2_buckets": [{ "binding": "BILDER", "bucket_name": "vogelwebsite-bilder" }],
+  // ANDERE_LERN gehört zu einem anderen Werkzeug und wird nur gezählt (Speicheranzeige und Upload-Grenze), nie beschrieben
+  "r2_buckets": [{ "binding": "BILDER", "bucket_name": "vogelwebsite-bilder" }, { "binding": "ANDERE_LERN", "bucket_name": "lernplattform-material" }],
   "images": { "binding": "IMAGES" },
   "ratelimits": [{ "name": "GRENZE", "namespace_id": "7301", "simple": { "limit": 8, "period": 60 } }]
   // Geheimnisse (nicht hier): SCHLUESSEL signiert die Anmeldung, START ist der einmalige Einrichtungs-Link
