@@ -78,7 +78,7 @@ async function wege(req, env, ctx) {
   const b = wer.rolle === 'b', w = p.slice(5).split('/'), nurB = () => { if (!b) throw new Halt(403, 'Das geht nur mit deinem eigenen Zugang.'); };
   if (w[0] === 'daten' && m === 'GET') { const r = await daten(env, wer, ctx); if (wer.alt > 30 * TAG) r.headers.append('set-cookie', await keks(env, wer.link ? 'l' : wer.rolle, wer.link)); return r; }
   if (w[0] === 'abmelden' && m === 'POST') return json({ ok: 1 }, 200, { 'set-cookie': '__Host-vogel=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax' });
-  if (w[0] === 'stand' && m === 'GET') return json(wer.auswahl ? (await ausschnitt(env, wer)).stand : await wert(env, 'stand') || 'null');
+  if (w[0] === 'stand' && m === 'GET') return json(wer.auswahl ? (await ausschnitt(env, wer)).stand : (b ? await wert(env, 'stand') : (await env.DB.prepare(GASTSTAND).first())?.wert) || 'null');
   if (w[0] === 'herzen' && m === 'GET') { await tabellen(env); const h = await herzenLesen(req, env, b, t => hm(env, t)); if (wer.auswahl) { const l = []; for (const id of h.mein) if (await darfSehen(env, wer, id)) l.push(id); h.mein = l; } return json(h); }
   if (w[0] === 'herz' && (m === 'PUT' || m === 'DELETE')) return herz(req, env, wer, kennung(w[1]), m === 'PUT');
   nurB();
@@ -162,10 +162,12 @@ async function aufraeumen(env) {
 }
 // Die Angaben liegen schon als fertiger Text vor und werden nur aneinandergehängt. Gäste bekommen sie ohne die Koordinaten der Aufnahme (wo) und ohne Geschichten, solange der Besitzer die nicht freigibt
 const GASTDATEN = "CASE WHEN EXISTS (SELECT 1 FROM werte WHERE name = 'geschichten' AND wert = '1') THEN json_remove(daten, '$.wo') ELSE json_remove(daten, '$.wo', '$.geschichte') END daten";
+// Den Stand bekommen Gäste ohne die Plakate, die sind nur für den Besitzer
+const GASTWERT = "CASE name WHEN 'stand' THEN json_remove(wert, '$.plakate') ELSE wert END wert", GASTSTAND = `SELECT ${GASTWERT} FROM werte WHERE name = 'stand'`;
 // Gäste mit einem Link für eine Auswahl bekommen nur diese Fotos, deren Arten und den passenden Teil des Standes
 async function daten(env, wer, ctx) {
   const b = wer.rolle === 'b'; if (wer.auswahl) return json({ rolle: 'g', ...await ausschnitt(env, wer) });
-  await tabellen(env); const [f, a, s, k, g] = await env.DB.batch([env.DB.prepare(`SELECT ${b ? 'daten' : GASTDATEN} FROM fotos WHERE daten != '' ORDER BY angelegt DESC, id`), env.DB.prepare('SELECT daten FROM arten'), env.DB.prepare("SELECT name, wert FROM werte WHERE name IN ('stand','stand_nr')"), ...(b ? [env.DB.prepare("SELECT daten, weg FROM papierkorb WHERE daten != '' ORDER BY weg DESC"), env.DB.prepare("SELECT wert FROM werte WHERE name = 'geschichten'")] : [])]);
+  await tabellen(env); const [f, a, s, k, g] = await env.DB.batch([env.DB.prepare(`SELECT ${b ? 'daten' : GASTDATEN} FROM fotos WHERE daten != '' ORDER BY angelegt DESC, id`), env.DB.prepare('SELECT daten FROM arten'), env.DB.prepare(`SELECT name, ${b ? 'wert' : GASTWERT} FROM werte WHERE name IN ('stand','stand_nr')`), ...(b ? [env.DB.prepare("SELECT daten, weg FROM papierkorb WHERE daten != '' ORDER BY weg DESC"), env.DB.prepare("SELECT wert FROM werte WHERE name = 'geschichten'")] : [])]);
   if (b) ctx.waitUntil(aufraeumen(env).catch(e => console.error('Aufräumen', e.message)));
   const z = Object.fromEntries(s.results.map(r => [r.name, r.wert]));
   return json(`{"rolle":"${b ? 'b' : 'g'}",${b || wer.link ? '' : '"code":true,'}"nr":${+(z.stand_nr || 0)},"stand":${z.stand || 'null'},"arten":[${a.results.map(r => r.daten).join(',')}],"fotos":[${f.results.map(r => r.daten).join(',')}]${k ? `,"korb":[${k.results.map(r => `{"weg":${r.weg},"foto":${r.daten}}`).join(',')}],"geschichten":${g.results[0]?.wert === '1'}` : ''}}`);
