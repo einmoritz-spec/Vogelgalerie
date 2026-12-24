@@ -5,3 +5,11 @@
 .korbf .kr{align-items:center}.korbf .kr .weg{margin:0}.korbf .kr>:first-child{margin:0 auto 0 -13px}
 .sinfo{color:var(--leise);line-height:1.45;font-variant-numeric:tabular-nums}.sbahn{height:6px;border-radius:3px;background:var(--hauch);overflow:hidden}.sbahn i{display:block;height:100%;width:0;background:var(--tinte)}
 @media(max-width:900px){.korbf .kr .tk{padding:0 10px;font-size:15px}.korbf .kr>:first-child{margin-left:-10px}}
+/* Sicherung einspielen */
+#fenster .ja.warnt{background:#e5705b;color:#171716}#fenster .schalt{padding-left:0;padding-right:0}#fenster .schalt+.quelle{padding-top:6px}
+/* Fehlende Arten nacheinander bestätigen */
+.mfolge{display:grid;gap:10px;min-width:0}.mfz{display:flex;align-items:center;gap:10px}.mfz b{display:none;font:24px/1.1 var(--buch)}.mfz span{color:var(--leise);margin-right:auto}.mfz .sym{margin:-8px -10px -8px 0}.mfolge .streif{margin:0 -3px}.mfolge .mini{width:74px;height:60px}.lueckenk{margin:2px -13px 0}.lueckenk svg{width:20px;height:20px}#dock .lueckenk{margin:0}
+@media(max-width:900px){.mfz b{display:block}.mfolge .mini{width:62px;height:48px}.mfolge .mini span{display:none}}
+.folge .mfuss .tk{padding:0 11px}.folge .mfuss .tk:first-child{margin-left:-11px}.folge .mfuss .ja{padding:0 15px}
+.folge .mfuss{position:sticky;bottom:-20px;background:var(--grund);padding:12px 0 20px;margin-bottom:-20px;z-index:1}
+@media(max-width:900px){.folge .mfuss{bottom:-16px;padding-bottom:16px;margin-bottom:-16px}}

@@ -38,6 +38,6 @@ async function sichern(l, zeig, ab) {
   await Promise.all([1, 2, 3, 4, 5, 6].map(helfer)); if (fehler) throw fehler; if (ab()) return 0; ablegen(true); return nr;
 }
 function sicherTeile() {
-  const r = neu('div', 'kz'), s = neu('button', 'tk', 'Alles sichern'), k = neu('button', 'tk', KORB.length ? `Papierkorb (${KORB.length})` : 'Papierkorb'), g = Zugang.gesichert; s.onclick = sicherungFenster; k.onclick = korbFenster; r.append(s, k);
+  const r = neu('div', 'kz'), s = neu('button', 'tk', 'Alles sichern'), k = neu('button', 'tk', KORB.length ? `Papierkorb (${KORB.length})` : 'Papierkorb'), g = Zugang.gesichert; s.onclick = sicherungFenster; k.onclick = korbFenster; const e = neu('button', 'tk', 'Einspielen'); e.onclick = einspielenFenster; r.append(s, e, k);
   return [neu('h3', '', 'Sicherung'), neu('p', 'speicher oben', g ? 'Zuletzt am ' + new Date(g).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Noch nie gesichert'), r];
 }
