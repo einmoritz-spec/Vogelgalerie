@@ -57,7 +57,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:20px;height:20px;b
 
 /* Kacheln */
 #titel{padding:14px 24px 26px;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 20px}
-#titel h1{font:clamp(44px,7vw,104px)/.95 var(--buch);letter-spacing:-.015em}#titel p{font:italic clamp(19px,1.7vw,26px)/1.2 var(--buch);color:var(--leise)}
+#titel h1{font:clamp(44px,7vw,104px)/.95 var(--buch);letter-spacing:-.015em}#titel p{font:italic clamp(19px,1.7vw,26px)/1.2 var(--buch);color:var(--leise)}#titel p.wo{font-style:normal}
 #wand{position:relative;overflow:hidden;padding-bottom:1px}main{padding-bottom:28px}
 .k{position:absolute;left:0;top:0;transition:transform .5s cubic-bezier(.3,.8,.2,1),width .5s cubic-bezier(.3,.8,.2,1),height .5s cubic-bezier(.3,.8,.2,1),opacity .3s}
 .bild{display:block;position:relative;width:100%;overflow:hidden;background:var(--platz);border-radius:var(--ecken);transition:height .5s cubic-bezier(.3,.8,.2,1);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -70,7 +70,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:20px;height:20px;b
 .edit main{padding-bottom:120px}
 @media(hover:hover){.k:hover .drauf{opacity:1}}.bild:focus-visible{outline-offset:3px}
 .k.weg{opacity:0;pointer-events:none}.ruhig .k,.ruhig .k *,.k.ruhe,.k.ruhe *{transition:none}
-.gk{position:absolute;left:0;top:0;font:clamp(28px,2.6vw,42px)/1.1 var(--buch);padding-top:10px}
+.gk{position:absolute;left:0;top:0;font:clamp(28px,2.6vw,42px)/1.1 var(--buch);padding-top:10px}.gk i{margin-left:.6em;font-size:.6em;color:var(--leise)}
 #leer{padding:12vh 24px;font:24px/1.4 var(--buch)}#leer button{text-decoration:underline;text-underline-offset:4px}
 
 /* Bearbeiten */
@@ -120,6 +120,7 @@ body[data-seite=tafel]{--alt:#3a2c1c}
 #band figure{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);height:100%;padding:28px 28px 104px;transition:padding .3s}#band img{width:100%;height:100%;object-fit:contain}
 #schau>button{position:absolute;width:56px;height:56px;display:grid;place-items:center;opacity:.85}#schau>button svg{width:28px}#schau>button:hover{opacity:1}#zu{right:14px;top:12px}#aendern{right:74px;top:12px}#vor{left:8px;top:calc(50% - 60px)}#nach{right:8px;top:calc(50% - 60px)}#schau>button:disabled{opacity:.15}
 #text{position:absolute;left:28px;right:28px;bottom:24px;display:flex;align-items:baseline;gap:4px 16px;flex-wrap:wrap;font-weight:400;color:#c9c4bb;transition:opacity .25s;pointer-events:none}[data-thema=hell] #text{color:#6d6860}#text b{font:32px/1.1 var(--buch);color:#fff}[data-thema=hell] #text b{color:#191713}#text i{font:italic 20px/1.2 var(--buch)}#text span{margin-left:auto}
+#text .ortz{pointer-events:auto;font:inherit;color:inherit;padding:12px 14px;margin:-12px -14px;text-align:left;text-decoration:underline;text-decoration-color:#8888;text-underline-offset:4px;transition:color .2s}#text .ortz:is(:hover,:focus-visible){color:#fff;text-decoration-color:currentColor}[data-thema=hell] #text .ortz:is(:hover,:focus-visible){color:#191713}
 #schau.pur #band figure{padding:0}#schau.pur :is(#text,#vor,#nach,#zu,#aendern){opacity:0}#schau.pur #zu:hover{opacity:1}
 
 @media(max-width:900px){:root{--kopf:100px}

@@ -90,11 +90,11 @@ const imReich = a => !Reich || a.k === Reich, artenHier = () => ARTEN.filter(imR
 // Gehört eine Art oder ein Foto zu einer Kategorie? Das Genauere geht vor: Foto, Art, Gruppe, Lebensraum
 const KAT = id => S.kat.find(c => c.id === id), gruppeSchl = a => a.k + ':' + a.gruppe, katVor = (c, a) => c.g[gruppeSchl(a)] ?? ((a.raum || '').includes(c.id) ? 1 : 0), katArt = (c, a) => c.a[a.id] ?? katVor(c, a), inKat = (c, f) => !!(c.f[f.id] ?? katArt(c, ART[f.art]));
 const wert = { art: f => f.art, ort: f => f.ort, zeit: zeitvon, kat: f => (S.kat.find(c => wahl.kat.has(c.id) && inKat(c, f)) || S.kat.find(c => inKat(c, f)))?.id || '' }, FNAME = { art: 'Art', kat: 'Kategorie', cm: 'Größe', ort: 'Ort', zeit: 'Zeit' };
-const ftext = { art: v => ART[v].name, kat: v => KAT(v)?.name || 'Ohne Kategorie', ort: v => v || 'Ohne Ort', zeit: v => v ? zeittext(v) : 'Ohne Datum' };
+const ftext = { art: v => ART[v].name, kat: v => KAT(v)?.name || 'Ohne Kategorie', ort: v => v || 'Ohne Ort', zeit: v => v ? (v.split('-')[2] ? +v.split('-')[2] + '. ' : '') + zeittext(v) : 'Ohne Datum' };
 const inGruppe = g => ARTEN.filter(a => a.gruppe === g && imReich(a));
 const cmAn = () => cm.von != null || cm.bis != null, cmPasst = a => !cmAn() || !!a.laenge && (cm.von == null || mitte(a) >= cm.von) && (cm.bis == null || mitte(a) <= cm.bis);
 const bereich = (a, b) => { if (a == null) return 'Bis ' + masszahl(b); if (b == null) return 'Ab ' + masszahl(a); const x = masszahl(a), y = masszahl(b); return (x.split(' ')[1] === y.split(' ')[1] ? x.split(' ')[0] : x) + ' bis ' + y; }, cmText = () => bereich(cm.von, cm.bis);
-const passt = (f, ohne) => imReich(ART[f.art]) && (ohne === 'cm' || cmPasst(ART[f.art])) && Object.keys(wahl).every(k => k === ohne || !wahl[k].size || (k === 'kat' ? S.kat.some(c => wahl.kat.has(c.id) && inKat(c, f)) : wahl[k].has(wert[k](f))));
+const passt = (f, ohne) => imReich(ART[f.art]) && (ohne === 'cm' || cmPasst(ART[f.art])) && Object.keys(wahl).every(k => k === ohne || !wahl[k].size || (k === 'kat' ? S.kat.some(c => wahl.kat.has(c.id) && inKat(c, f)) : wahl[k].has(wert[k](f)) || k === 'zeit' && wahl.zeit.has(tagvon(f))));
 const sichtbar = f => !S.weg.includes(f.id);
 const anzahl = (k, v) => FOTOS.filter(f => sichtbar(f) && passt(f, k) && (k === 'kat' ? inKat(KAT(v), f) : wert[k](f) === v)).length;
 const leeren = () => { Object.values(wahl).forEach(s => s.clear()); cm.von = cm.bis = null; };

@@ -28,7 +28,8 @@ python3 website/pruefen/buehne.py      # Bühne auf der Startseite (nach seite.p
 python3 website/pruefen/blick.py       # „Echte Größe“: Zeichnung, Originalfoto, Hervorheben (nach seite.py)
 python3 website/pruefen/geschichten.py  # Geschichten zu Bildern (nach seite.py)
 python3 website/pruefen/abgleich.py    # PC und Handy gleichzeitig (nach seite.py)
-python3 website/pruefen/artseite.py    # Seite je Art, auch als Gast (nach seite.py)
+python3 website/pruefen/artseite.py    # Seite je Art, auch als Gast (direkt nach seite.py, vor buehne.py)
+python3 website/pruefen/ordner.py      # Artname nur einmal je Galerie, Ort und Tag anklicken (nach buehne.py)
 python3 website/pruefen/auswahl.py     # Links für eine Auswahl (nach buehne.py)
 node website/pruefen/groesse.mjs; node website/pruefen/lebensraum.mjs; node website/pruefen/auswahl.mjs
 ```
