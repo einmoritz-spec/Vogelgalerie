@@ -5,3 +5,9 @@
 .gast,.gast *{-webkit-touch-callout:none}.gast :not(input,textarea){-webkit-user-select:none;user-select:none}.gast img{-webkit-user-drag:none;pointer-events:none}
 .gast #schau #aendern{display:none}
 @media print{.gast{display:none}}
+/* Auswahl für einen Link */
+.akopf{display:block;font-size:14px;color:var(--leise);padding-bottom:6px}#fenster .reihe button{white-space:nowrap}.azahl{font-size:14px;color:var(--leise);padding-top:8px}.aliste{max-height:min(264px,32dvh);overflow:auto;margin:8px -8px 0;scrollbar-width:thin}.aliste .nix{color:var(--leise);padding:14px 8px}
+.awahl .suche{flex:1;padding-top:8px}.awahl .suche input{width:100%;height:42px;border:0;border-bottom:1.5px solid var(--hauch);background:none;color:inherit;font:inherit;padding:0 2px;border-radius:0}.awahl .suche input:focus{outline:0;border-bottom-color:var(--tinte)}.awahl .suche input::placeholder{color:var(--leise)}
+.asuch{display:flex;align-items:end;gap:8px}.aalle{flex:none;margin-right:-13px}.aliste.kfotos{max-height:min(400px,38dvh)}#fenster.weit{width:min(640px,calc(100vw - 32px))}
+.lz .lt{min-width:0;display:grid;text-align:left;padding:6px 0}.lz .lt small{margin:0;overflow:hidden;text-overflow:ellipsis}
+.tk.ja:disabled{opacity:.35}

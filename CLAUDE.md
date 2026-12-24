@@ -24,7 +24,8 @@ python3 website/pruefen/sicherung.py   # Papierkorb, ZIP-Sicherung (nach seite.p
 python3 website/pruefen/herzen.py      # Herzen von Gästen (nach seite.py)
 python3 website/pruefen/buehne.py      # Bühne auf der Startseite (nach seite.py)
 python3 website/pruefen/geschichten.py  # Geschichten zu Bildern (nach seite.py)
-node website/pruefen/groesse.mjs; node website/pruefen/lebensraum.mjs
+python3 website/pruefen/auswahl.py     # Links für eine Auswahl (nach buehne.py)
+node website/pruefen/groesse.mjs; node website/pruefen/lebensraum.mjs; node website/pruefen/auswahl.mjs
 ```
 Zustand im Browser lesen: `S` (gespeicherter Stand), `FOTOS`, `ARTEN`, `ALLEID`, `geh('tafel')`. Playwrights `wait_for_function` geht wegen der CSP nicht, stattdessen `evaluate` in einer Schleife.
 
