@@ -4,7 +4,7 @@ Private Galerie auf Cloudflare. Sie läuft im Zweig `website`, das frühere Pixi
 
 - `src/worker.js`: Anmeldung, Bilder (R2), Angaben (D1), Freistellen (Cloudflare Images)
 - `public/`: die Seite. `daten/arten.json` (Vögel), `arten-tiere.json` und `arten-pflanzen.json` sind das Artenverzeichnis, erzeugt in `verzeichnis/`
-- Jeder Push auf `website` geht automatisch online
+- Online geht die Seite über Cloudflare Workers Builds (Worker `natur`, Zweig `website`, Ordner `website`). Nach einem Push den Build dort anstoßen, falls er nicht von selbst startet
 
 Im Repo liegen keine Fotos und keine Zugangsdaten.
 
