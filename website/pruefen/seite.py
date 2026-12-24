@@ -15,6 +15,7 @@ with sync_playwright() as p:
         while not g.evaluate("Q.length&&Q.every(q=>q.status!=='liest')"): g.wait_for_timeout(300)
         for q in range(9): # Bilder ohne erkannte Art bekommen eine
             if not g.evaluate("Q.some(q=>!q.art)"): break
+            g.click('#hoch footer .tk:not(.ja)')
             g.click('.artfeld input');g.fill('.artfeld input','azurjungfer');g.wait_for_timeout(300);g.keyboard.press('Enter');g.wait_for_timeout(300)
         s(g,'hochladen');g.click('#hoch footer .ja');g.wait_for_timeout(1500)
         while g.evaluate('laufend'): g.wait_for_timeout(500)
