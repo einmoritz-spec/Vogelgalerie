@@ -1,4 +1,5 @@
 import { groesseLesen } from './groesse.js';
+import { raumLesen } from './lebensraum.js';
 // Private Vogel-Website. Ohne Anmeldung gibt es nur die Anmeldeseite, sonst nichts.
 const TAG = 86400, GUELTIG = 400 * TAG, SPEICHER_MAX = 7e9; // unter der kostenlosen Grenze von 10 GB bleiben
 const OFFEN = new Set(['/anmelden.css', '/anmelden.js', '/mona.woff2', '/old-standard-tt-latin-400-normal.woff2', '/symbol.svg', '/symbol-192.png', '/symbol-512.png', '/app.webmanifest', '/robots.txt']);
@@ -115,13 +116,13 @@ async function holen(x) {
   const r = await fetch(z, { headers: { 'user-agent': 'Mozilla/5.0' }, redirect: 'manual' }); if (!r.ok) throw new Halt(502, 'Pixieset antwortet nicht (' + r.status + ').'); const t = r.headers.get('content-type') || ''; if (!/^(image\/(jpeg|png|webp)|text\/html)/.test(t)) throw new Halt(502, 'Kein Bild.'); return new Response(r.body, { headers: { 'content-type': t.startsWith('text') ? 'text/plain; charset=utf-8' : t, 'cache-control': 'no-store' } });
 }
 
-// Größe einer Art nachschlagen, für die keine hinterlegt ist: Artikel der deutschen Wikipedia, erst unter dem lateinischen, dann unter dem deutschen Namen
+// Größe und Lebensraum einer Art nachschlagen, für die nichts hinterlegt ist: Artikel der deutschen Wikipedia, erst unter dem lateinischen, dann unter dem deutschen Namen
 async function groesse(q) {
   const lat = (q.get('lat') || '').slice(0, 80), name = (q.get('name') || '').slice(0, 80), k = q.get('k') || '';
   for (const t of [lat, name].filter(x => x.length > 2)) {
     const r = await fetch('https://de.wikipedia.org/w/api.php?' + new URLSearchParams({ action: 'query', format: 'json', formatversion: '2', prop: 'extracts|pageprops', explaintext: '1', exsectionformat: 'plain', redirects: '1', titles: t }), { headers: { 'user-agent': 'Natur-Fotogalerie/1.0 (privat; https://natur.einmoritz.workers.dev)' }, cf: { cacheTtl: 86400, cacheEverything: true } });
     if (!r.ok) throw new Halt(502, 'Wikipedia antwortet nicht.'); const s = (await r.json()).query?.pages?.[0]; if (!s?.extract || s.pageprops?.disambiguation !== undefined) continue;
-    if (lat && !s.extract.includes(lat.split(' ')[0])) continue; const g = groesseLesen(s.extract.slice(0, 30000), k, q.get('gruppe') || ''); if (g) return { ...g, seite: s.title }; if (t === lat) return { seite: s.title };
+    if (lat && !s.extract.includes(lat.split(' ')[0])) continue; const x = s.extract.slice(0, 30000), gr = q.get('gruppe') || '', g = groesseLesen(x, k, gr), raum = raumLesen(x, gr); if (g || t === lat || raum) return { ...g, raum, seite: s.title };
   }
   return {};
 }

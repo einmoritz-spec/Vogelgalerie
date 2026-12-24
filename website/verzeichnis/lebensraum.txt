@@ -1,0 +1,47 @@
+# Lebensräume: w Wasser, r Schilf und Moor, f Wiese und Feld, b Hecke und Gebüsch, d Wald, k Küste und Meer, g Gebirge und Fels, s Stadt und Garten
+# Grundlage ist Storchová & Hořák 2018 (Life-history characteristics of European birds). Dort stehen vor allem die Brutgebiete.
+# Hier steht, wo die Art zusätzlich oder in Mitteleuropa anders zu sehen ist (Durchzug, Winter, Nahrungssuche). Die Zeile ersetzt die Angabe ganz.
+rf Kiebitz, Uferschnepfe, Doppelschnepfe, Wiesenschafstelze, Rohrweihe, Kornweihe, Wiesenweihe, Wachtelkönig
+rfk Goldregenpfeifer, Großer Brachvogel, Rotschenkel
+rfg Wiesenpieper
+wrf Bekassine, Kampfläufer, Kranich, Silberreiher
+wrk Grünschenkel, Dunkelwasserläufer, Seidenreiher, Löffler, Odinshühnchen
+wr Bruchwasserläufer, Graubrust-Strandläufer, Stelzenläufer, Löffelente, Krickente, Knäkente, Teichhuhn, Zitronenstelze
+kf Austernfischer, Ringelgans, Weißwangengans, Rothalsgans, Berghänfling, Ohrenlerche, Spornammer
+k Kiebitzregenpfeifer, Knutt, Sanderling, Meerstrandläufer, Pfuhlschnepfe, Mantelmöwe, Dreizehenmöwe, Eismöwe, Polarmöwe, Korallenmöwe, Schwalbenmöwe, Strandpieper, Trauerente, Samtente, Eisente, Eiderente, Prachteiderente, Scheckente, Dickschnabellumme, Eleonorenfalke, Spatelraubmöwe
+rk Regenbrachvogel, Sumpfläufer
+wk Sichelstrandläufer, Zwergstrandläufer, Terekwasserläufer, Steppenmöwe, Mittelmeermöwe, Schellente, Mittelsäger, Spießente, Sterntaucher, Prachttaucher, Eistaucher, Gelbschnabeltaucher, Ohrentaucher, Rothalstaucher, Rosaflamingo
+wkf Pfeifente
+ks Silbermöwe
+kg Schneeammer
+wg Bergpieper
+w Gebirgsstelze, Schnatterente, Gänsesäger, Zwergsäger, Trauerschwan, Chileflamingo
+wd Fischadler, Schwarzstorch
+wdk Seeadler
+wf Blässgans, Kurzschnabelgans, Tundrasaatgans, Waldsaatgans, Streifengans, Zwerggans, Singschwan, Zwergschwan, Graureiher
+wfs Nilgans, Kanadagans
+wfd Schwarzmilan
+ws Stockente
+rfs Weißstorch
+f Feldlerche, Raufußbussard, Merlin, Wermutregenpfeifer, Rotkehlpieper, Spornpieper, Nandu, Triel, Schneeeule
+fg Mornellregenpfeifer, Gänsegeier, Schmutzgeier, Waldrapp
+g Gerfalke, Einfarbsegler, Blaumerle, Alpendohle
+gk Alpenkrähe
+kgs Felsentaube
+gs Wanderfalke
+s Mauersegler, Mehlschwalbe, Haussperling, Italiensperling
+fd Mäusebussard, Baumfalke, Schreiadler, Waldohreule, Wendehals, Turteltaube, Misteldrossel, Wacholderdrossel
+fs Schleiereule, Steinkauz, Saatkrähe, Haubenlerche
+fds Rabenkrähe, Nebelkrähe, Dohle, Ringeltaube, Stieglitz, Grünspecht
+fdg Kolkrabe
+fbs Elster, Feldsperling
+fb Schwarzkehlchen, Bluthänfling, Dorngrasmücke, Neuntöter, Raubwürger, Schwarzstirnwürger, Rotkopfwürger, Bienenfresser, Ortolan
+rb Blaukehlchen, Sumpfrohrsänger
+rbd Schlagschwirl
+rdg Birkhuhn
+bs Klappergrasmücke
+bd Zilpzalp, Gimpel
+bds Rotkehlchen, Heckenbraunelle, Zaunkönig, Mönchsgrasmücke, Seidenschwanz
+ds Gartenrotschwanz, Gartenbaumläufer
+dg Ringdrossel, Tannenhäher, Zitronenzeisig, Alpenbirkenzeisig
+d Waldschnepfe

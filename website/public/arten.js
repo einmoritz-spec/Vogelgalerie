@@ -14,6 +14,10 @@ function laenge(a) { if (!a.laenge) return ''; const e = einheitVon(a), [x, y] =
 const mitte = a => a.laenge ? (a.laenge[0] + a.laenge[1]) / 2 : 0;
 const masszahl = v => v < 1 ? zahlDe(v * 10) + ' mm' : v >= 200 ? zahlDe(v / 100) + ' m' : zahlDe(v) + ' cm';
 
+// ---------- Lebensräume ----------
+// Damit sind die Kategorien vorbelegt. Die Buchstaben stehen als „raum“ bei jeder Art.
+const RAUM = [['w', 'Wasser'], ['r', 'Schilf und Moor'], ['f', 'Wiese und Feld'], ['b', 'Hecke und Gebüsch'], ['d', 'Wald'], ['k', 'Küste und Meer'], ['g', 'Gebirge und Fels'], ['s', 'Stadt und Garten']];
+
 // Teile, an denen sich ein Foto ausmessen lässt: Name und zugehörige Länge in cm
 const HALTUNG = .95; // sitzende Vögel sind etwas kürzer als die gestreckt gemessene Körperlänge
 const VOGELTEILE = { koerper: 'Ganzer Vogel', rumpf: 'Kopf bis Schwanzansatz', fluegel: 'Flügel', schwanz: 'Schwanz', schnabel: 'Schnabel', lauf: 'Lauf' };
@@ -37,9 +41,9 @@ const gesichert = new Set(); let verz = null;
 const verzeichnis = () => verz ||= Promise.all(['tiere', 'pflanzen'].map(n => fetch(`daten/arten-${n}.json`).then(r => { if (!r.ok) throw new Error('Das Artenverzeichnis lädt nicht.'); return r.json(); }))).then(l => { laden.alle = [...laden.alle, ...l.flat()]; datenSetzen({ arten: laden.arten, alle: laden.alle }); }).catch(e => { verz = null; throw e; });
 // Benutzte Arten liegen mit in der Datenbank, damit Besucher das große Verzeichnis nicht brauchen
 async function artSichern(a) { const { s, s2, foto, ...n } = a; await jpost('art/' + a.id, n, 'PUT'); gesichert.add(a.id); laden.arten = [...laden.arten.filter(x => x.id !== a.id), n]; datenSetzen({ arten: laden.arten, alle: laden.alle }); return ALLEID[a.id]; }
-// Fehlt die Größe, wird sie im Wikipedia-Artikel der Art nachgeschlagen
+// Fehlen Größe oder Lebensraum, werden sie im Wikipedia-Artikel der Art nachgeschlagen
 async function artBereit(id) {
-  let a = ALLEID[id]; if (!a || a.ohne || a.k === 'v' && !a.id.startsWith('x_')) return a; if (gesichert.has(id) && (a.laenge && a.mass !== 'f' || a.gesucht)) return a;
-  if ((!a.laenge || a.mass === 'f') && !a.gesucht && a.lat && !a.vonhand) { let r = null; try { r = await api('groesse?' + new URLSearchParams({ lat: a.lat, name: a.name, k: a.k, gruppe: a.gruppe })); } catch (e) { console.error('Größe', e); } if (r) { a = { ...a, gesucht: 1 }; if (r.laenge && !(a.mass === 'f' && r.mass !== 'w')) a = { ...a, laenge: r.laenge, mass: r.mass, ...(r.nurbis ? { nurbis: 1 } : {}), quelle: r.satz, seite: r.seite }; } }
+  let a = ALLEID[id]; if (!a || a.ohne || a.k === 'v' && !a.id.startsWith('x_')) return a; const ohneGr = (!a.laenge || a.mass === 'f') && !a.gesucht && !a.vonhand; if (gesichert.has(id) && !ohneGr && a.raum != null) return a;
+  if ((ohneGr || a.raum == null) && a.lat) { let r = null; try { r = await api('groesse?' + new URLSearchParams({ lat: a.lat, name: a.name, k: a.k, gruppe: a.gruppe })); } catch (e) { console.error('Größe', e); } if (r) { a = { ...a, raum: a.raum ?? (r.raum || '') }; if (ohneGr) a.gesucht = 1; if (ohneGr && r.laenge && !(a.mass === 'f' && r.mass !== 'w')) a = { ...a, laenge: r.laenge, mass: r.mass, ...(r.nurbis ? { nurbis: 1 } : {}), quelle: r.satz, seite: r.seite }; } }
   return artSichern(a);
 }

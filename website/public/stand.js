@@ -6,7 +6,7 @@ const klemm = (v, a, b) => Math.min(b, Math.max(a, v)), kopie = o => JSON.parse(
 let ALLE = [], ALLEID = {}, ARTEN = [], ART = {}, FOTOS = [], FOTO = {}, GRUPPEN = [], ROLLE = 'g';
 const besitzer = () => ROLLE === 'b';
 function datenSetzen({ fotos, arten, alle }) {
-  if (alle) { const eigen = new Map((arten || []).map(a => [a.id, a])); ALLE = [...alle.filter(a => !eigen.has(a.id)), ...eigen.values()].map(artVoll).concat(OHNE).sort((a, b) => nachName(a.name, b.name)); ALLEID = Object.fromEntries(ALLE.map(a => [a.id, a])); }
+  if (alle) { const eigen = new Map((arten || []).map(a => [a.id, a])); for (const a of alle) { const e = eigen.get(a.id); if (e && e.raum == null && a.raum) e.raum = a.raum; } ALLE = [...alle.filter(a => !eigen.has(a.id)), ...eigen.values()].map(artVoll).concat(OHNE).sort((a, b) => nachName(a.name, b.name)); ALLEID = Object.fromEntries(ALLE.map(a => [a.id, a])); }
   if (fotos) FOTOS = fotos.filter(f => ALLEID[f.art]); FOTO = Object.fromEntries(FOTOS.map(f => [f.id, f])); const da = new Set(FOTOS.map(f => f.art)); ARTEN = ALLE.filter(a => da.has(a.id)); ART = Object.fromEntries(ARTEN.map(a => [a.id, a])); GRUPPEN = [...new Set(ARTEN.map(a => a.gruppe))].sort(nachGruppe);
   // Für die Tafel wird je Art das neueste gemessene Foto vorgeschlagen, auf dem der Vogel ganz zu sehen ist
   for (const a of ARTEN) a.foto = FOTOS.find(f => f.art === a.id && f.t && f.ok && !f.ab)?.id || null;
@@ -21,9 +21,9 @@ const zeitvon = f => f.jahr ? f.jahr + '-' + String(f.monat || 1).padStart(2, '0
 const zeittext = z => { const [j, m] = z.split('-'); return MONATE[+m] + ' ' + j; };
 
 const I = Object.fromEntries(Object.entries({
-  unten: '<path d="M2 4l4 4.5L10 4"/>', rechts: '<path d="M4 2l4.5 4L4 10"/>', kreuz: '<path d="M1.5 1.5l9 9M10.5 1.5l-9 9"/>', haken: '<path d="M1.5 6.5l3 3 6-7"/>',
+  unten: '<path d="M2 4l4 4.5L10 4"/>', links: '<path d="M8 2L3.5 6 8 10"/>', rechts: '<path d="M4 2l4.5 4L4 10"/>', kreuz: '<path d="M1.5 1.5l9 9M10.5 1.5l-9 9"/>', haken: '<path d="M1.5 6.5l3 3 6-7"/>',
 }).map(([k, v]) => [k, `<svg viewBox="0 0 12 12" class="i12">${v}</svg>`]).concat(Object.entries({
-  sieb: '<path d="M3 7h10M19 7h2M3 17h2M11 17h10"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>',
+  griff: '<path d="M5 9h14M5 15h14"/>', sieb: '<path d="M3 7h10M19 7h2M3 17h2M11 17h10"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>',
   plus: '<path d="M12 4.500v15M4.500 12h15"/>', teilen: '<path d="M14 5l6 5.500-6 5.500"/><path d="M20 10.500h-8.500A7.500 7.500 0 0 0 4 18v1"/>', muell: '<path d="M4 6.500h16M9 6.500V4h6v2.500M6.500 6.500l1 13.500h9l1-13.500"/>',
   ansicht: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/>',
   stift: '<path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19z"/><path d="M14 6.5L17.5 10"/>',
@@ -43,10 +43,12 @@ const GRUND = {
   v: 2, zeit: 0, thema: 'dunkel', ut: { an: true, wann: 'immer', lage: 'im', name: true, lat: true, ort: false, datum: false },
   layout: 'mosaik', format: 'quer', gross: 0, abstand: 10, ecken: 0, sort: 'eigen', gruppe: '', saat: 1,
   reihe: [], groesse: {}, schnitt: {}, weg: [],
+  // Kategorien: g = ganze Gruppen, a = einzelne Arten, f = einzelne Fotos, jeweils 1 dabei oder 0 nicht dabei. Ohne Eintrag gilt der Lebensraum der Art.
+  kat: RAUM.map(([id, name]) => ({ id, name, g: {}, a: {}, f: {} })),
   // fotos = gewählte Fotos je Art (ohne Eintrag: das vorgeschlagene, leer: nicht auf der Tafel), fest = von Hand gelegte Tafeln je Auswahl
   tafel: { fotos: {}, spiegel: {}, vorn: [], fest: {}, lage: 'frei', lat: true, cm: true, leiste: true }
 };
-const ergaenzt = s => { if ((s.v || 1) < 2) { s = { ...s, v: 2 }; delete s.tafel; } const n = { ...kopie(GRUND), ...s }; n.ut = { ...GRUND.ut, ...(s.ut || {}) }; n.tafel = { ...kopie(GRUND.tafel), ...(s.tafel || {}) }; n.reihe = [...GRUND.reihe.filter(i => !n.reihe.includes(i)), ...n.reihe.filter(i => FOTO[i])]; return n; };
+const ergaenzt = s => { if ((s.v || 1) < 2) { s = { ...s, v: 2 }; delete s.tafel; } const n = { ...kopie(GRUND), ...s }; n.ut = { ...GRUND.ut, ...(s.ut || {}) }; n.tafel = { ...kopie(GRUND.tafel), ...(s.tafel || {}) }; n.reihe = [...GRUND.reihe.filter(i => !n.reihe.includes(i)), ...n.reihe.filter(i => FOTO[i])]; for (const c of n.kat) for (const i in c.f) if (!FOTO[i]) delete c.f[i]; return n; };
 let S = kopie(GRUND);
 const Verlauf = [], TEIL_S = ['reihe', 'groesse', 'schnitt', 'weg', 'layout', 'sort', 'gruppe', 'tafel'];
 const merk = () => JSON.stringify(Object.fromEntries(TEIL_S.map(k => [k, S[k]])));
@@ -75,20 +77,22 @@ function aendern(f, { schritt = true, ruhig = false } = {}) {
 function zurueck() { const t = Verlauf.pop(); if (!t) return; Object.assign(S, JSON.parse(t)); Speicher.merken(); neuzeichnen(); }
 
 // ---------- Filter ----------
-const wahl = { art: new Set(), ort: new Set(), zeit: new Set() }, cm = { von: null, bis: null };
+const wahl = { art: new Set(), kat: new Set(), ort: new Set(), zeit: new Set() }, cm = { von: null, bis: null };
 // Welcher Bereich gerade zu sehen ist: '' = alles. Die Tafel zeigt immer genau einen, sonst passt der Maßstab nicht.
 let klasse = '', Reich = '';
 const klassenDa = () => Object.keys(KLASSEN).filter(k => ARTEN.some(a => a.k === k));
 const tafelKlasse = () => { if (klasse && klasse !== 'l') return klasse; const n = {}; for (const a of ARTEN) if (a.foto) n[a.k] = (n[a.k] || 0) + 1; return n.v ? 'v' : Object.entries(n).sort((a, b) => b[1] - a[1])[0]?.[0] || klassenDa().find(k => k !== 'l') || 'v'; };
 const imReich = a => !Reich || a.k === Reich, artenHier = () => ARTEN.filter(imReich), gruppenHier = () => GRUPPEN.filter(g => ARTEN.some(a => a.gruppe === g && imReich(a)));
-const wert = { art: f => f.art, ort: f => f.ort, zeit: zeitvon }, FNAME = { art: 'Art', cm: 'Größe', ort: 'Ort', zeit: 'Zeit' };
-const ftext = { art: v => ART[v].name, ort: v => v || 'Ohne Ort', zeit: v => v ? zeittext(v) : 'Ohne Datum' };
+// Gehört eine Art oder ein Foto zu einer Kategorie? Das Genauere geht vor: Foto, Art, Gruppe, Lebensraum
+const KAT = id => S.kat.find(c => c.id === id), gruppeSchl = a => a.k + ':' + a.gruppe, katVor = (c, a) => c.g[gruppeSchl(a)] ?? ((a.raum || '').includes(c.id) ? 1 : 0), katArt = (c, a) => c.a[a.id] ?? katVor(c, a), inKat = (c, f) => !!(c.f[f.id] ?? katArt(c, ART[f.art]));
+const wert = { art: f => f.art, ort: f => f.ort, zeit: zeitvon, kat: f => (S.kat.find(c => wahl.kat.has(c.id) && inKat(c, f)) || S.kat.find(c => inKat(c, f)))?.id || '' }, FNAME = { art: 'Art', kat: 'Kategorie', cm: 'Größe', ort: 'Ort', zeit: 'Zeit' };
+const ftext = { art: v => ART[v].name, kat: v => KAT(v)?.name || 'Ohne Kategorie', ort: v => v || 'Ohne Ort', zeit: v => v ? zeittext(v) : 'Ohne Datum' };
 const inGruppe = g => ARTEN.filter(a => a.gruppe === g && imReich(a));
 const cmAn = () => cm.von != null || cm.bis != null, cmPasst = a => !cmAn() || !!a.laenge && (cm.von == null || mitte(a) >= cm.von) && (cm.bis == null || mitte(a) <= cm.bis);
 const bereich = (a, b) => { if (a == null) return 'Bis ' + masszahl(b); if (b == null) return 'Ab ' + masszahl(a); const x = masszahl(a), y = masszahl(b); return (x.split(' ')[1] === y.split(' ')[1] ? x.split(' ')[0] : x) + ' bis ' + y; }, cmText = () => bereich(cm.von, cm.bis);
-const passt = (f, ohne) => imReich(ART[f.art]) && (ohne === 'cm' || cmPasst(ART[f.art])) && Object.keys(wahl).every(k => k === ohne || !wahl[k].size || wahl[k].has(wert[k](f)));
+const passt = (f, ohne) => imReich(ART[f.art]) && (ohne === 'cm' || cmPasst(ART[f.art])) && Object.keys(wahl).every(k => k === ohne || !wahl[k].size || (k === 'kat' ? S.kat.some(c => wahl.kat.has(c.id) && inKat(c, f)) : wahl[k].has(wert[k](f))));
 const sichtbar = f => !S.weg.includes(f.id);
-const anzahl = (k, v) => FOTOS.filter(f => sichtbar(f) && passt(f, k) && wert[k](f) === v).length;
+const anzahl = (k, v) => FOTOS.filter(f => sichtbar(f) && passt(f, k) && (k === 'kat' ? inKat(KAT(v), f) : wert[k](f) === v)).length;
 const leeren = () => { Object.values(wahl).forEach(s => s.clear()); cm.von = cm.bis = null; };
 const gefiltert = () => cmAn() || Object.values(wahl).some(s => s.size);
 // Ist eine ganze Gruppe gewählt, steht oben „Meisen“ statt der einzelnen Arten
@@ -97,4 +101,4 @@ function wahltext(k) {
   if (k === 'art') { const g = gruppenHier().filter(g => inGruppe(g).length > 1 && inGruppe(g).every(a => wahl.art.has(a.id))); l = [...g, ...[...wahl.art].filter(id => !g.includes(ART[id].gruppe)).map(ftext.art)]; }
   return l[0] + (l.length > 1 ? ' + ' + (l.length - 1) : '');
 }
-const auswahlname = () => JSON.stringify([...Object.values(wahl).map(s => [...s].sort()), cm.von, cm.bis, ...(Reich && Reich !== 'v' ? [Reich] : [])]);
+const auswahlname = () => JSON.stringify([...['art', 'ort', 'zeit'].map(k => [...wahl[k]].sort()), cm.von, cm.bis, ...(Reich && Reich !== 'v' ? [Reich] : []), ...(wahl.kat.size ? [{ kat: [...wahl.kat].sort() }] : [])]);
