@@ -5,7 +5,8 @@ const farbwert = f => { const [h, s, l] = f.farbe || [0, 0, 50]; return s < 12 ?
 const wuerfel = (id, saat) => { let h = saat * 2654435761 >>> 0; for (const c of id) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; h ^= h >>> 13; return Math.imul(h, 1274126177) >>> 0; };
 function sortiert(l) {
   const r = new Map(S.reihe.map((id, i) => [id, i])), e = (a, b) => r.get(a.id) - r.get(b.id), n = (a, b) => ART[a.art].name.localeCompare(ART[b.art].name, 'de');
-  const v = { eigen: e, neu: (a, b) => zeitvon(b).localeCompare(zeitvon(a)) || e(a, b), alt: (a, b) => zeitvon(a).localeCompare(zeitvon(b)) || e(a, b), name: (a, b) => n(a, b) || e(a, b), ort: (a, b) => (a.ort || '~').localeCompare(b.ort || '~', 'de') || e(a, b), klein: (a, b) => mitte(ART[a.art]) - mitte(ART[b.art]) || n(a, b) || e(a, b), gross: (a, b) => mitte(ART[b.art]) - mitte(ART[a.art]) || n(a, b) || e(a, b), farbe: (a, b) => farbwert(a) - farbwert(b), zufall: (a, b) => wuerfel(a.id, S.saat) - wuerfel(b.id, S.saat) };
+  const cmOder = (f, sonst) => ART[f.art].laenge ? mitte(ART[f.art]) : sonst;
+  const v = { eigen: e, neu: (a, b) => zeitvon(b).localeCompare(zeitvon(a)) || e(a, b), alt: (a, b) => zeitvon(a).localeCompare(zeitvon(b)) || e(a, b), name: (a, b) => n(a, b) || e(a, b), ort: (a, b) => (a.ort || '~').localeCompare(b.ort || '~', 'de') || e(a, b), klein: (a, b) => cmOder(a, 1e4) - cmOder(b, 1e4) || n(a, b) || e(a, b), gross: (a, b) => cmOder(b, 0) - cmOder(a, 0) || n(a, b) || e(a, b), farbe: (a, b) => farbwert(a) - farbwert(b), zufall: (a, b) => wuerfel(a.id, S.saat) - wuerfel(b.id, S.saat) };
   return [...l].sort(v[S.sort] || e);
 }
 const quer = f => f.w > f.h;
@@ -96,7 +97,7 @@ function schnitt(f, w, h) {
 const kacheln = new Map();
 function untertitel(f) {
   const a = ART[f.art], u = neu('span', 'ut'), l = neu('span', 'ut1'), r = zusatz(f);
-  if (S.ut.name) l.append(neu('b', '', a.name)); if (S.ut.lat) l.append(neu('i', '', a.lat)); u.append(l); if (r) u.append(neu('span', 'ut2', r)); return u;
+  if (S.ut.name) l.append(neu('b', '', a.name)); if (S.ut.lat && a.lat) l.append(neu('i', '', a.lat)); u.append(l); if (r) u.append(neu('span', 'ut2', r)); return u;
 }
 function kachel(f) {
   const k = neu('div', 'k'), b = neu('button', 'bild'), i = neu('img'); i.alt = ''; i.loading = 'lazy'; i.draggable = false; const satz = `${bildK(f)} ${Math.round(f.w * Math.min(1, 800 / Math.max(f.w, f.h)))}w, ${bildG(f)} ${f.w}w`; i.srcset = satz;

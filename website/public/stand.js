@@ -6,9 +6,12 @@ const zahlDe = (v, n = 1) => v.toLocaleString('de-DE', { maximumFractionDigits: 
 // ALLE = Artenverzeichnis, ARTEN = nur die, von denen es Bilder gibt
 let ALLE = [], ALLEID = {}, ARTEN = [], ART = {}, FOTOS = [], FOTO = {}, GRUPPEN = [], ROLLE = 'g';
 const besitzer = () => ROLLE === 'b';
+// Bilder, zu denen keine einzelne Vogelart gehört: ohne Länge, nie freigestellt, nie auf der Tafel
+const OG = 'Ohne einzelne Art', OHNE = [['landschaft', 'Landschaft'], ['verschiedene', 'Verschiedene Vögel']].map(([id, name]) => ({ id, name, lat: '', autor: '', gruppe: OG }));
+const nachGruppe = (a, b) => (a === OG) - (b === OG) || a.localeCompare(b, 'de');
 function datenSetzen({ fotos, arten, alle }) {
-  if (alle) { const eigen = new Map((arten || []).map(a => [a.id, a])); ALLE = [...alle.filter(a => !eigen.has(a.id)), ...eigen.values()].sort((a, b) => a.name.localeCompare(b.name, 'de')); ALLEID = Object.fromEntries(ALLE.map(a => [a.id, a])); }
-  if (fotos) FOTOS = fotos.filter(f => ALLEID[f.art]); FOTO = Object.fromEntries(FOTOS.map(f => [f.id, f])); const da = new Set(FOTOS.map(f => f.art)); ARTEN = ALLE.filter(a => da.has(a.id)); ART = Object.fromEntries(ARTEN.map(a => [a.id, a])); GRUPPEN = [...new Set(ARTEN.map(a => a.gruppe))].sort((a, b) => a.localeCompare(b, 'de'));
+  if (alle) { const eigen = new Map((arten || []).map(a => [a.id, a])); ALLE = [...alle.filter(a => !eigen.has(a.id)), ...eigen.values(), ...OHNE].sort((a, b) => a.name.localeCompare(b.name, 'de')); ALLEID = Object.fromEntries(ALLE.map(a => [a.id, a])); }
+  if (fotos) FOTOS = fotos.filter(f => ALLEID[f.art]); FOTO = Object.fromEntries(FOTOS.map(f => [f.id, f])); const da = new Set(FOTOS.map(f => f.art)); ARTEN = ALLE.filter(a => da.has(a.id)); ART = Object.fromEntries(ARTEN.map(a => [a.id, a])); GRUPPEN = [...new Set(ARTEN.map(a => a.gruppe))].sort(nachGruppe);
   // Für die Tafel wird je Art das neueste gemessene Foto vorgeschlagen, auf dem der Vogel ganz zu sehen ist
   for (const a of ARTEN) a.foto = FOTOS.find(f => f.art === a.id && f.t && f.ok && !f.ab)?.id || null;
   GRUND.reihe = FOTOS.map(f => f.id); S.reihe = [...GRUND.reihe.filter(i => !S.reihe.includes(i)), ...S.reihe.filter(i => FOTO[i])]; S.weg = S.weg.filter(i => FOTO[i]);
@@ -79,7 +82,7 @@ const wahl = { art: new Set(), ort: new Set(), zeit: new Set() }, cm = { von: nu
 const wert = { art: f => f.art, ort: f => f.ort, zeit: zeitvon }, FNAME = { art: 'Art', cm: 'Größe', ort: 'Ort', zeit: 'Zeit' };
 const ftext = { art: v => ART[v].name, ort: v => v || 'Ohne Ort', zeit: v => v ? zeittext(v) : 'Ohne Datum' };
 const inGruppe = g => ARTEN.filter(a => a.gruppe === g);
-const cmAn = () => cm.von != null || cm.bis != null, cmPasst = a => (cm.von == null || mitte(a) >= cm.von) && (cm.bis == null || mitte(a) <= cm.bis);
+const cmAn = () => cm.von != null || cm.bis != null, cmPasst = a => !cmAn() || !!a.laenge && (cm.von == null || mitte(a) >= cm.von) && (cm.bis == null || mitte(a) <= cm.bis);
 const cmText = () => cm.von == null ? 'Bis ' + cm.bis + ' cm' : cm.bis == null ? 'Ab ' + cm.von + ' cm' : cm.von + ' bis ' + cm.bis + ' cm';
 const passt = (f, ohne) => (ohne === 'cm' || cmPasst(ART[f.art])) && Object.keys(wahl).every(k => k === ohne || !wahl[k].size || wahl[k].has(wert[k](f)));
 const sichtbar = f => !S.weg.includes(f.id);
