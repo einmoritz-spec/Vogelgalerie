@@ -1,0 +1,19 @@
+/* Löschen: Knopf in der Großansicht und Fenster für viele Bilder (Kacheln wie beim Hochladen, verwalten.css) */
+#loeschen{display:none}#loeschen{right:134px;top:12px;transition:opacity .25s}.mein #loeschen{display:grid}:root:not([data-thema=hell]) #loeschen{filter:drop-shadow(0 0 3px #000a)}.gast #schau #loeschen{display:none}
+.mein div#herz{right:194px}#schau.pur #loeschen,#schau.nah #loeschen,#schau.handyzug #loeschen{opacity:0;pointer-events:none}
+#loesch{position:fixed;inset:0;width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border:0;padding:0;background:var(--grund);color:var(--tinte)}#loesch:focus{outline:none}#loesch[open]{display:flex;flex-direction:column}
+[data-thema=hell] #loesch{--grund:#fff;--tinte:#191713;--leise:#6d6860;--feld:#fff;--hauch:#f1efeb}
+#loesch>header{display:flex;align-items:center;padding:16px 16px 8px 24px}#loesch h2{font:27px/1 var(--buch);margin-right:auto}
+.lwerk{display:flex;align-items:center;gap:12px;padding:0 24px 12px}.lwerk input{width:min(320px,100%);height:44px;border:0;border-bottom:1.5px solid var(--leise);border-radius:0;background:none;color:inherit;font:inherit;padding:0 2px;-webkit-appearance:none;appearance:none}.lwerk input:focus{outline:0;border-color:var(--tinte)}.lwerk input::placeholder{color:var(--leise);opacity:1}
+#loesch .reihe{flex:none;grid-auto-columns:minmax(82px,1fr)}.lwerk .chip{flex:none}
+#loesch .hgit{flex:1;min-height:0;overscroll-behavior:contain;align-items:start}#loesch .hk.an img{outline-offset:-1px}#loesch .nix{grid-column:1/-1;color:var(--leise);padding:20px 0}
+.lgr{grid-column:1/-1;display:flex;align-items:center;margin:0 0 -10px}.lgr .hgr{margin:0}.lgr .hgr b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lgr .pfeil{width:44px;height:44px;color:var(--leise)}
+#loesch .hgr[aria-pressed=mixed] i{background:linear-gradient(var(--tinte),var(--tinte)) 50%/10px 2px no-repeat}
+#loesch>footer{display:flex;align-items:center;gap:14px;padding:12px 24px calc(14px + env(safe-area-inset-bottom));border-top:1px solid #8883;min-height:76px}#loesch>footer :is(.lalle,.lzurueck){margin-left:-13px}#loesch>footer .ja{margin-left:auto;justify-content:center;min-width:200px;font-variant-numeric:tabular-nums}#loesch>footer .sbahn{flex:1}#loesch>footer .sinfo{margin-right:auto}#loesch>footer .sinfo~.ja{margin-left:0;min-width:120px}#loesch>header .tk{color:var(--leise)}:is(#loesch,#fenster.lfrage) .ja.rot{background:#c8452f;color:#fff}#melde .mrueck{margin-left:16px;text-decoration:underline;text-underline-offset:4px;padding:12px 6px;margin:-12px -6px -12px 12px}#loesch.laeuft>footer .sinfo{margin:0;min-width:96px}
+#loesch.laeuft .hgit,#loesch.laeuft .lwerk{opacity:.45}
+@media(max-width:900px){
+ #loeschen{right:118px}.mein div#herz{right:174px}
+ #loesch>header{padding:10px 8px 4px 16px}#loesch h2{font-size:24px}.lwerk{flex-wrap:wrap;gap:10px;padding:0 16px 10px}.lwerk input{width:100%}.lwerk .reihe{flex:1!important}#loesch .lwerk .reihe{grid-auto-columns:1fr}.lgr{margin-bottom:-8px}
+ #loesch>footer{gap:8px;padding:10px 16px calc(12px + env(safe-area-inset-bottom))}#loesch>footer .ja{flex:1;min-width:0}#loesch>footer .lalle{min-width:84px}#loesch>footer .sinfo:not(:nth-last-child(2)){font-size:15px}#loesch:not(.laeuft)>footer:has(.sinfo){flex-wrap:wrap}#loesch:not(.laeuft)>footer .sinfo{width:100%}#loesch:not(.laeuft)>footer .sinfo~.tk:not(.ja){margin-left:-11px}
+}
+@media(max-width:900px) and (max-height:480px){.lwerk{flex-wrap:nowrap}.lwerk .reihe{flex:none!important}#loesch .lwerk .reihe{grid-auto-columns:82px}}
