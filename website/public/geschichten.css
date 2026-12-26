@@ -3,7 +3,7 @@
 #text .gesch p{font-size:16px;line-height:1.5;max-width:74ch;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 #text .gfuss{display:flex;align-items:center;gap:14px;font-size:14px;min-height:20px;margin-top:4px}
 #text .gfuss button{pointer-events:auto;font:inherit;color:#fff;padding:12px 14px;margin:-12px -14px;text-decoration:underline;text-underline-offset:3px}[data-thema=hell] #text .gfuss button{color:#191713}
-#text .gfuss button[hidden]{display:none}#text .gfuss small{font-size:14px;opacity:.75}
+#text .gfuss button[hidden]{display:none}
 #schau.pur #text *{pointer-events:none}
 #band figure.mitg{padding-bottom:186px}
 #text.gauf{isolation:isolate}#text.gauf::before{content:"";position:absolute;inset:-56px -28px -24px;z-index:-1;background:linear-gradient(#0c0c0b00,#0c0c0bf2 56px)}[data-thema=hell] #text.gauf::before{background:linear-gradient(#fff0,#fffffff2 56px)}

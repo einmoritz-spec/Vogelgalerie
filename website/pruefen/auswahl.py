@@ -39,8 +39,8 @@ with sync_playwright() as p:
     ok('Eigene Bilder laden',all(laedt(q,a) for a in adr[soll[0]]));ok('Fremde Bilder gesperrt, in jeder Größe',not any(laedt(q,a) for i in erfurt for a in adr[i]));ok('Ausgeblendete gesperrt',not any(laedt(q,a) for i in weg for a in adr[i]))
     ok('Gast darf keine Links ansehen oder erstellen',q.evaluate("Promise.all([fetch('/api/links'),fetch('/api/links',{method:'POST',body:'{}'}),fetch('/api/zugang')]).then(l=>l.map(r=>r.status))")==[403]*3)
     ok('Echte Größe nur, wenn etwas gemessen ist',q.evaluate("getComputedStyle(document.querySelector('[data-geh=tafel]')).display==='none'")==q.evaluate("!ARTEN.some(a=>tafelfotos(a).length)"));q.evaluate("geh('tafel')");q.wait_for_timeout(1500);s(q,'pc-gast-tafel');q.evaluate("geh('bilder')")
-    # Geschichten kommen auch hier erst nach der Freigabe mit
-    frei=lambda an:g.evaluate("an=>jpost('geschichten',{an})",an);war=g.evaluate('geschichtenAn');g.evaluate("i=>fotoSichern({...FOTO[i],geschichte:'NURFUERMICH'})",soll[0]);g.evaluate("i=>fotoSichern({...FOTO[i],geschichte:'FREMDETEXTE'})",erfurt[1]);frei(False);ok('Geschichte ohne Freigabe nicht dabei','NURFUERMICH' not in roh(q));frei(True);t=roh(q);ok('Mit Freigabe nur zu Fotos der Auswahl','NURFUERMICH' in t and 'FREMDETEXTE' not in t);frei(war)
+    # Geschichten nur zu den Fotos der Auswahl
+    g.evaluate("i=>fotoSichern({...FOTO[i],geschichte:'EIGENERTEXT'})",soll[0]);g.evaluate("i=>fotoSichern({...FOTO[i],geschichte:'FREMDETEXTE'})",erfurt[1]);t=roh(q);ok('Geschichten nur zu Fotos der Auswahl','EIGENERTEXT' in t and 'FREMDETEXTE' not in t)
     for i in [soll[0],erfurt[1]]: g.evaluate("i=>{const {geschichte,...f}=FOTO[i];return fotoSichern(f)}",i)
     # Herzen nur für Fotos der Auswahl
     war=g.evaluate('Herz.an');herzen=lambda an:g.evaluate("an=>jpost('herzen',{an})",an);herzen(True);h_=lambda w,i,a='PUT':w.evaluate("([i,m])=>fetch('/api/herz/'+i,{method:m}).then(r=>r.status)",[i,a])

@@ -88,7 +88,6 @@ async function wege(req, env, ctx) {
   if (w[0] === 'foto' && m === 'DELETE') { await umziehen(env, kennung(w[1]), 'fotos', 'papierkorb'); return json({ ok: 1 }); }
   if (w[0] === 'papierkorb' && m === 'POST') { await umziehen(env, kennung(w[1]), 'papierkorb', 'fotos'); return json({ ok: 1 }); }
   if (w[0] === 'papierkorb' && m === 'DELETE') { await tabellen(env); await vernichten(env, kennung(w[1])); return json({ ok: 1 }); }
-  if (w[0] === 'geschichten' && m === 'POST') { const { an } = JSON.parse(await text(req, 100)); if (typeof an !== 'boolean') throw new Halt(400, 'Ungültig.'); await setze(env, { geschichten: an ? 1 : 0 }); return json({ an }); }
   if (w[0] === 'gesichert' && m === 'POST') { const gesichert = Date.now(); await setze(env, { gesichert }); return json({ gesichert }); }
   if (w[0] === 'bild' && m === 'PUT') return ablegen(req, env, kennung(w[1]), w[2]);
   if (w[0] === 'art' && m === 'PUT') return eintragSichern(env, 'arten', kennung(w[1]), await text(req, 8000), 4000);
@@ -160,15 +159,15 @@ async function aufraeumen(env) {
   for (const { id } of l) { const o = (await env.BILDER.list({ prefix: `b/${id}/` })).objects; if (o.length) await env.BILDER.delete(o.map(x => x.key)); await env.DB.prepare("DELETE FROM fotos WHERE id = ?1 AND daten = ''").bind(id).run(); }
   for (const { id } of (await env.DB.prepare('SELECT id FROM papierkorb WHERE weg < ?1 LIMIT 20').bind(Date.now() - KORB_TAGE * TAG * 1000).all()).results) await vernichten(env, id);
 }
-// Die Angaben liegen schon als fertiger Text vor und werden nur aneinandergehängt. Gäste bekommen sie ohne die Koordinaten der Aufnahme (wo) und ohne Geschichten, solange der Besitzer die nicht freigibt
-const GASTDATEN = "CASE WHEN EXISTS (SELECT 1 FROM werte WHERE name = 'geschichten' AND wert = '1') THEN json_remove(daten, '$.wo') ELSE json_remove(daten, '$.wo', '$.geschichte') END daten";
+// Die Angaben liegen schon als fertiger Text vor und werden nur aneinandergehängt. Gäste bekommen sie ohne die Koordinaten der Aufnahme (wo)
+const GASTDATEN = "json_remove(daten, '$.wo') daten";
 // Gäste mit einem Link für eine Auswahl bekommen nur diese Fotos, deren Arten und den passenden Teil des Standes
 async function daten(env, wer, ctx) {
   const b = wer.rolle === 'b'; if (wer.auswahl) return json({ rolle: 'g', ...await ausschnitt(env, wer) });
-  const gast = b ? null : await gastFotos(env); await tabellen(env); const [f, a, s, k, g] = await env.DB.batch([env.DB.prepare(`SELECT ${b ? 'daten' : 'id, ' + GASTDATEN} FROM fotos WHERE daten != '' ORDER BY angelegt DESC, id`), env.DB.prepare('SELECT daten FROM arten'), env.DB.prepare(`SELECT name, wert FROM werte WHERE name IN (${b ? "'stand'," : ''}'stand_nr')`), ...(b ? [env.DB.prepare("SELECT daten, weg FROM papierkorb WHERE daten != '' ORDER BY weg DESC"), env.DB.prepare("SELECT wert FROM werte WHERE name = 'geschichten'")] : [])]);
+  const gast = b ? null : await gastFotos(env); await tabellen(env); const [f, a, s, k] = await env.DB.batch([env.DB.prepare(`SELECT ${b ? 'daten' : 'id, ' + GASTDATEN} FROM fotos WHERE daten != '' ORDER BY angelegt DESC, id`), env.DB.prepare('SELECT daten FROM arten'), env.DB.prepare(`SELECT name, wert FROM werte WHERE name IN (${b ? "'stand'," : ''}'stand_nr')`), ...(b ? [env.DB.prepare("SELECT daten, weg FROM papierkorb WHERE daten != '' ORDER BY weg DESC")] : [])]);
   if (b) ctx.waitUntil(aufraeumen(env).catch(e => console.error('Aufräumen', e.message)));
   const z = Object.fromEntries(s.results.map(r => [r.name, r.wert]));
-  return json(`{"rolle":"${b ? 'b' : 'g'}",${b || wer.link ? '' : '"code":true,'}"nr":${+(z.stand_nr || 0)},"stand":${(b ? z.stand : gast.stand) || 'null'},"arten":[${a.results.map(r => r.daten).join(',')}],"fotos":[${(b ? f.results : f.results.filter(r => gast.ids.has(r.id))).map(r => r.daten).join(',')}]${k ? `,"korb":[${k.results.map(r => `{"weg":${r.weg},"foto":${r.daten}}`).join(',')}],"geschichten":${g.results[0]?.wert === '1'}` : ''}}`);
+  return json(`{"rolle":"${b ? 'b' : 'g'}",${b || wer.link ? '' : '"code":true,'}"nr":${+(z.stand_nr || 0)},"stand":${(b ? z.stand : gast.stand) || 'null'},"arten":[${a.results.map(r => r.daten).join(',')}],"fotos":[${(b ? f.results : f.results.filter(r => gast.ids.has(r.id))).map(r => r.daten).join(',')}]${k ? `,"korb":[${k.results.map(r => `{"weg":${r.weg},"foto":${r.daten}}`).join(',')}]` : ''}}`);
 }
 
 // ---------- Auswahl eines Links ----------

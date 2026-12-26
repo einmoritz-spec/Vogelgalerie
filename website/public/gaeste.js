@@ -96,5 +96,5 @@ function gastTeile() {
     neu('h3', '', S.start.art === 'wand' ? 'Auf der Startseite' : 'Bilderwand darunter'), wahlreihe([[false, 'Alle Bilder'], [true, 'Nur die ersten']], g.zahl > 0, k => gastAendern(g => { Gast.mehr = false; g.zahl = k ? Math.min(12, max) : 0; })), ...(g.zahl > 0 ? [schieber('Anzahl', 1, max, 1, zahl, v => { Gast.mehr = false; S.gast.zahl = v; Speicher.merken(); liste = holen(); wand(true); }, v => v), um('Knopf „Alle Bilder“', 'mehr')] : []),
     neu('h3', '', 'Farbe'), themaReihe(), ...aussehenTeile(), r,
     neu('h3', '', 'Filter'), c,
-    neu('h3', '', 'Gäste dürfen'), um('Bereiche wählen', 'reiche'), um('Größenvergleich ansehen', 'tafel'), um('Ansicht für sich umstellen', 'ansicht'), geschichtenSchalter('Geschichten lesen'), herzSchalter('Herzen geben'), u];
+    neu('h3', '', 'Gäste dürfen'), um('Bereiche wählen', 'reiche'), um('Größenvergleich ansehen', 'tafel'), um('Ansicht für sich umstellen', 'ansicht'), herzSchalter('Herzen geben'), u];
 }
