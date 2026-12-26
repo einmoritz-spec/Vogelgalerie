@@ -10,7 +10,7 @@
  main{padding-bottom:calc(28px + var(--leiste))}
 
  /* Kopf: gleitet beim Herunterscrollen weg. Verschoben werden die Teile, nicht der Kopf, sonst wandert die Leiste unten mit */
- #kopf{flex-wrap:nowrap;align-content:normal;gap:8px;padding:0 12px;background:none;pointer-events:none}#kopf>*{pointer-events:auto}
+ #kopf{flex-wrap:nowrap;align-content:normal;padding:0 12px;background:none;pointer-events:none}#kopf>*{pointer-events:auto}
  #kopf::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--grund)}
  #kopf::before,.name,.werkz,#wechsel{transition:translate var(--ruck),background .3s}.handyweg :is(#kopf::before,.name,.werkz,#wechsel),.handyweg #kopf::before{translate:0 calc(-1*var(--kopf) - 4px)}
  .werkz{flex:none;margin-right:-10px}.werkz .sym{border-radius:22px}
