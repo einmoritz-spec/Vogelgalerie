@@ -1,0 +1,6 @@
+.ml1.luft{stroke:#ff6a4d;stroke-dasharray:9 6}
+.mhilfe{position:absolute;left:16px;bottom:16px;width:168px;padding:10px 12px;border-radius:10px;background:#161614e0;box-shadow:0 6px 24px #0007;pointer-events:none}.mhilfe[hidden],.zeichnen .mhilfe{display:none}.mhilfe svg{position:static;display:block;width:100%;height:auto}
+.mhilfe .vogel{fill:#d9d5cc33;stroke:#e9e5dc;stroke-width:1.3;stroke-linejoin:round;stroke-linecap:round}.mhilfe .bein,.mhilfe .strich{fill:none}.mhilfe .strich{opacity:.55}.mhilfe .auge{fill:#e9e5dc;stroke:none}.mhilfe polyline{fill:none;stroke:#ffd84a;stroke-width:2.2;stroke-linejoin:round}.mhilfe .ende{fill:#ffd84a;stroke:#161614;stroke-width:1}
+@media(max-width:900px){.mhilfe{left:10px;bottom:10px;width:124px;padding:7px 9px}}
+.mhilfe.rechts{left:auto;right:16px}.mhilfe.oben{bottom:auto;top:16px}.mhilfe.oben:has(~.lupe:not([hidden])){visibility:hidden}
+@media(max-width:900px){.mhilfe.rechts{left:auto;right:10px}.mhilfe.oben{bottom:auto;top:10px}}

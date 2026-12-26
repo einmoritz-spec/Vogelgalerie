@@ -19,16 +19,18 @@ const masszahl = v => v < 1 ? zahlDe(v * 10) + ' mm' : v >= 200 ? zahlDe(v / 100
 const RAUM = [['w', 'Wasser'], ['r', 'Schilf und Moor'], ['f', 'Wiese und Feld'], ['b', 'Hecke und Gebüsch'], ['d', 'Wald'], ['k', 'Küste und Meer'], ['g', 'Gebirge und Fels'], ['s', 'Stadt und Garten']];
 
 // Teile, an denen sich ein Foto ausmessen lässt: Name und zugehörige Länge in cm
-const HALTUNG = .95; // sitzende Vögel sind etwas kürzer als die gestreckt gemessene Körperlänge
-const VOGELTEILE = { koerper: 'Ganzer Vogel', rumpf: 'Kopf bis Schwanzansatz', fluegel: 'Flügel', schwanz: 'Schwanz', schnabel: 'Schnabel', lauf: 'Lauf' };
+// Die Körperlänge ist am gestreckten Vogel gemessen. Eine gerade Linie vom Schnabel zum Schwanz ist beim sitzenden kürzer, daher der Abzug.
+// Folgt die Linie Hals und Rücken, misst sie schon selbst gestreckt: ab 5 % Umweg fällt der Abzug weg, dazwischen gleitend
+const HALTUNG = .95, haltung = p => { const g = Math.hypot(p.at(-1)[0] - p[0][0], p.at(-1)[1] - p[0][1]) || 1, l = p.slice(1).reduce((s, q, i) => s + Math.hypot(q[0] - p[i][0], q[1] - p[i][1]), 0); return Math.min(1, HALTUNG + Math.max(0, l / g - 1)); };
+const VOGELTEILE = { koerper: 'Schnabel bis Schwanzende', rumpf: 'Stirn bis Schwanzansatz', fluegel: 'Flügel', schwanz: 'Schwanz', schnabel: 'Schnabel', lauf: 'Lauf' };
 function teileVon(a) {
   if (a.k === 'v') return [...Object.entries(VOGELTEILE).filter(([k]) => a.laenge && (k === 'koerper' || a.teile)), ['eigen', 'Eigene Strecke']];
   const m = massVon(a), l = []; if (a.laenge) l.push({ w: ['spann', 'Flügelspannweite'], f: ['vfluegel', 'Vorderflügel'], h: ['hoehe', 'Ganze Pflanze'], b: ['hut', 'Hutbreite'], r: ['koerper', 'Kopf bis Rumpf'] }[m] || ['koerper', 'Ganzer Körper']);
   if (a.teile?.vfluegel && m !== 'f') l.push(['vfluegel', 'Vorderflügel']); if (a.teile?.hfluegel) l.push(['hfluegel', 'Hinterflügel']); return [...l, ['eigen', 'Eigene Strecke']];
 }
-function teilcm(a, t, k = mitte(a)) {
+function teilcm(a, t, k = mitte(a), p = null) {
   if (t === 'eigen') return k || 1; const m = mitte(a) || 1; if (a.k !== 'v') return t === 'hfluegel' || t === 'vfluegel' && massVon(a) !== 'f' ? a.teile[t] * k / m : k;
-  return t === 'koerper' ? k * HALTUNG : t === 'rumpf' ? k - a.teile.schwanz - a.teile.schnabel * .8 : a.teile[t] * k / m;
+  return t === 'koerper' ? k * (p ? haltung(p) : HALTUNG) : t === 'rumpf' ? k - a.teile.schwanz - a.teile.schnabel * .8 : a.teile[t] * k / m;
 }
 // Spanne, in der sich ein einzelnes Tier oder eine einzelne Pflanze einstellen lässt
 const spanneVon = a => a.laenge[1] / a.laenge[0] < 1.12 || a.nurbis ? [a.laenge[0] * (a.nurbis ? .3 : .85), a.laenge[1] * 1.15] : a.laenge;

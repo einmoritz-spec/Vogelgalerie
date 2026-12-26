@@ -1,7 +1,7 @@
 // Tafel „Echte Größe“: alles in cm, ein Maßstab für alles auf dem Blatt
 const linie = p => p.slice(1).reduce((s, q, i) => s + Math.hypot(q[0] - p[i][0], q[1] - p[i][1]), 0);
 const messung = f => f.mess;
-const jecm = (f, m = messung(f)) => linie(m.p) / teilcm(artFuer(f), m.teil, m.k) * (1 + (m.fein || 0) / 100);
+const jecm = (f, m = messung(f)) => linie(m.p) / teilcm(artFuer(f), m.teil, m.k, m.p) * (1 + (m.fein || 0) / 100);
 const mitMass = (f, m) => { const s = jecm(f, m); return [f.tafel[2] / s, f.tafel[3] / s]; };
 
 // ---------- Welche Fotos auf der Tafel stehen ----------

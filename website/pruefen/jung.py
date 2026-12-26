@@ -39,7 +39,7 @@ with sync_playwright() as p:
     soll('gespeichert',g.evaluate(N+".map(f=>[f.datei,!!f.jung])"),[['NILGANS_1',False],['NILGANS_2',True]])
     soll('beide müssen gemessen werden',g.evaluate("luecken().filter(x=>x.a.id==='nilgans').length"),2)
     # ---------- Messen ----------
-    g.evaluate("messen("+N+"[1].id)");g.wait_for_timeout(900);soll('nur ganzer Körper und eigene Strecke',g.evaluate("[...document.querySelectorAll('.mseite .chips .chip')].map(x=>x.textContent)"),['Ganzer Vogel','Eigene Strecke']);soll('Name beim Messen',g.inner_text('.mkopf h2'),'Nilgans, juvenil');bild(g,'pc-messen');g.click('.mfuss .ja');g.wait_for_timeout(700)
+    g.evaluate("messen("+N+"[1].id)");g.wait_for_timeout(900);soll('nur ganzer Körper und eigene Strecke',g.evaluate("[...document.querySelectorAll('.mseite .chips .chip')].map(x=>x.textContent)"),['Schnabel bis Schwanzende','Eigene Strecke']);soll('Name beim Messen',g.inner_text('.mkopf h2'),'Nilgans, juvenil');bild(g,'pc-messen');g.click('.mfuss .ja');g.wait_for_timeout(700)
     g.evaluate("messen("+N+"[0].id)");g.wait_for_timeout(700);g.click('.mfuss .ja');g.wait_for_timeout(900)
     soll('Größe des Jungtiers',g.evaluate(N+"[1].mess.k"),34)
     # ---------- Größenvergleich ----------

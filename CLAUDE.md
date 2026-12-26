@@ -28,6 +28,7 @@ python3 website/pruefen/buehne.py      # Bühne auf der Startseite (nach seite.p
 python3 website/pruefen/startseite.py  # Käfer bis Schwan, Jahreskreis, Farben, auch als Gast (nach buehne.py)
 python3 website/pruefen/blick.py       # „Echte Größe“: Zeichnung, Originalfoto, Hervorheben (nach seite.py)
 python3 website/pruefen/druecken.py    # Größenvergleich: langes Drücken und Rechtsklick öffnen das Bearbeiten (nach seite.py)
+python3 website/pruefen/messhilfe.py   # Nachmessen von Vögeln: Zeichnung, biegbare Linie, „Größen prüfen“ (nach seite.py)
 python3 website/pruefen/ausbessern.py  # Freisteller mit dem Pinsel ausbessern, alte einmal neu schneiden (direkt nach seite.py)
 python3 website/pruefen/geschichten.py  # Geschichten zu Bildern (nach seite.py)
 python3 website/pruefen/jung.py        # Jungtiere: Hochladen, Angaben, Größenvergleich, Gäste (nach seite.py und blick.py)
