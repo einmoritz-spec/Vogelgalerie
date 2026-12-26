@@ -1,0 +1,9 @@
+/* Zaunkönig oben links statt des Namens (logo.js). Der Name bleibt als Text im Knopf, für Vorleseprogramme */
+[data-logo=stich]{--ld:url(/logo/stich-dunkel.webp);--lh:url(/logo/stich-hell.webp)}
+[data-logo=lino]{--ld:url(/logo/lino-dunkel.webp);--lh:url(/logo/lino-hell.webp)}
+[data-logo=farbe]{--ld:url(/logo/farbe-dunkel.webp);--lh:url(/logo/farbe-hell.webp)}
+#heim::after,.logobild{content:"";display:block;flex:none;width:49px;height:40px;background:var(--ld) left center/contain no-repeat}
+:is([data-thema=hell],[data-auftakt=papier]) #heim::after,:is([data-thema=hell],[data-auftakt=papier]) .logobild{background-image:var(--lh)}
+#heim{display:flex;align-items:center;flex:none;overflow:visible;font-size:0!important}
+.logos button{height:auto;min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px 4px}.logos .logobild{background-position:center}
+@media(max-width:345px){#heim{display:flex!important;padding-right:0}}

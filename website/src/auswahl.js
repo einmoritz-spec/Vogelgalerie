@@ -22,7 +22,7 @@ export function auswahlFotos(wahl, fotos, eigene, weg) {
   return fotos.filter(f => !aus.has(f.id) && drin.has(art === 'k' ? a(f.art).k : art === 'ort' ? f.ort : f.id));
 }
 // Nur bekannte Felder, und darin nur, was die Fotos der Auswahl betrifft. Ein neues Feld im Stand fehlt hier also, bis es jemand bewusst dazunimmt
-const EINFACH = ['v', 'zeit', 'thema', 'ut', 'layout', 'format', 'gross', 'abstand', 'ecken', 'sort', 'gruppe', 'saat'];
+const EINFACH = ['v', 'zeit', 'thema', 'ut', 'layout', 'format', 'gross', 'abstand', 'ecken', 'sort', 'gruppe', 'saat', 'logo'];
 export function auswahlStand(s, fotos, eigene) {
   if (!s) return null; const da = new Set(fotos.map(f => f.id)), arten = new Set(fotos.map(f => f.art)), a = artDaten(eigene), foto = i => da.has(i), n = {}; for (const k of EINFACH) if (k in s) n[k] = s[k];
   n.reihe = alsListe(s.reihe).filter(foto); n.weg = []; n.groesse = nur(s.groesse, foto); n.schnitt = nur(s.schnitt, foto);

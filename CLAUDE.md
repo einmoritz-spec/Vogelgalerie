@@ -35,6 +35,7 @@ python3 website/pruefen/ordner.py      # Artname nur einmal je Galerie, Ort und 
 python3 website/pruefen/auswahl.py     # Links für eine Auswahl (nach buehne.py)
 python3 website/pruefen/gaeste.py      # Gästeansicht einstellen, Vorschau gleich Gast (nach buehne.py)
 python3 website/pruefen/menue.py       # Menü oben rechts, Umschalter, Filter, flacher Kopf (nach seite.py)
+python3 website/pruefen/logo.py        # Logo oben links, umstellen, Gäste (nach seite.py)
 python3 website/pruefen/handy.py       # Handy: Leisten, Wegziehen, Zurück (nach seite.py)
 node website/pruefen/groesse.mjs; node website/pruefen/lebensraum.mjs; node website/pruefen/auswahl.mjs
 ```

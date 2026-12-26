@@ -55,7 +55,7 @@ function gastAendern(f, ruhig = true) { f(S.gast); Speicher.merken(); neuzeichne
 // ---------- Rahmen der Seite ----------
 function gastRahmen() {
   const K = document.body.classList, g = gastWahl(), name = g.name.trim() || NAME; K.toggle('mein', !alsGast()); K.toggle('gast', !besitzer()); K.toggle('gastsicht', Gast.an); document.querySelector('[data-geh=tafel]').hidden = !tafelDa();
-  if ($('heim').textContent !== name) $('heim').textContent = name; document.title = name;
+  if ($('heim').textContent !== name) $('heim').textContent = name; document.title = name; logoRahmen();
   let l = $('gastleiste'); if (!Gast.an) l?.remove(); else {
     if (!l) { l = neu('div'); l.id = 'gastleiste'; document.body.append(l); } const k = (name, tu, art = '') => { const b = neu('button', 'tk ' + art, name); b.type = 'button'; b.onclick = tu; return b; };
     l.replaceChildren(neu('span', '', 'Das sehen Gäste'), k('Einstellen', gastFeld, offen === 'gast' ? 'an' : ''), ...(seite === 'bilder' ? [k('Anordnen', () => umschalten(true))] : []), k('Beenden', gastEnde, 'ja'));
@@ -85,7 +85,7 @@ function gastTeile() {
   const text = (name, k, max, hin) => { const [l, i] = zeileFeld(name, 'text', g[k]); i.maxLength = max; if (hin) i.placeholder = hin; i.oninput = () => { S.gast[k] = i.value; Speicher.merken(); gastRahmen(); wand(true); }; return l; };
   const auswahl = (name, o, ist, tu) => { const l = neu('label', 'fe'), s = neu('select'); for (const [k, n] of o) { const x = neu('option', '', n); x.value = k; s.append(x); } s.value = ist; s.onchange = () => tu(s.value); l.append(neu('span', '', name), s); return l; };
   const da = Gast.fotos.filter(f => !Echt.weg.includes(f.id)), n = da.filter(f => !S.weg.includes(f.id)).length, um = (name, k) => schalter(name, g[k], () => gastAendern(g => { g[k] = !g[k]; })), t = neu('div', 'btexte'), r = neu('div', 'btexte'), c = neu('div', 'chips');
-  t.append(text('Name oben links', 'name', 30, NAME), text('Titel', 'titel', 60), text('Text dazu', 'text', 160));
+  t.append(text('Name im Browser-Tab', 'name', 30, NAME), text('Titel', 'titel', 60), text('Text dazu', 'text', 160));
   const max = Math.max(1, Math.min(Gast.alle, 100)), zahl = klemm(g.zahl || 12, 1, max);
   r.append(auswahl('Reihenfolge', Object.entries(SORT), S.sort, k => still(s => { if (k === 'zufall') s.saat++; if (s.layout === 'frei' && k !== 'eigen') s.layout = 'mosaik'; s.sort = k; })), auswahl('Zwischenüberschriften', [['', 'Keine'], ['art', 'Art'], ['kat', 'Kategorie'], ['ort', 'Ort'], ['zeit', 'Zeit']], S.gruppe, k => still(s => { s.gruppe = k; if (k && s.layout === 'frei') s.layout = 'mosaik'; })));
   for (const [k, name] of [...Object.entries(FNAME), ['sort', 'Sortieren']]) { const b = neu('button', 'chip' + (g.filter[k] ? ' an' : ''), name); b.type = 'button'; b.setAttribute('aria-pressed', !!g.filter[k]); b.onclick = () => gastAendern(g => { g.filter[k] = !g.filter[k]; }); c.append(b); }
