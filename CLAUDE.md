@@ -34,7 +34,7 @@ python3 website/pruefen/artseite.py    # Seite je Art, auch als Gast (direkt nac
 python3 website/pruefen/ordner.py      # Artname nur einmal je Galerie, Ort und Tag anklicken (nach buehne.py)
 python3 website/pruefen/auswahl.py     # Links für eine Auswahl (nach buehne.py)
 python3 website/pruefen/gaeste.py      # Gästeansicht einstellen, Vorschau gleich Gast (nach buehne.py)
-python3 website/pruefen/menue.py       # Menü oben rechts, Filter daneben, flacher Kopf (nach seite.py)
+python3 website/pruefen/menue.py       # Menü oben rechts, Umschalter, Filter, flacher Kopf (nach seite.py)
 python3 website/pruefen/handy.py       # Handy: Leisten, Wegziehen, Zurück (nach seite.py)
 node website/pruefen/groesse.mjs; node website/pruefen/lebensraum.mjs; node website/pruefen/auswahl.mjs
 ```
@@ -63,7 +63,7 @@ Dauer 40 bis 90 Sekunden, Stand unter `/builds/workers/{tag}/builds` (`build_out
 ## Gestaltung
 Schlicht, professionell, dunkel als Vorgabe und umstellbar. Fotos stehen im Vordergrund, Bedienung ohne Erklärtexte. „Echte Größe“ und Plakate sehen aus wie alte Bestimmungstafeln (Old Standard, Papier, feiner Rahmen). Größen müssen fachlich stimmen, Quelle ist das Artenverzeichnis, nie geschätzt. Alles gilt für Vögel, Insekten, Pflanzen und den Rest gleichermaßen. Lange Listen haben Suche und zuklappbare Gruppen.
 
-Am Handy (bis 900 px, `handy.css`, `handy.js`): Kopf eine Zeile, Ansichten in der Leiste unten, Felder als Blatt von unten. Was am unteren Rand steht, rechnet `--leiste` mit ein.
+Am Handy (bis 900 px, `handy.css`, `handy.js`): Kopf eine Zeile mit Umschalter, unten keine Leiste, Felder als Blatt von unten. Was am unteren Rand steht, rechnet `--leiste` mit ein.
 
 ## Code
 Reines JavaScript ohne Bibliotheken und Bauschritt, deutsche Namen. CSP: nur eigene Dateien, kein `eval`, keine fremden Adressen. Änderungen am Stand laufen über `stand.js`, gesichert wird nur über `Speicher.merken()`, `fotoSichern` und `artSichern` (`abgleich.js` gleicht dabei mit anderen Geräten ab), nie mit eigenem PUT. Schreiben darf nur der Besitzer (`worker.js` prüft das), einzige Ausnahme sind die Herzen von Gästen. Neue Bilder sehen Gäste genauso (außer Moritz schaltet das in der Gästeansicht ab), Bearbeiten-Knöpfe nie. Für Anzeigen `alsGast()` fragen statt `besitzer()`, damit die Vorschau der Gästeansicht stimmt; gespeichert wird immer `Echt`, nicht `S`. Plakate sind nur für den Besitzer. Eine Änderung am Aussehen eines Plakats gehört in `vorlagen.js`, dann stimmen Vorschau, kleine Vorschaubilder und PDF von selbst überein.

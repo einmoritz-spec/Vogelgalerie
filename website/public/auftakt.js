@@ -20,8 +20,8 @@ function auftakt() {
 }
 // Höhe wie beim Laden, damit am Handy nichts springt, wenn die Leiste des Browsers verschwindet
 function auftaktMass() {
-  const p = neu('i', 'aufprobe'); document.body.append(p); const h = p.offsetHeight; p.remove(); const st = getComputedStyle(document.documentElement);
-  return { W: $('auftakt').clientWidth, H: h, kopf: $('kopf').offsetHeight, fuss: mobil() ? parseFloat(st.getPropertyValue('--fusspx')) || document.querySelector('nav').offsetHeight : 0, eng: innerWidth <= 760 };
+  const p = neu('i', 'aufprobe'); document.body.append(p); const h = p.offsetHeight; p.style.height = 'var(--unten,0px)'; const fuss = mobil() ? p.offsetHeight : 0; p.remove(); 
+  return { W: $('auftakt').clientWidth, H: h, kopf: $('kopf').offsetHeight, fuss, eng: innerWidth <= 760 };
 }
 { let u = 0; addEventListener('resize', () => { clearTimeout(u); u = setTimeout(() => { if (Auf.weg) auftakt(); }, 140); }); }
 const auftaktZurWand = () => { const R = $('reiche'), z = R.hidden ? $('bilder') : R; scrollTo({ top: z.getBoundingClientRect().top + scrollY - $('kopf').offsetHeight, behavior: 'instant' }); };

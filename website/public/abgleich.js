@@ -19,7 +19,7 @@ const Abgleich = (() => {
     l.unshift(x);
   }
 
-  const NAMEN = { reihe: 'Anordnung', groesse: 'Bildgröße', schnitt: 'Ausschnitt', tafel: 'Echte Größe', buehne: 'Bühne', start: 'Startseite', kat: 'Kategorien', plakate: 'Plakate', gast: 'Gästeansicht' }, STILL = new Set(['v', 'zeit', 'saat', 'von']);
+  const NAMEN = { reihe: 'Anordnung', groesse: 'Bildgröße', schnitt: 'Ausschnitt', tafel: 'Größenvergleich', buehne: 'Bühne', start: 'Startseite', kat: 'Kategorien', plakate: 'Plakate', gast: 'Gästeansicht' }, STILL = new Set(['v', 'zeit', 'saat', 'von']);
   // Diese Einträge gelten nur als Ganzes, halb und halb ergäben sie keinen Sinn
   const GANZ = /^(?:gast\.sicht\.)?(groesse|schnitt)\.|^tafel\.fest\./, inhaltVon = p => { if (!p) return p; const { mini, zeit, ...r } = p; return r; };
   // vor = wessen Fassung bei Streit gilt: 'ich', 'andere' oder 'zurueck' (fürs Rückgängigmachen: meine Schritte, aber der Rest vom anderen bleibt)

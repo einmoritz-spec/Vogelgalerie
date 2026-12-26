@@ -16,14 +16,15 @@ function leiste() {
   if (seite === 'plakat') return pLeiste(); if (seite === 'art') return $('werkz').replaceChildren();
   const l = [], chip = (id, k, text, weg) => { const b = neu('button', 'knopf an'), x = neu('span', 'x'); b.id = id; b.setAttribute('aria-expanded', offen === k); x.innerHTML = I.kreuz; x.title = 'Entfernen'; x.onclick = e => { e.stopPropagation(); weg(); schliess(); neuzeichnen(); }; b.append(neu('span', '', text), x); b.onclick = () => auf(k, b); l.push(b); };
   const an = filterZeigen().filter(filterAn);
-  if (!mobil()) for (const k of an) chip('f-' + k, k, wahltext(k), () => { if (k === 'cm') cm.von = cm.bis = null; else wahl[k].clear(); });
-  else if (an.length) { const n = an.reduce((s, k) => s + (k === 'cm' ? 1 : wahl[k].size), 0); chip('k-filter', 'alle', n + ' Filter', leeren); }
-  if (menueDa()) { const b = neu('button', 'sym'), da = IMMENUE.includes(offen); b.id = 'k-menue'; b.innerHTML = da ? I.zu : I.menue; b.title = 'Menü'; b.setAttribute('aria-label', 'Menü'); b.setAttribute('aria-expanded', da); b.onclick = () => IMMENUE.includes(offen) ? schliess() : auf('menue', b); l.push(b); }
+  const n = an.reduce((s, k) => s + (k === 'cm' ? 1 : wahl[k].size), 0); // viele Filter werden zu einem Knopf, sonst stößt er an den Umschalter
+  if (!mobil() && an.length <= (innerWidth < 1100 ? 1 : 2)) for (const k of an) chip('f-' + k, k, wahltext(k), () => { if (k === 'cm') cm.von = cm.bis = null; else wahl[k].clear(); });
+  else if (!mobil() && an.length) chip('k-filter', 'menue', n + ' Filter', leeren);
+  if (menueDa()) { const b = neu('button', 'sym'), da = IMMENUE.includes(offen); b.id = 'k-menue'; b.innerHTML = da ? I.zu : I.menue; b.title = 'Menü'; b.setAttribute('aria-label', mobil() && n ? 'Menü, ' + n + ' Filter' : 'Menü'); if (mobil() && n && !da) b.append(neu('span', 'mzahl', n)); b.setAttribute('aria-expanded', da); b.onclick = () => IMMENUE.includes(offen) ? schliess() : auf('menue', b); l.push(b); }
   $('werkz').replaceChildren(...l);
 }
 function menueTeile() {
   const zeile = (id, name, wert, tu, weiter = true) => { const b = neu('button', 'kzeile'); b.id = id; b.append(neu('span', '', name), neu('span', 'z', wert)); if (weiter) b.insertAdjacentHTML('beforeend', I.rechts); b.onclick = () => tu(b); return b; }, block = (...l) => { const d = neu('div', 'mblock'); d.append(...l); return d; }, teile = [], F = filterZeigen(), filter = [];
-  if (!alsGast()) teile.push(block(zeile('k-plus', 'Bilder hochladen', '', () => { schliess(); hochladenAuf(); }, false), zeile('k-edit', bearbeiten ? 'Bearbeiten beenden' : 'Bearbeiten', '', () => umschalten(), false)));
+  if (!alsGast()) teile.push(block(zeile('k-plus', 'Bilder hochladen', '', () => { schliess(); hochladenAuf(); }, false), zeile('k-edit', bearbeiten ? 'Bearbeiten beenden' : 'Bearbeiten', '', () => umschalten(), false), zeile('m-plakate', 'Plakate', '', () => geh('plakat'))));
   if (mobil()) { if (F.length || sortDa()) filter.push(zeile('sieb', F.length ? 'Filter' : 'Sortieren', '', b => auf('alle', b))); }
   else { filter.push(...F.map(k => zeile('m-' + k, FNAME[k], filterAn(k) ? wahltext(k) : '', b => auf(k, b)))); if (sortDa()) filter.push(zeile('m-sort', 'Sortieren', SORT[S.sort] || '', b => auf('sort', b))); }
   if (filter.length) teile.push(block(...filter)); if (gastWahl().ansicht) teile.push(block(zeile('k-ansicht', 'Ansicht', '', b => auf('ansicht', b)))); return teile;

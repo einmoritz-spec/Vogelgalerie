@@ -1,0 +1,19 @@
+/* Umschalter „Bilder / Größenvergleich“ mitten im Kopf (wechsel.js). Nur eine Seite da: kein Umschalter */
+#kopf{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:20px}
+.name{justify-self:start;max-width:100%}.werkz{grid-column:3;margin-left:0;justify-self:end;max-width:calc(100% + 10px)}
+#wechsel{position:relative;isolation:isolate;display:flex;gap:0;height:44px}
+#wechsel::before{content:"";position:absolute;z-index:-2;inset:4px -4px;border-radius:18px;background:color-mix(in srgb,var(--tinte) 10%,#0000)}
+#wechsel i{position:absolute;z-index:-1;left:0;top:8px;height:28px;border-radius:14px;background:var(--tinte);opacity:0}
+#wechsel.da i{transition:translate .42s cubic-bezier(.3,1.25,.4,1),width .42s cubic-bezier(.3,1.25,.4,1),opacity .2s,background .3s}
+#wechsel button{height:44px;padding:0 16px;display:flex;align-items:center;gap:7px;font-size:14px;color:var(--leise);transition:color .25s}
+#wechsel [aria-current]{color:var(--grund)}[data-thema=hell] body[data-seite=tafel] #wechsel [aria-current]{color:#f3e8d2}
+#wechsel svg{width:16px;height:16px;stroke-width:1.8}
+#wechsel:has([data-geh=tafel][hidden]){display:none}
+@media(hover:hover){#wechsel button:not([aria-current]):hover{color:var(--tinte)}}
+/* Zahl der gesetzten Filter am Menü (Handy) */
+#k-menue{position:relative}.mzahl{position:absolute;right:2px;top:4px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;font-size:11px;font-weight:600;line-height:17px;text-align:center;background:var(--tinte);color:var(--grund)}[data-thema=hell] body[data-seite=tafel] .mzahl{color:#f3e8d2}
+@media(max-width:900px){#wechsel svg{display:none}#wechsel button{padding:0 14px}}
+@media(max-width:480px){#kopf{grid-template-columns:minmax(0,auto) minmax(max-content,1fr) auto}#wechsel{justify-self:center;margin:0 4px 0 8px}#wechsel button{padding:0 11px;font-size:13px}.name{font-size:15.500px}}
+@media(max-width:345px){body:not([data-seite=plakat]) .name{display:none}}
+/* Plakate am Handy: dort stehen eigene Knöpfe, der Name führt zurück */
+@media(max-width:600px){body[data-seite=plakat] #wechsel{display:none}body[data-seite=plakat] .name{font-size:18px}body[data-seite=plakat] .name::before{content:"";display:inline-block;width:8px;height:8px;margin:0 8px 2px 2px;border:solid;border-width:0 0 1.6px 1.6px;rotate:45deg}}

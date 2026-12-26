@@ -51,8 +51,8 @@ with sync_playwright() as p:
     # Anderer Link im selben Browser wechselt die Auswahl
     q.evaluate("a=>{location.hash=a.split('#')[1]}",bilder);q.wait_for_timeout(2500);ok('Zweiter Link zeigt die einzelnen Bilder',sorted(q.evaluate('FOTOS.map(f=>f.id)'))==sorted(einzeln));cg.close()
     ci,qi=gast(insekten);ok('Bereich zeigt nur Insekten',qi.evaluate("FOTOS.length>0&&FOTOS.every(f=>ART[f.art].k==='i')"));ci.close()
-    # Wer den Code für die Familie hat, behält alles
-    code=g.evaluate("api('zugang').then(z=>z.code)");cf,qf=seite(1440,900);qf.goto(U);qf.evaluate("code=>fetch('/api/anmelden',{method:'POST',body:JSON.stringify({code})})",code);qf.goto(U);qf.reload();qf.wait_for_selector("#wand .k img");qf.evaluate("a=>{location.hash=a.split('#')[1]}",ort);qf.wait_for_timeout(1500);qf.reload();qf.wait_for_timeout(1500);ok('Mit Familien-Code weiter alles',qf.evaluate('FOTOS.length')==len(texel+erfurt) and '#' not in qf.url);cf.close()
+    # Wer den Code für die Familie hat, behält alles. Ausgeblendetes sieht er nur, wenn es als Vorschlag auf der Tafel steht (gastDarf), je nach Reihenfolge der Testbilder
+    code=g.evaluate("api('zugang').then(z=>z.code)");cf,qf=seite(1440,900);qf.goto(U);qf.evaluate("code=>fetch('/api/anmelden',{method:'POST',body:JSON.stringify({code})})",code);qf.goto(U);qf.reload();qf.wait_for_selector("#wand .k img");qf.evaluate("a=>{location.hash=a.split('#')[1]}",ort);qf.wait_for_timeout(1500);qf.reload();qf.wait_for_timeout(1500);ok('Mit Familien-Code weiter alles',set(texel+erfurt)-set(weg)<=set(qf.evaluate('FOTOS.map(f=>f.id)')) and '#' not in qf.url);cf.close()
     # Handy
     cm,h=seite(390,844,True,'/tmp/zustand-test.json');h.goto(U);h.wait_for_selector('#k-menue');h.wait_for_timeout(800);h.click('#k-menue');h.click('#k-ansicht');h.click('text=Neuer Link')
     for a in ['Alles','Bereiche','Orte','Bilder']: h.click('#fenster .awahl .reihe >> text='+a);s(h,'handy-'+a.lower());ok('Handy '+a+' passt',h.evaluate(breit))

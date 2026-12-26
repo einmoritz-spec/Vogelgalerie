@@ -17,9 +17,9 @@ with sync_playwright() as p:
         t('touchEnd',[]);g.wait_for_timeout(500)
     for b_,h in [(320,640),(360,740),(412,915),(768,1024),(740,360)]:
         c,g=seite(b_,h)
-        for s in ['bilder','tafel','plakat']:
-            g.evaluate('s=>geh(s)',s);g.wait_for_timeout(700)
-            m=g.evaluate("(()=>{const r=e=>e.getBoundingClientRect(),n=r(document.querySelector('.name')),w=r($('werkz')),k=r($('kopf')),l=r(document.querySelector('nav')),R=$('reiche');return {eine:n.top>=0&&n.bottom<=k.bottom+1&&w.top>=0&&w.bottom<=k.bottom+1,frei:n.right<=w.left,unten:Math.abs(l.bottom-innerHeight)<1,breit:document.documentElement.scrollWidth<=innerWidth,reiche:R.hidden||[...R.children].every((e,i,a)=>!i||r(a[i-1]).right<=r(e).left)}})()")
+        for s in ['bilder','tafel','plakat','lang']:
+            g.evaluate("s=>{if(s==='lang'){geh('bilder');$('heim').textContent='Moritz fotografiert Tiere'}else geh(s)}",s);g.wait_for_timeout(700)
+            m=g.evaluate("(()=>{const r=e=>e.getBoundingClientRect(),n=r(document.querySelector('.name')),w=r($('werkz')),k=r($('kopf')),l=r($('wechsel')),R=$('reiche');return {eine:n.top>=0&&n.bottom<=k.bottom+1&&w.top>=0&&w.bottom<=k.bottom+1,frei:n.right<=w.left,wechsel:!l.width?seite==='plakat':l.top>=0&&l.bottom<=k.bottom+1&&l.left-4>=n.right+3&&l.right<=w.left,breit:document.documentElement.scrollWidth<=innerWidth,reiche:R.hidden||[...R.children].every((e,i,a)=>!i||r(a[i-1]).right<=r(e).left)}})()")
             ok(f'{b_}x{h} {s}: '+', '.join(k for k in m if not m[k]) if not all(m.values()) else f'{b_}x{h} {s}',all(m.values()))
         c.close()
     c,g=seite(360,740)
@@ -47,6 +47,5 @@ with sync_playwright() as p:
     wisch(c,g,300,350,-220,10);g.wait_for_timeout(500);ok('seitlich blättert weiter',g.evaluate('nr')==1)
     wisch(c,g,180,350,0,240);ok('nach unten ziehen schließt das Foto',zu() and not g.evaluate('!!history.state?.schau'))
     g.locator('#wand .bild').first.tap();g.wait_for_timeout(700);g.evaluate('zoomStufe(3)');g.wait_for_timeout(400);wisch(c,g,180,300,0,200);ok('vergrößert schiebt der Finger nur das Bild',not zu());g.evaluate('zoomAus()');g.go_back();g.wait_for_timeout(400);ok('Zurück schließt das Foto',zu())
-    g.evaluate("S.thema='hell';geh('tafel')");g.wait_for_timeout(1500);g.evaluate("(()=>{const n=document.querySelector('nav').getBoundingClientRect(),e=document.querySelector('.bz');e.style.top=parseFloat(e.style.top)+n.top+12-e.getBoundingClientRect().top+'px'})()");g.wait_for_timeout(500);g.evaluate("document.body.classList.remove('handyweg')");g.wait_for_timeout(400)
-    ok('Hell: Leiste liegt über den Namen der Tafel',g.evaluate("(()=>{const n=document.querySelector('nav'),r=n.getBoundingClientRect(),L=[];for(let x=3;x<r.width;x+=9)for(let y=r.top+3;y<r.bottom;y+=6)L.push(document.elementFromPoint(x,y));return r.top<innerHeight&&L.every(e=>n.contains(e))})()"));g.screenshot(path=Z+'/handy-hell-tafel.jpg',type='jpeg')
+    g.evaluate("S.thema='hell';geh('tafel')");g.wait_for_timeout(1500);g.screenshot(path=Z+'/handy-hell-tafel.jpg',type='jpeg')
     b.close();print('Fehler:',F or 'keine');sys.exit(bool(F))

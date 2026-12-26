@@ -24,16 +24,16 @@
 <link rel="stylesheet" href="abgleich.css">
 <link rel="stylesheet" href="artseite.css">
 <link rel="stylesheet" href="gaeste.css">
+<link rel="stylesheet" href="wechsel.css">
 <link rel="stylesheet" href="handy.css">
 <link rel="stylesheet" href="auftakt.css">
 </head>
 <body data-seite="bilder">
 <header id="kopf">
   <button class="name" id="heim">Moritz Müller</button>
-  <nav aria-label="Ansicht">
-    <button data-geh="bilder"><svg viewBox="0 0 24 24" class="navb" aria-hidden="true"><path d="M4 4h9v16H4zM16 4h4v7h-4zM16 14h4v6h-4z"/></svg>Bilder</button>
-    <button data-geh="tafel"><svg viewBox="0 0 24 24" class="navb" aria-hidden="true"><path d="M2.5 8h19v8h-19zM6.5 8v3M10.2 8v4.5M13.9 8v3M17.6 8v4.5"/></svg>Echte Größe</button>
-    <button data-geh="plakat" class="nurmein"><svg viewBox="0 0 24 24" class="navb" aria-hidden="true"><path d="M5 3h14v18H5zM8.5 6.5h7v7h-7zM8.5 17h7"/></svg>Plakate</button>
+  <nav id="wechsel" aria-label="Ansicht"><i></i>
+    <button data-geh="bilder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h9v16H4zM16 4h4v7h-4zM16 14h4v6h-4z"/></svg>Bilder</button>
+    <button data-geh="tafel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 8h19v8h-19zM6.5 8v3M10.2 8v4.5M13.9 8v3M17.6 8v4.5"/></svg>Größenvergleich</button>
   </nav>
   <div class="werkz" id="werkz"></div>
 </header>
@@ -108,6 +108,7 @@
 <script src="grossansicht.js"></script>
 <script src="artseite.js"></script>
 <script src="ordner.js"></script>
+<script src="wechsel.js"></script>
 <script src="seite.js"></script>
 <script src="handy.js"></script>
 <script src="start.js"></script>

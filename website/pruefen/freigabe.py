@@ -23,7 +23,7 @@ with sync_playwright() as p:
     for n,b_,h,m in [('pc',1440,900,False),('handy',390,844,True)]:
         c,g=seite(b_,h,m);gaeste[n]=(c,g);g.goto(links[n]);g.wait_for_selector('#wand .k img');g.wait_for_timeout(1200);ok(n+': Gast ohne Passwort drin',g.evaluate("!besitzer()&&FOTOS.length>0&&!location.hash.includes('link')"))
         ok(n+': Bilder laden',g.evaluate("[...document.querySelectorAll('#wand img')].slice(0,3).every(i=>i.complete&&i.naturalWidth>0)"));s(g,n+'-gast')
-        ok(n+': keine Bearbeiten-Knöpfe',g.evaluate("!menueTeile().some(t=>t.querySelector('#k-edit,#k-plus'))&&getComputedStyle(document.querySelector('.nurmein')).display==='none'"))
+        ok(n+': keine Bearbeiten-Knöpfe',g.evaluate("!menueTeile().some(t=>t.querySelector('#k-edit,#k-plus'))&&!menueTeile().some(t=>t.querySelector('#m-plakate'))"))
         g.click('#wand .k .bild');g.wait_for_timeout(500);s(g,n+'-gast-gross')
         ok(n+': Bild groß geladen, Stift fehlt',g.evaluate("$('band').children[nr].firstChild.naturalWidth>0&&getComputedStyle($('aendern')).display==='none'"))
         ok(n+': Rechtsklick gesperrt',g.evaluate("['#wand .bild','#band figure','#band img'].every(q=>!document.querySelector(q).dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true})))"))

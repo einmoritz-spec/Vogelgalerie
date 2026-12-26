@@ -55,7 +55,7 @@ body{min-height:100dvh}
 .kf i{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px #fffc;background:#0006;color:#171716}.kf i svg{display:none;width:11px;stroke-width:3}.kf[aria-pressed=true] i{background:#f3f0ea;box-shadow:none}.kf[aria-pressed=true] i svg{display:block}
 @media(max-width:900px){#fenster.kat,#fenster.kat.eine{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border-radius:0;padding:14px 16px calc(14px + env(safe-area-inset-bottom))}#fenster.kat:not(.eine){height:auto;max-height:88dvh;margin:auto 0 0;border-radius:12px 12px 0 0;padding-top:22px}.kfotos{grid-template-columns:repeat(3,1fr)}#fenster.kat .kr{gap:8px}.kzeile{min-height:50px}}
 #fenster.hoch .kr{position:sticky;bottom:-22px;background:var(--grund);margin:0 -4px -22px;padding:10px 4px 22px}@media(max-width:900px){#fenster.hoch .kr{bottom:-18px;margin-bottom:-18px;padding-bottom:18px}}
-@media(min-width:901px) and (max-width:1200px){#kopf{gap:20px}nav{gap:18px}.knopf{padding:0 9px;gap:6px}.knopf>svg{display:none}.knopf:not(.an),.werkz .sym,.name,nav{flex:none}.knopf.an{min-width:64px}.knopf.an>span:first-child{max-width:112px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+@media(min-width:901px) and (max-width:1200px){.knopf{padding:0 9px;gap:6px}.knopf>svg{display:none}.knopf:not(.an),.werkz .sym,.name,nav{flex:none}.knopf.an{min-width:64px}.knopf.an>span:first-child{max-width:112px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 /* Qualität beim Hochladen */
 .qknopf{white-space:nowrap}.qknopf b{font-weight:500}.qknopf span{color:var(--leise);white-space:pre}
 #fenster.qual{width:min(720px,calc(100vw - 32px));overflow:auto}

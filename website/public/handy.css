@@ -1,29 +1,20 @@
-/* Handy und kleines Tablet: Kopf in einer Zeile, Ansichten unten am Daumen, Felder als Blatt von unten.
-   Wird zuletzt geladen. --leiste = Höhe der Leiste unten samt Rand des Geräts, damit nichts darunter verschwindet */
-.navb{display:none}
+/* Handy und kleines Tablet: Kopf in einer Zeile, Felder als Blatt von unten.
+   Wird zuletzt geladen. --leiste = was unten frei bleiben muss, zurzeit nur der Rand des Geräts */
 /* „#bilder“ in der Adresse ließ den Browser zur Wand springen, die Bereiche lagen dann unter dem Kopf */
 #bilder{scroll-margin-top:500vh}
 /* Auf dem hellen Papier ist --grund durchsichtig, der Schalter hatte dort keinen Knopf */
 .schalt[aria-checked=true] i::after{background:var(--feld)}
 @media(max-width:900px){
- :root{--kopf:48px;--unten:env(safe-area-inset-bottom,0px);--leiste:calc(60px + var(--unten));--ruck:.28s cubic-bezier(.2,.8,.2,1)}
- body:not(.mein):has([data-geh=tafel][hidden]),body.edit{--leiste:var(--unten)}
+ :root{--kopf:48px;--unten:env(safe-area-inset-bottom,0px);--leiste:var(--unten);--ruck:.28s cubic-bezier(.2,.8,.2,1)}
  *{-webkit-tap-highlight-color:#0000}
  main{padding-bottom:calc(28px + var(--leiste))}
 
  /* Kopf: gleitet beim Herunterscrollen weg. Verschoben werden die Teile, nicht der Kopf, sonst wandert die Leiste unten mit */
  #kopf{flex-wrap:nowrap;align-content:normal;gap:8px;padding:0 12px;background:none;pointer-events:none}#kopf>*{pointer-events:auto}
  #kopf::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--grund)}
- #kopf::before,.name,.werkz{transition:translate var(--ruck),background .3s}.handyweg :is(#kopf::before,.name,.werkz),.handyweg #kopf::before{translate:0 calc(-1*var(--kopf) - 4px)}
- .name{flex:0 1 auto;font-size:19px}.werkz{flex:none;margin-right:-10px}.werkz .sym{border-radius:22px}
+ #kopf::before,.name,.werkz,#wechsel{transition:translate var(--ruck),background .3s}.handyweg :is(#kopf::before,.name,.werkz,#wechsel),.handyweg #kopf::before{translate:0 calc(-1*var(--kopf) - 4px)}
+ .werkz{flex:none;margin-right:-10px}.werkz .sym{border-radius:22px}
 
- /* Ansichten unten */
- nav{position:fixed;z-index:1;left:0;right:0;bottom:0;width:auto;height:var(--leiste);gap:0;justify-content:center;padding:0 6px var(--unten);background:var(--grund);box-shadow:0 -1px #8883;transition:translate var(--ruck),background .3s}
- nav button{flex:1 1 0;max-width:180px;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;line-height:16px;text-decoration:none}
- .navb{display:block;box-sizing:content-box;width:22px;height:22px;padding:3px 17px;border-radius:14px;transition:background .2s}nav [aria-current] .navb{background:var(--hauch)}
- .handyweg nav,.edit nav{translate:0 100%}.edit nav{visibility:hidden}
- body:not(.mein):has([data-geh=tafel][hidden]) nav{display:none}
- [data-thema=hell] body[data-seite=tafel] nav{background:#ecdfc6}
 
  /* Bereiche: bleiben unter dem Kopf stehen */
  #reiche{gap:0 20px;padding:0 12px;height:48px;align-items:center;font-size:22px;background:var(--grund);overscroll-behavior-x:contain}#reiche button{flex:none;height:44px;padding:0}
@@ -70,7 +61,7 @@
 /* Ab 700 px hat die Wand 24 px Rand, Kopf und Bereiche stehen damit bündig */
 @media(min-width:700px) and (max-width:900px){#kopf,#reiche,#artseite,#titel{padding-left:24px;padding-right:24px}}
 /* Handy quer: wenig Höhe, also flachere Leisten */
-@media(max-width:900px) and (max-height:480px){:root{--kopf:44px;--leiste:calc(44px + var(--unten))}nav button{flex-direction:row;height:44px;gap:4px;font-size:13px}.navb{padding:3px 9px}#feld,#feld.ansicht{max-height:calc(100dvh - 20px)}
+@media(max-width:900px) and (max-height:480px){:root{--kopf:44px}#feld,#feld.ansicht{max-height:calc(100dvh - 20px)}
  #band figure{padding:0}#text{text-shadow:0 0 6px #000a}[data-thema=hell] #text{text-shadow:0 0 6px #fffa}}
 @media(hover:none){.ablage span{display:none}.bild,.kf,.tk,.sym,nav button,#reiche button,.chip{transition:opacity .15s}:is(.tk,.sym,.chip,nav button,#reiche button,.kzeile,.gr,.op):not(:disabled):active{opacity:.55}}
 @keyframes handyauf{from{translate:0 100%}}@keyframes handyein{from{opacity:0}}
