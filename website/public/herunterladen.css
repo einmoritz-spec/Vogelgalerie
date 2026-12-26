@@ -1,0 +1,19 @@
+/* Herunterladen: Knopf in der Großansicht und Fenster für viele Bilder (Kacheln wie beim Hochladen, verwalten.css) */
+#laden{display:none}#laden{right:134px;top:12px;transition:opacity .25s}.mein #laden{display:grid}:root:not([data-thema=hell]) #laden{filter:drop-shadow(0 0 3px #000a)}.gast #schau #laden{display:none}
+.mein div#herz{right:194px}#schau.pur #laden,#schau.nah #laden,#schau.handyzug #laden{opacity:0;pointer-events:none}
+#runter{position:fixed;inset:0;width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border:0;padding:0;background:var(--grund);color:var(--tinte)}#runter:focus{outline:none}#runter[open]{display:flex;flex-direction:column}
+[data-thema=hell] #runter{--grund:#fff;--tinte:#191713;--leise:#6d6860;--feld:#fff;--hauch:#f1efeb}
+#runter>header{display:flex;align-items:center;padding:16px 16px 8px 24px}#runter h2{font:27px/1 var(--buch);margin-right:auto}
+.rwerk{display:flex;align-items:center;gap:12px;padding:0 24px 12px}.rwerk input{width:min(320px,100%);height:44px;border:0;border-bottom:1.5px solid var(--leise);border-radius:0;background:none;color:inherit;font:inherit;padding:0 2px;-webkit-appearance:none;appearance:none}.rwerk input:focus{outline:0;border-color:var(--tinte)}.rwerk input::placeholder{color:var(--leise);opacity:1}
+#runter .reihe{flex:none;grid-auto-columns:minmax(82px,1fr)}.rwerk .chip{flex:none}
+#runter .hgit{flex:1;min-height:0;overscroll-behavior:contain;align-items:start}#runter .nix{grid-column:1/-1;color:var(--leise);padding:20px 0}
+.rgr{grid-column:1/-1;display:flex;align-items:center;margin:0 0 -10px}.rgr .hgr{margin:0}.rgr .hgr b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rgr .pfeil{width:44px;height:44px;color:var(--leise)}
+#runter .hgr[aria-pressed=mixed] i{background:linear-gradient(var(--tinte),var(--tinte)) 50%/10px 2px no-repeat}
+#runter>footer{display:flex;align-items:center;gap:14px;padding:12px 24px calc(14px + env(safe-area-inset-bottom));border-top:1px solid #8883;min-height:76px}#runter>footer .ralle{margin-left:-13px}#runter>footer .rwie{margin-left:auto}#runter>footer .ja{justify-content:center;min-width:236px;font-variant-numeric:tabular-nums}#runter>footer .sbahn{flex:1}#runter>footer .sinfo{margin-right:auto}#runter.laeuft>footer .sinfo{margin:0;min-width:96px}
+#runter.laeuft .hgit,#runter.laeuft .rwerk{opacity:.45}
+@media(max-width:900px){
+ #laden{right:118px}.mein div#herz{right:174px}
+ #runter>header{padding:10px 8px 4px 16px}#runter h2{font-size:24px}.rwerk{flex-wrap:wrap;gap:10px;padding:0 16px 10px}.rwerk input{width:100%}.rwerk .reihe{flex:1!important}#runter .rwerk .reihe{grid-auto-columns:1fr}.rgr{margin-bottom:-8px}
+ #runter>footer{flex-wrap:wrap;gap:10px;padding:10px 16px calc(12px + env(safe-area-inset-bottom))}#runter>footer .ja{width:100%;min-width:0}#runter.laeuft>footer{flex-wrap:nowrap}
+}
+@media(max-width:900px) and (max-height:480px){#runter>footer{flex-wrap:nowrap}#runter>footer .ja{width:auto}.rwerk{flex-wrap:nowrap}.rwerk .reihe{flex:none!important}#runter .rwerk .reihe{grid-auto-columns:82px}}

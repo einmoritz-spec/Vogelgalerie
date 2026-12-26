@@ -29,6 +29,7 @@ const I = Object.fromEntries(Object.entries({
 }).map(([k, v]) => [k, `<svg viewBox="0 0 12 12" class="i12">${v}</svg>`]).concat(Object.entries({
   menue: '<path d="M4 8.500h16M4 15.500h16"/>', zu: '<path d="M6 6l12 12M18 6L6 18"/>',
   griff: '<path d="M5 9h14M5 15h14"/>', sieb: '<path d="M3 7h10M19 7h2M3 17h2M11 17h10"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>',
+  runter: '<path d="M12 4v11.500M6.500 10.500l5.500 5.500 5.500-5.500"/><path d="M4.500 20h15"/>',
   plus: '<path d="M12 4.500v15M4.500 12h15"/>', teilen: '<path d="M14 5l6 5.500-6 5.500"/><path d="M20 10.500h-8.500A7.500 7.500 0 0 0 4 18v1"/>', muell: '<path d="M4 6.500h16M9 6.500V4h6v2.500M6.500 6.500l1 13.500h9l1-13.500"/>',
   ansicht: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/>',
   stift: '<path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19z"/><path d="M14 6.5L17.5 10"/>',

@@ -10,10 +10,10 @@ with sync_playwright() as p:
         c=b.new_context(viewport={'width':w,'height':h},device_scale_factor=2 if m else 1,is_mobile=m,has_touch=m,storage_state='/tmp/zustand-test.json',locale='de-DE');g=c.new_page();g.set_default_timeout(8000);g.on('pageerror',lambda e:F.append(str(e)[:300]));g.goto(U);g.wait_for_timeout(1200)
         s=lambda x:(g.wait_for_timeout(400),g.screenshot(path=f'{Z}/menue-{n}-{x}.png'));ids=lambda:g.evaluate("[...document.querySelectorAll('#feld .kzeile')].map(x=>x.id)");offen=lambda:g.evaluate('offen')
         klein=n in('tablet','handy');ok(n+': rechts nur das Menü',g.evaluate("[...$('werkz').children].map(x=>x.id).join()")=='k-menue');ok(n+': Kopf flach',g.evaluate("$('kopf').offsetHeight")<=52);s('zu')
-        g.click('#k-menue');s('auf');ok(n+': Einträge',set(ids())==({'k-plus','k-edit','m-plakate','sieb','k-ansicht'} if klein else {'k-plus','k-edit','m-plakate','m-art','m-kat','m-cm','m-ort','m-zeit','m-sort','k-ansicht'}))
+        g.click('#k-menue');s('auf');ok(n+': Einträge',set(ids())==({'k-plus','k-runter','k-edit','m-plakate','sieb','k-ansicht'} if klein else {'k-plus','k-runter','k-edit','m-plakate','m-art','m-kat','m-cm','m-ort','m-zeit','m-sort','k-ansicht'}))
         ok(n+': Menü ganz im Bild',g.evaluate("(r=>r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight+1&&(!mobil()||r.width===innerWidth))($('feld').getBoundingClientRect())"))
         for i in ids():
-            if i in('k-plus','k-edit','m-plakate'): continue
+            if i in('k-plus','k-runter','k-edit','m-plakate'): continue
             g.click('#'+i);k=offen();g.click('.mzurueck');ok(f'{n}: {k} und zurück',k not in(None,'menue') and offen()=='menue')
         g.keyboard.press('Escape');ok(n+': Escape schließt',offen() is None)
         g.click('#k-menue');g.mouse.click(20,h//3);ok(n+': daneben tippen schließt',offen() is None)
