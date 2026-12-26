@@ -140,6 +140,4 @@ body[data-seite=tafel]{--alt:#3a2c1c}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
 /* Bereiche: Vögel, Insekten, Pflanzen … */
-#reiche{display:flex;gap:0 24px;padding:0 24px 14px;overflow-x:auto;scrollbar-width:none;font:23px/1.15 var(--buch)}#reiche::-webkit-scrollbar{display:none}
-#reiche button{color:var(--leise);white-space:nowrap;padding:6px 0;opacity:.75;transition:color .2s,opacity .2s}#reiche [aria-current]{color:var(--tinte);opacity:1}@media(hover:hover){#reiche button:hover{color:var(--tinte);opacity:1}}
-@media(max-width:900px){#reiche{gap:0 20px;padding:0 14px 14px;font-size:24px}}
+#reiche{display:flex;padding:2px 24px 16px}

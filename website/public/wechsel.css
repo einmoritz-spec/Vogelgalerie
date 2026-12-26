@@ -9,12 +9,16 @@
 .name{flex:0 1 auto;margin-right:auto;padding-right:12px}
 #wechsel{position:relative;isolation:isolate;flex:none;display:flex;height:44px;margin:0 8px}
 #wechsel::before{content:"";position:absolute;z-index:-2;inset:6px -3px;border-radius:16px;background:var(--wm);box-shadow:inset 3px 3px 7px var(--wd),inset -2px -2px 4px var(--wl),1px 1px 1px var(--wl);transition:background .3s}
-#wechsel i{position:absolute;z-index:-1;left:0;top:9px;height:26px;border-radius:13px;background:var(--wk);box-shadow:2px 2px 5px var(--wd),inset 1px 1px 1px var(--wl);opacity:0}
-#wechsel.da i{transition:translate .38s cubic-bezier(.3,.9,.3,1),width .38s cubic-bezier(.3,.9,.3,1),opacity .2s,background .3s}
+:is(#wechsel,#rmulde) i{position:absolute;z-index:-1;left:0;top:9px;height:26px;border-radius:13px;background:var(--wk);box-shadow:2px 2px 5px var(--wd),inset 1px 1px 1px var(--wl);opacity:0}
+:is(#wechsel,#rmulde).da i{transition:translate .38s cubic-bezier(.3,.9,.3,1),width .38s cubic-bezier(.3,.9,.3,1),opacity .2s,background .3s}
 #wechsel button{height:44px;padding:0 13px;font-size:13px;color:var(--leise);transition:color .25s}
-#wechsel [aria-current]{color:var(--tinte)}
+:is(#wechsel,#rmulde) [aria-current]{color:var(--tinte)}
 #wechsel:has([data-geh=tafel][hidden]){display:none}
-@media(hover:hover){#wechsel button:hover{color:var(--tinte)}}
+@media(hover:hover){:is(#wechsel,#rmulde) button:hover{color:var(--tinte)}}
+/* Bereiche: dieselbe Mulde, bei vielen Bereichen seitlich zu schieben */
+#rmulde{position:relative;isolation:isolate;display:flex;max-width:100%;height:32px;padding:0 3px;border-radius:16px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;background:var(--wm);box-shadow:inset 3px 3px 7px var(--wd),inset -2px -2px 4px var(--wl),1px 1px 1px var(--wl);transition:background .3s}#rmulde::-webkit-scrollbar{display:none}
+#rmulde i{top:3px}#rmulde button{flex:none;height:32px;padding:0 13px;font-size:13px;white-space:nowrap;color:var(--leise);transition:color .25s}#rmulde button:focus-visible{outline-offset:-4px;border-radius:16px}
+@media(max-width:900px){#rmulde{height:38px;border-radius:19px}#rmulde i{height:32px;border-radius:16px}#rmulde button{height:38px;padding:0 14px;font-size:13.500px}}
 /* PC: gesetzte Filter stehen links vom Umschalter, das Menü ganz rechts */
 @media(min-width:901px){.werkz{display:contents}#wechsel{order:2}.werkz>*{order:3}.werkz>.knopf.an{order:1}.werkz>:last-child{margin-right:-10px}}
 @media(max-width:900px){.werkz{margin-left:0}}

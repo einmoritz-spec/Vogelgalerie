@@ -4,8 +4,10 @@ const mobil = () => innerWidth <= 900;
 // Vögel, Insekten, Pflanzen …: erscheint erst, wenn es Bilder aus mehr als einem Bereich gibt
 function reiche() {
   const R = $('reiche'), da = klassenDa().filter(k => seite !== 'tafel' || k !== 'l'); R.hidden = da.length < 2 || seite === 'bilder' && !gastWahl().reiche || seite === 'plakat' || seite === 'art'; if (R.hidden) return R.replaceChildren();
-  R.replaceChildren(...(seite === 'tafel' ? da : ['', ...da]).map(k => { const b = neu('button', '', k ? KLASSEN[k] : 'Alle'); if (Reich === k) b.setAttribute('aria-current', 'true'); b.onclick = () => { klasse = k; wahl.art.clear(); cm.von = cm.bis = null; schliess(false); vogelwahl = null; neuzeichnen(); }; return b; }));
-  const an = R.querySelector('[aria-current]'); if (an && R.scrollWidth > R.clientWidth) R.scrollLeft = an.offsetLeft - (R.clientWidth - an.offsetWidth) / 2;
+  // Mulde wie beim Umschalter. Die Knöpfe bleiben stehen, solange die Bereiche gleich sind, sonst könnte der weiche Knopf nicht gleiten
+  const keys = seite === 'tafel' ? da : ['', ...da]; let m = R.firstElementChild;
+  if (!m || m.dataset.keys !== keys.join()) { m = neu('div'); m.id = 'rmulde'; m.dataset.keys = keys.join(); m.append(neu('i'), ...keys.map(k => { const b = neu('button', '', k ? KLASSEN[k] : 'Alle'); b.dataset.k = k; b.onclick = () => { klasse = k; wahl.art.clear(); cm.von = cm.bis = null; schliess(false); vogelwahl = null; neuzeichnen(); }; return b; })); R.replaceChildren(m); gleiter(m); }
+  for (const b of m.querySelectorAll('button')) { const an = b.dataset.k === Reich; if (an === b.hasAttribute('aria-current')) continue; if (an) { b.setAttribute('aria-current', 'true'); m.scrollTo({ left: b.offsetLeft - (m.clientWidth - b.offsetWidth) / 2, behavior: m.classList.contains('da') ? 'smooth' : 'instant' }); } else b.removeAttribute('aria-current'); }
 }
 // Alles hinter dem Knopf oben rechts. Neben ihm stehen nur gesetzte Filter, damit man sieht, dass gefiltert ist
 const IMMENUE = ['menue', 'alle', 'art', 'kat', 'cm', 'ort', 'zeit', 'sort', 'ansicht'], MNAME = { alle: 'Filter', sort: 'Sortieren', ansicht: 'Ansicht' };

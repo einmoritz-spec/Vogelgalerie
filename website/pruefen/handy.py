@@ -19,7 +19,7 @@ with sync_playwright() as p:
         c,g=seite(b_,h)
         for s in ['bilder','tafel','plakat','lang']:
             g.evaluate("s=>{if(s==='lang'){geh('bilder');$('heim').textContent='Moritz fotografiert Tiere'}else geh(s)}",s);g.wait_for_timeout(700)
-            m=g.evaluate("(()=>{const r=e=>e.getBoundingClientRect(),n=r(document.querySelector('.name')),w=r($('werkz')),k=r($('kopf')),l=r($('wechsel')),R=$('reiche');return {eine:n.top>=0&&n.bottom<=k.bottom+1&&w.top>=0&&w.bottom<=k.bottom+1,frei:n.right<=w.left,wechsel:!l.width?seite==='plakat':l.top>=0&&l.bottom<=k.bottom+1&&l.left-4>=n.right+3&&l.right<=w.left,breit:document.documentElement.scrollWidth<=innerWidth,reiche:R.hidden||[...R.children].every((e,i,a)=>!i||r(a[i-1]).right<=r(e).left)}})()")
+            m=g.evaluate("(()=>{const r=e=>e.getBoundingClientRect(),n=r(document.querySelector('.name')),w=r($('werkz')),k=r($('kopf')),l=r($('wechsel')),R=$('reiche');return {eine:n.top>=0&&n.bottom<=k.bottom+1&&w.top>=0&&w.bottom<=k.bottom+1,frei:n.right<=w.left,wechsel:!l.width?seite==='plakat':l.top>=0&&l.bottom<=k.bottom+1&&l.left-4>=n.right+3&&l.right<=w.left,breit:document.documentElement.scrollWidth<=innerWidth,reiche:R.hidden||r($('rmulde')).right<=innerWidth&&[...R.querySelectorAll('button')].every((e,i,a)=>!i||r(a[i-1]).right<=r(e).left)}})()")
             ok(f'{b_}x{h} {s}: '+', '.join(k for k in m if not m[k]) if not all(m.values()) else f'{b_}x{h} {s}',all(m.values()))
         c.close()
     c,g=seite(360,740)
