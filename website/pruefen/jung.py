@@ -63,6 +63,7 @@ with sync_playwright() as p:
     g.evaluate("zu()");g.wait_for_timeout(400);g.evaluate("artFenster(ALLEID.nilgans,()=>{})");g.wait_for_timeout(400);soll('Felder vorbelegt',g.evaluate("[...document.querySelectorAll('#fenster .zwei2')].at(-1).innerText.includes('Juvenil von (cm)')"),True);e=g.locator('#fenster .zwei2').last.locator('input');soll('Werte',[e.nth(0).input_value(),e.nth(1).input_value()],['17','68']);bild(g,'pc-art')
     e.nth(0).fill('20');e.nth(1).fill('45');g.click('#fenster .ja');g.wait_for_timeout(900);soll('von Hand',g.evaluate("[jungArt(ALLEID.nilgans).laenge,jungArt(ALLEID.nilgans).typ,ALLEID.nilgans.laenge]"),[[20,45],30,[68,68]])
     g.evaluate("artFenster(ALLEID.nilgans,()=>{})");e=g.locator('#fenster .zwei2').last.locator('input');e.nth(0).fill('');e.nth(1).fill('');g.click('#fenster .ja');g.wait_for_timeout(900);soll('leer = wieder aus dem Verzeichnis',g.evaluate("jungArt(ALLEID.nilgans).laenge"),[17,68])
+    soll('keine Fotokennung bei den gespeicherten Arten',g.evaluate("api('daten').then(d=>d.arten.filter(a=>'foto' in a||'jfoto' in a).length)"),0)
     g.evaluate("a=>fotoSichern(JSON.parse(a))",alt);g.wait_for_timeout(700);g.unroute('**/api/groesse?*')
     # ---------- Gast ----------
     g.evaluate("(()=>{const i="+N+"[1].id;if(!S.weg.includes(i))S.weg.push(i);Speicher.merken()})()");g.wait_for_timeout(1600);code=g.evaluate("api('zugang').then(z=>z.code)")
