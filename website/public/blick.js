@@ -20,6 +20,7 @@ const Blick = (() => {
   // Ein Klick gilt dem Tier, das hervorgehoben ist, nicht dem Rechteck, das zufällig oben liegt
   R.addEventListener('click', e => { if (aus() || !e.detail || !e.target.closest('.v')) return; const id = finde(e), b = e.target.closest('.v'); if (id === b.dataset.id) return; e.stopPropagation(); if (id) voegel.get(id)?.b.onclick(); }, true);
   return {
+    finde,
     neu(l, s, rand, P) {
       lage = l.map((v, i) => { const p = P.v[v.id]; const w = v.w * s, h = v.h * s, e = voegel.get(v.id); e.b.style.setProperty('--hub', (1 + klemm(9 / Math.max(w, h), .02, .08)).toFixed(3)); return { id: v.id, um: v.um, spiegel: v.spiegel, x: rand + (p[0] - v.w / 2) * s, y: (p[1] - v.h / 2) * s, w, h, z: S.tafel.vorn.indexOf(v.id), i }; }).sort((a, b) => b.z - a.z || b.i - a.i);
       const id = soll; an = undefined; // soll, nicht an: verlässt die Maus das Blatt gerade, darf nichts hängen bleiben

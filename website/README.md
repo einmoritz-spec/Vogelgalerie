@@ -17,6 +17,7 @@ Private Galerie auf Cloudflare. Sie läuft im Zweig `website`, das frühere Pixi
 - Lücken, wo ein Ast über dem Tier liegt, füllt `tafelstil.js` (`kerben`, `fuellen`) mit Gefieder von daneben, nur bei Vögeln und Säugetieren
 - `ausbessern.js`: Pinsel unter „Nachmessen“, um Teile wegzunehmen oder dazuzunehmen
 - Artenverzeichnis ergänzen: Zeilen in `verzeichnis/ergaenzung.txt`, dann `python3 website/verzeichnis/ergaenzen.py`
+- `druecken.js`: langes Drücken oder Rechtsklick im Größenvergleich öffnet das Bearbeiten, das getroffene Tier ist gleich ausgewählt (nur Besitzer)
 - Hervorheben in „Echte Größe“: `blick.js` prüft den Umriss (`um`) statt des Rechtecks
 - Fehlende Arten in „Echte Größe“: `luecken.js` geht sie nacheinander durch, gemessen wird mit `messen.js`
 - Bühne: `buehne.js` zeigt oben auf der Startseite ein Bild, ein Raster oder eine Galerie und das Feld zum Gestalten (über „Bearbeiten“ oder „Ansicht“ im Menü). Gespeichert im Stand unter `buehne`, gilt für alle, sichtbar nur ohne Filter und Bereich

@@ -8,3 +8,4 @@
 .bz.ist .nm{background-size:100% 1px}
 .rahmen.zeigt,.rahmen.zeigt .bz{cursor:pointer}.v:focus-visible{outline:none}
 .rahmen.ruhig .v:not(.fort){transition:opacity .38s ease,transform var(--sanft),filter var(--sanft)}.rahmen.ruhig .bz:not(.fort){transition:opacity .38s ease}
+#blatt{-webkit-touch-callout:none}@media(hover:none){#blatt{-webkit-user-select:none;user-select:none}} /* langes Drücken öffnet das Bearbeiten, siehe druecken.js */
