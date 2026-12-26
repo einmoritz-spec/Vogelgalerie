@@ -1,4 +1,4 @@
-import { groesseLesen as g } from '../src/groesse.js';
+import { groesseLesen as g, jungLesen as jl } from '../src/groesse.js';
 const T = [
  ['i','Nachtfalter','Die Falter erreichen eine Flügelspannweite von 36 bis 50 Millimetern und wiegen etwa 0,3 g. Die Raupen werden bis zu 60 Millimeter lang.','w',3.6,5],
  ['i','Tagfalter','Das Tier hat eine Flügelspannweite von 50 bis 55 Millimetern.','w',5,5.5],
@@ -23,3 +23,15 @@ const T = [
  ['r','Amphibien','Die Grundfarbe ist braun; die Gesamtlänge erreicht zuletzt etwa 46 Millimeter. Die Kopf-Rumpf-Länge beträgt 7 bis 9 Zentimeter.','k',7,9],
 ];
 let f = 0; for (const [k, gr, t, m, a, b] of T) { const r = g(t, k, gr), ok = r && r.mass === m && Math.abs(r.laenge[0] - a) < .011 && Math.abs(r.laenge[1] - b) < .011; if (!ok) { f++; console.log('FALSCH', t.slice(0, 80), JSON.stringify(r)); } } console.log(T.length - f, 'von', T.length);
+// Jungtiere: Sätze aus der deutschen Wikipedia
+const J = [
+ ['i','Die Falter erreichen eine Flügelspannweite von 50 bis 55 Millimetern. Nach zwei bis drei Wochen schlüpfen die circa drei Millimeter langen Raupen. Die Raupen werden circa 42 Millimeter lang.',4.2,4.2],
+ ['i','Die Raupen werden ca. 15 Millimeter lang.',1.5,1.5],
+ ['i','Im zweiten Raupenstadium sind die Tiere 12 bis 17 mm lang. Die Raupen erreichen eine Körperlänge von 120 bis 130 mm. Die Puppe ist beim Männchen 50 bis 65 mm lang.',12,13],
+ ['i','Die Raupen haben ein Horn, das 5 bis 7 mm lang ist. Die Käfer werden 9 mm lang.',null],
+ ['i','Bei den Larven, die in Gängen von 8 mm Breite leben, sind die Fühler 3 mm lang.',null],
+ ['r','Weibchen werden bis 110 cm lang. Die Jungtiere sind beim Schlupf 14 bis 18 cm lang.',14,18],
+ ['s','Die Neugeborenen haben eine Länge von 6 cm und sind nackt.',6,6],
+ ['p','Die Pflanze wird 30 cm hoch.',null],
+];
+let jf = 0; for (const [k, t, a, b] of J) { const r = jl(t, k), ok = a == null ? !r : r && Math.abs(r.laenge[0] - a) < .011 && Math.abs(r.laenge[1] - b) < .011; if (!ok) { jf++; console.log('FALSCH', t.slice(0, 80), JSON.stringify(r)); } } console.log(J.length - jf, 'von', J.length, 'Jungtiere');

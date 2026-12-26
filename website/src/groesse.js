@@ -29,3 +29,20 @@ export function groesseLesen(text, k, gruppe = '') {
   }
   return null;
 }
+
+// Größe von Jungtieren: bei Insekten und Spinnen die ausgewachsene Raupe oder Larve (die größte genannte Länge), bei Wirbeltieren die Größe bei Geburt oder Schlupf (die erste)
+const JUNGES = { wirbel: /Jungtiere?n?\b|Jungschlangen?|Jungvögel|Schlüpflinge?n?\b|Neugeborenen?\b|Jungen?\b(?! (Männchen|Weibchen))|Frischlinge?|Kitze?|Welpen?\b/g, sonst: /Raupen?\b|\w*[Ll]arven?\b|Nymphen?\b|Jungfische?\b|Jungtiere?n?\b/g };
+const ANDERES = /Puppen?\b|Falter\b|Imag|Kokon|Gespinst|\bEi(er|ern)?\b|[Hh]orn|[Bb]reit|Durchmesser|Fühler|Flügel|Kopfkapsel|Schwanzlänge|Gewicht|entfernt|tief|Gäng|Mine|Männchen|Weibchen|Käfer\b|erwachsen|geschlechtsreif/;
+export function jungLesen(text, k) {
+  const wirbel = 'vsr'.includes(k), wort = JUNGES[wirbel ? 'wirbel' : 'sonst'], [, gr] = PASST[k] || [0, 600]; let best = null; if ('pz'.includes(k)) return null;
+  for (const s of saetze(text)) {
+    if (!wirbel && /schlüpf|Schlupf|[Ee]iraupe|[Ee]rst(e[nrs]?)? (Larven|Raupen)?[Ss]tadi|zweite[nrs]? (Larven|Raupen)?[Ss]tadi/.test(s)) continue; const worte = [...s.matchAll(wort)].map(m => [m.index, m.index + m[0].length]); if (!worte.length) continue;
+    for (const m of s.matchAll(BEREICH())) {
+      const f = EINHEIT(m[4]), x = zahl(m[2]) * f, y = m[3] ? zahl(m[3]) * f : x, von = m.index, bis = von + m[0].length, danach = s.slice(bis, bis + 45), w = worte.filter(w => w[1] <= von).at(-1), zwischen = w && s.slice(w[1], von);
+      const nach = w && zwischen.length < 130 && !ANDERES.test(zwischen) && (/^\s*(lang|groß|messen|Länge|Größe)/.test(danach) || /(läng|Läng|Größe|groß|lang|messen)/.test(zwischen)), vor = /^\s*(langen?|großen?)\s([a-zäöüß,-]+ ){0,4}/.test(danach) && worte.some(w => w[0] >= bis && w[0] - bis < 45);
+      if (!(nach || vor) || Math.max(x, y) > gr || Math.min(x, y) <= 0) continue; const rund = v => Math.round(v * 100) / 100, r = { laenge: [rund(Math.min(x, y)), rund(Math.max(x, y))], satz: s.length > 260 ? '… ' + s.slice(Math.max(0, von - 110), bis + 90).trim() + ' …' : s };
+      if (wirbel) return r; if (!best || r.laenge[1] > best.laenge[1]) best = r;
+    }
+  }
+  return best;
+}

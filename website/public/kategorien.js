@@ -6,7 +6,7 @@ function setzGruppe(c, l, an) { const k = gruppeSchl(l[0]); for (const a of l) d
 const katFotos = c => FOTOS.filter(f => inKat(c, f));
 
 // Auswahl im Filter
-const katListe = q => S.kat.filter(c => (!q || c.name.toLowerCase().includes(q)) && (wahl.kat.has(c.id) || anzahl('kat', c.id) || !q && !alsGast())).map(c => option('kat', c.id));
+const katListe = q => [...S.kat, ...(FOTOS.some(f => f.jung) || wahl.kat.has(JUNGKAT.id) ? [JUNGKAT] : [])].filter(c => (!q || c.name.toLowerCase().includes(q)) && (wahl.kat.has(c.id) || anzahl('kat', c.id) || !q && !alsGast())).map(c => option('kat', c.id));
 function katFuss() { const b = neu('button', 'tk katfuss'); b.innerHTML = I.stift; b.append(neu('span', '', 'Kategorien bearbeiten')); b.onclick = () => { schliess(); katFenster(); }; return b; }
 
 // Chips zum Zuordnen einer Art oder eines einzelnen Fotos

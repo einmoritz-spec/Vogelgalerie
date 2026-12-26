@@ -30,6 +30,7 @@ python3 website/pruefen/blick.py       # „Echte Größe“: Zeichnung, Origina
 python3 website/pruefen/druecken.py    # Größenvergleich: langes Drücken und Rechtsklick öffnen das Bearbeiten (nach seite.py)
 python3 website/pruefen/ausbessern.py  # Freisteller mit dem Pinsel ausbessern, alte einmal neu schneiden (direkt nach seite.py)
 python3 website/pruefen/geschichten.py  # Geschichten zu Bildern (nach seite.py)
+python3 website/pruefen/jung.py        # Jungtiere: Hochladen, Angaben, Größenvergleich, Gäste (nach seite.py)
 python3 website/pruefen/abgleich.py    # PC und Handy gleichzeitig (nach seite.py)
 python3 website/pruefen/artseite.py    # Seite je Art, auch als Gast (direkt nach seite.py, vor buehne.py)
 python3 website/pruefen/ordner.py      # Artname nur einmal je Galerie, Ort und Tag anklicken (nach buehne.py)

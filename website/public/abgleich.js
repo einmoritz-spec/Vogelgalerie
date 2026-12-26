@@ -53,7 +53,7 @@ const Abgleich = (() => {
 
   // Fotos und Arten: Felder, die zusammengehören, kommen immer vom selben Gerät
   const BILD = ['w', 'h', 'g', 'd', 'm', 'k', 'rev', 'farbe', 'datei'], MESSUNG = ['t', 'fv', 'tafel', 'bx', 'um', 'mess', 'vor', 'ok', 'achse', 'ab', 'leer'];
-  const GRUPPEN = { foto: { Bild: BILD, Messung: MESSUNG, Datum: ['jahr', 'monat', 'tag'], Art: ['art'], Ort: ['ort'] }, art: { Größe: ['laenge', 'mass', 'nurbis', 'quelle', 'seite', 'vonhand', 'gesucht'], Name: ['name'], 'Lateinischer Name': ['lat'], Gruppe: ['k', 'gruppe'] } };
+  const GRUPPEN = { foto: { Bild: BILD, Messung: MESSUNG, Datum: ['jahr', 'monat', 'tag'], Art: ['art'], Alter: ['jung'], Ort: ['ort'] }, art: { Größe: ['laenge', 'mass', 'nurbis', 'quelle', 'seite', 'vonhand', 'gesucht'], 'Größe der Jungtiere': ['jlaenge', 'jquelle', 'jseite', 'jvonhand', 'jgesucht'], Name: ['name'], 'Lateinischer Name': ['lat'], Gruppe: ['k', 'gruppe'] } };
   function dreiFelder(sorte, b, m, t, vor = 'ich') {
     const teil = (o, l) => Object.fromEntries(l.filter(k => o[k] !== undefined).map(k => [k, o[k]])), g = { ...GRUPPEN[sorte] }, streit = [], aus = {};
     // Neue Bilddatei: die Messung gilt nur für genau dieses Bild

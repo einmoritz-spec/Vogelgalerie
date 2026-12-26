@@ -1,20 +1,21 @@
 // Tafel „Echte Größe“: alles in cm, ein Maßstab für alles auf dem Blatt
 const linie = p => p.slice(1).reduce((s, q, i) => s + Math.hypot(q[0] - p[i][0], q[1] - p[i][1]), 0);
 const messung = f => f.mess;
-const jecm = (f, m = messung(f)) => linie(m.p) / teilcm(ART[f.art], m.teil, m.k) * (1 + (m.fein || 0) / 100);
+const jecm = (f, m = messung(f)) => linie(m.p) / teilcm(artFuer(f), m.teil, m.k) * (1 + (m.fein || 0) / 100);
 const mitMass = (f, m) => { const s = jecm(f, m); return [f.tafel[2] / s, f.tafel[3] / s]; };
 
 // ---------- Welche Fotos auf der Tafel stehen ----------
-const tafelfotos = a => (S.tafel.fotos[a.id] || [a.foto]).map(id => FOTO[id]).filter(f => f?.t && f.ok);
+const tafelVorschlag = a => [...new Set([a.foto, a.jfoto])].filter(Boolean);
+const tafelfotos = a => (S.tafel.fotos[a.id] || tafelVorschlag(a)).map(id => FOTO[id]).filter(f => f?.t && f.ok);
 const aufTafel = id => tafelfotos(ART[FOTO[id].art]).some(f => f.id === id);
-function tafelSetzen(s, a, ids) { const g = [a.foto]; if (ids.length === 1 && ids[0] === g[0]) delete s.tafel.fotos[a.id]; else s.tafel.fotos[a.id] = ids; }
+function tafelSetzen(s, a, ids) { const g = tafelVorschlag(a); if (ids.length && ids.length === g.length && g.every(i => ids.includes(i))) delete s.tafel.fotos[a.id]; else s.tafel.fotos[a.id] = ids; }
 // Anderes Foto an dieselbe Stelle; war das neue schon da, tauscht nichts
 function tauschen(alt, neu) { if (alt === neu) return; aendern(s => { const a = ART[FOTO[alt].art], l = tafelfotos(a).map(f => f.id); tafelSetzen(s, a, l.includes(neu) ? l.filter(x => x !== alt) : l.map(x => x === alt ? neu : x)); for (const p of Object.values(s.tafel.fest)) if (p.v[alt] && !p.v[neu]) { p.v[neu] = [p.v[alt][0], p.v[alt][1], 0, null, '']; delete p.v[alt]; } }); }
 
 let Blatt = { s: 1, rand: 0, P: null, name: '' }, vogelwahl = null; const voegel = new Map(), gelegt = new Map();
 function belegung() {
   const da = new Set(FOTOS.filter(f => passt(f)).map(f => f.art));
-  return ARTEN.filter(a => da.has(a.id) && imReich(a)).flatMap(a => tafelfotos(a).map(f => { const [w, h] = mitMass(f); return { id: f.id, um: f.um, cm: mitte(a), f, a, w, h, spiegel: !!S.tafel.spiegel[f.id], zusatz: f.zusatz ? ', ' + f.zusatz : '' }; }));
+  return ARTEN.filter(a => da.has(a.id) && imReich(a)).flatMap(a => tafelfotos(a).filter(f => !wahl.kat.has(JUNGKAT.id) || wahl.kat.size > 1 || f.jung).map(f => { const [w, h] = mitMass(f), b = istJung(f) ? jungTafel(f) : a; return { id: f.id, um: f.um, cm: b.jung ? Math.max(w, h) : mitte(a), f, a: b, w, h, spiegel: !!S.tafel.spiegel[f.id], zusatz: f.zusatz ? ', ' + f.zusatz : '' }; }));
 }
 // Fertige Anordnungen bleiben auf dem Gerät, am Handy dauert das Rechnen sonst bei jedem Besuch einige Sekunden
 const LEGEN = 1; // erhöhen, wenn sich anordnen.js ändert

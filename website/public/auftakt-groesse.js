@@ -1,6 +1,6 @@
 // Käfer bis Schwan: Beim Scrollen zoomt die Seite vom kleinsten zum größten Tier heraus, alle im selben Maßstab.
 // Breite und Höhe kommen aus der Messung jedes Fotos (mitMass in tafel.js), nichts ist geschätzt.
-const zoomMoeglich = a => { if (!a.laenge || a.ohne) return null; const gut = f => f?.t && f.ok && f.mess && f.tafel && sichtbar(f), f = tafelfotos(a).find(gut) || FOTOS.find(f => f.art === a.id && !f.ab && gut(f)); if (!f) return null; const [w, h] = mitMass(f); return w > 0 && h > 0 && isFinite(w + h) ? { a, f, w, h, cm: mitte(a) } : null; };
+const zoomMoeglich = a => { if (!a.laenge || a.ohne) return null; const gut = f => f?.t && !f.jung && f.ok && f.mess && f.tafel && sichtbar(f), f = tafelfotos(a).find(gut) || FOTOS.find(f => f.art === a.id && !f.ab && gut(f)); if (!f) return null; const [w, h] = mitMass(f); return w > 0 && h > 0 && isFinite(w + h) ? { a, f, w, h, cm: mitte(a) } : null; };
 const zoomAlle = () => ARTEN.map(zoomMoeglich).filter(Boolean).sort((x, y) => x.cm - y.cm || nachName(x.a.name, y.a.name));
 // Von selbst: gleichmäßig über die Größen verteilt, das kleinste und das größte sind immer dabei. Was in „Echte Größe“ abgewählt ist, bleibt weg
 function zoomTiere(eng) {

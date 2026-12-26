@@ -27,7 +27,7 @@ function gastErgaenzt(g, da) {
 function gastFotos(l) {
   const s = gastSicht(), zu = new Set(s.weg), weg = new Set(Echt.weg), da = l.filter(f => !zu.has(f.id)); if (!weg.size) return da;
   const t = Echt.gast.tafel ? Echt.tafel.fotos : {}, zeigt = new Set(Object.values(t).flat()), dran = new Set(Object.keys(t)); if (s.buehne.an && !s.buehne.auto && s.start.art === 'wand') for (const i of s.buehne.fotos) zeigt.add(i);
-  if (Echt.gast.tafel) for (const f of da) if (f.t && f.ok && !f.ab && !dran.has(f.art)) { dran.add(f.art); zeigt.add(f.id); }
+  if (Echt.gast.tafel) { const erst = new Set(); for (const f of da) { const k = (f.jung ? 'j:' : 'a:') + f.art; if (f.t && f.ok && !f.ab && !dran.has(f.art) && !erst.has(k)) { erst.add(k); zeigt.add(f.id); } } }
   return da.filter(f => !weg.has(f.id) || zeigt.has(f.id));
 }
 // Aus datenSetzen: alle Fotos des Besitzers, auch wenn FOTOS gerade nur die der Gäste enthält

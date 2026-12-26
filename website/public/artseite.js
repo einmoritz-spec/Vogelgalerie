@@ -35,6 +35,6 @@ function artSeite() {
   const B = W.clientWidth, r = rahmen(B), g = r.mob ? 10 : 16, enge = B < 1100 || fs.some(f => f.h > f.w), ut = enge ? 48 : 30, f0 = fs[0], h0 = Math.min(B * f0.h / f0.w, innerHeight * .74), L = fs.length === 1 ? { out: [{ f: f0, x: 0, y: 0, w: h0 * f0.w / f0.h, h: h0 + ut }], hoehe: h0 + ut } : ganz(fs, B, { ...r, g, ut, C: Math.min(r.C, fs.length + (r.mob ? 0 : 1)) }); W.classList.toggle('enge', enge); W.style.height = L.hoehe + 'px';
   W.append(...L.out.map(({ f, x, y, w, h }) => {
     const k = neu('div', 'artk'), b = neu('button', 'bild'), i = neu('img'), u = neu('div', 'ut'), zeit = w < 110 && f.jahr ? zeittext(zeitvon(f)) : aufnahme(f); k.style.cssText = `left:${x}px;top:${y}px;width:${w}px`; b.type = 'button'; b.style.height = h - ut + 'px'; b.setAttribute('aria-label', [a.name, f.ort, zeit].filter(Boolean).join(', ')); b.onclick = () => zeigen(f.id);
-    i.alt = ''; i.loading = 'lazy'; i.draggable = false; i.sizes = Math.ceil(w) + 'px'; i.srcset = bildSatz(f); b.append(i); u.append(neu('span', 'ut1', f.ort || zeit)); if (f.ort && zeit) u.append(neu('span', 'ut2', zeit)); k.append(b, u); return k;
+    i.alt = ''; i.loading = 'lazy'; i.draggable = false; i.sizes = Math.ceil(w) + 'px'; i.srcset = bildSatz(f); b.append(i); u.append(neu('span', 'ut1', [istJung(f) && 'Juvenil', f.ort || zeit].filter(Boolean).join(', '))); if (f.ort && zeit) u.append(neu('span', 'ut2', zeit)); k.append(b, u); return k;
   }));
 }

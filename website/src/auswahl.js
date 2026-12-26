@@ -46,10 +46,10 @@ export function gastStand(s, fotos) {
 }
 
 // Gäste ohne Auswahl: alle Fotos außer den ausgeblendeten. Was der Besitzer auf der Bühne oder in „Echte Größe“ zeigt, bleibt dabei, sonst fehlte es dort.
-// fotos = [{ id, art, gut }], neueste zuerst; gut = freigestellt, gemessen und ganz zu sehen, also als Vorschlag für die Tafel geeignet (wie a.foto in stand.js)
+// fotos = [{ id, art, gut }], neueste zuerst; gut = freigestellt, gemessen und ganz zu sehen, also als Vorschlag für die Tafel geeignet (wie a.foto und a.jfoto in stand.js); jung = Jungtier, das steht zusätzlich da
 export function gastDarf(alleFotos, s, zu = new Set()) {
   const fotos = alleFotos.filter(f => !zu.has(f.id)), tafel = s?.gast?.tafel !== false, weg = new Set(alsListe(s?.weg)), alle = new Set(fotos.map(f => f.id)); if (!weg.size) return alle;
   const t = tafel ? alsDing(s.tafel?.fotos) : {}, zeigt = new Set(Object.values(t).flatMap(alsListe)), dran = new Set(Object.keys(t)); if (s.buehne?.an && !s.buehne.auto && (s.start?.art || 'wand') === 'wand') for (const i of alsListe(s.buehne.fotos)) zeigt.add(i);
-  if (tafel) for (const f of fotos) if (f.gut && !dran.has(f.art)) { dran.add(f.art); zeigt.add(f.id); }
+  if (tafel) { const erst = new Set(); for (const f of fotos) { const k = (f.jung ? 'j:' : 'a:') + f.art; if (f.gut && !dran.has(f.art) && !erst.has(k)) { erst.add(k); zeigt.add(f.id); } } }
   for (const i of weg) if (!zeigt.has(i)) alle.delete(i); return alle;
 }

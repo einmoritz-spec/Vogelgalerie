@@ -48,8 +48,8 @@ async function einspielen({ a, je, neu: fehlt, korb }, ganz, zeig, ab) {
 }
 // Wurde das Bild inzwischen durch eine bessere Datei ersetzt, bleiben Bild und Messung, nur die Angaben gehen zurück
 function angabenZurueck(j, f) {
-  if (['g', 'd', 'm', 'k', 't', 'rev'].every(k => j[k] === f[k])) return { ...f, tf: j.tf }; const x = { ...j }; for (const k of ['art', 'ort', 'jahr', 'monat', 'tag', 'geschichte', 'zusatz']) if (k in f) x[k] = f[k]; else delete x[k];
-  if (x.art !== j.art) { const a = ALLEID[x.art]; if (!a || a.ohne) x.ok = 0; else if (x.t) Object.assign(x, messFuer(x, a)); } return x;
+  if (['g', 'd', 'm', 'k', 't', 'rev'].every(k => j[k] === f[k])) return { ...f, tf: j.tf }; const x = { ...j }; for (const k of ['art', 'ort', 'jahr', 'monat', 'tag', 'geschichte', 'zusatz', 'jung']) if (k in f) x[k] = f[k]; else delete x[k];
+  if (!ALLEID[x.art]) { if (x.art !== j.art) x.ok = 0; return x; } return neuMessen(x, j);
 }
 // Ausschnitt, Kachelgröße, Spiegelung und Kategorien eines zurückgeholten Fotos, soweit es dazu nichts Neueres gibt
 function standZurueck(alt, id) { for (const k of ['schnitt', 'groesse']) if (alt[k]?.[id] && !S[k][id]) S[k][id] = alt[k][id]; if (alt.tafel?.spiegel?.[id]) S.tafel.spiegel[id] ??= true; if (alt.weg?.includes(id) && !S.weg.includes(id)) S.weg.push(id); if (alt.gast?.an && alt.gast.sicht?.weg?.includes(id) && S.gast.sicht && !S.gast.sicht.weg.includes(id)) S.gast.sicht.weg.push(id); for (const c of alt.kat || []) if (c.f?.[id] != null) { const n = KAT(c.id); if (n) n.f[id] ??= c.f[id]; } }

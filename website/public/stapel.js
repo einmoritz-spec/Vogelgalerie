@@ -3,7 +3,7 @@ const Stapel = { zug: null, unten: false, offen: false, klickAus: 0, zuletzt: []
 // Fehlerhafte zuerst, dann alles ohne Art, danach je Art eine Gruppe
 function hochGruppen() {
   const g = new Map(), dazu = (k, name, q, rang) => { if (!g.has(k)) g.set(k, { name, rang, l: [] }); g.get(k).l.push(q); };
-  for (const q of Q) q.status === 'fehler' ? dazu('fehler', 'Nicht geklappt', q, 0) : q.status === 'liest' || q.status === 'bereit' && !q.art ? dazu('ohne', 'Ohne Art', q, 1) : q.status === 'bereit' ? dazu('a' + q.art, ALLEID[q.art].name, q, 3) : q.status === 'fertig' ? dazu('fertig', 'Fertig', q, 4) : dazu('laedt', 'Wird hochgeladen', q, 2);
+  for (const q of Q) q.status === 'fehler' ? dazu('fehler', 'Nicht geklappt', q, 0) : q.status === 'liest' || q.status === 'bereit' && !q.art ? dazu('ohne', 'Ohne Art', q, 1) : q.status === 'bereit' ? dazu('a' + q.art + (istJung(q) ? '+' : ''), artFuer(q).name, q, 3) : q.status === 'fertig' ? dazu('fertig', 'Fertig', q, 4) : dazu('laedt', 'Wird hochgeladen', q, 2);
   // Arten mit nur einem Bild teilen sich eine Gruppe, sonst bekäme jedes Bild eine eigene Zeile
   const l = [...g.values()], solo = l.filter(x => x.rang === 3 && x.l.length === 1); if (solo.length > 1) { for (const x of solo) l.splice(l.indexOf(x), 1); l.push({ name: 'Einzelne Bilder', rang: 3.5, l: solo.flatMap(x => x.l) }); }
   return l.sort((a, b) => a.rang - b.rang);

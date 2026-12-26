@@ -83,8 +83,8 @@ const ART_DER = { mosaik, raster, ganz, frei };
 let Lage = { out: [], hoehe: 0 };
 // Passt Name + lateinischer Name irgendwo nicht nebeneinander, bekommt die ganze Wand zwei Zeilen
 let zweizeilig = false;
-const zusatz = f => [S.ut.ort && f.ort, S.ut.datum && f.jahr && zeittext(zeitvon(f))].filter(Boolean).join(', ');
-const zuEng = o => { const a = ART[o.f.art], z = zusatz(o.f); return a.name.length * 7.4 + a.lat.length * 7 + 33 + (z ? z.length * 7 + 12 : 0) > o.w; };
+const zusatz = f => [istJung(f) && (nameOben || !S.ut.name) && 'Juvenil', S.ut.ort && f.ort, S.ut.datum && f.jahr && zeittext(zeitvon(f))].filter(Boolean).join(', ');
+const zuEng = o => { const a = artFuer(o.f), z = zusatz(o.f); return a.name.length * 7.4 + a.lat.length * 7 + 33 + (z ? z.length * 7 + 12 : 0) > o.w; };
 function aufteilen(B) { zweizeilig = false; let l = aufbau(liste, B); if (utAn() && !nameOben && S.ut.name && S.ut.lat && l.out.some(zuEng)) { zweizeilig = true; l = aufbau(liste, B); } return l; }
 function aufbau(fs, B) {
   const R = rahmen(B), b = B - 2 * R.rand, grp = S.gruppe && S.layout !== 'frei' && !(S.gruppe === 'art' && eineArt()) ? S.gruppe : ''; let y = R.rand && !R.ut ? R.rand : R.ut ? 4 : 0; const out = [], koepfe = []; let extra = {};
@@ -100,12 +100,12 @@ function schnitt(f, w, h) {
 }
 const kacheln = new Map();
 function untertitel(f) {
-  const a = ART[f.art], u = neu('span', 'ut'), l = neu('span', 'ut1'), r = zusatz(f);
+  const a = artFuer(f), u = neu('span', 'ut'), l = neu('span', 'ut1'), r = zusatz(f);
   if (S.ut.name && !nameOben) l.append(neu('b', '', a.name)); if (S.ut.lat && a.lat && !nameOben) l.append(neu('i', '', a.lat)); if (l.firstChild) u.append(l); if (r) u.append(neu('span', 'ut2', r)); return u;
 }
 function kachel(f) {
   const k = neu('div', 'k'), b = neu('button', 'bild'), i = neu('img'); i.alt = ''; i.loading = 'lazy'; i.draggable = false; const satz = bildSatz(f); i.srcset = satz;
-  b.append(i, neu('span', 'drauf')); b.setAttribute('aria-label', [ART[f.art].name, f.ort].filter(Boolean).join(', ')); const gr = neu('span', 'griff'); k.append(b, neu('span', 'ut'), gr); k.dataset.id = f.id; k._b = b; k._i = i; k._g = gr;
+  b.append(i, neu('span', 'drauf')); b.setAttribute('aria-label', [artFuer(f).name, f.ort].filter(Boolean).join(', ')); const gr = neu('span', 'griff'); k.append(b, neu('span', 'ut'), gr); k.dataset.id = f.id; k._b = b; k._i = i; k._g = gr;
   b.onclick = () => { if (!bearbeiten) zeigen(f.id); }; k.addEventListener('pointerdown', e => bearbeiten && fassen(e, f, k)); $('wand').append(k); kacheln.set(f.id, k); return k;
 }
 function wand(ruhig) {

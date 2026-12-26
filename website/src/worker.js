@@ -1,4 +1,4 @@
-import { groesseLesen } from './groesse.js';
+import { groesseLesen, jungLesen } from './groesse.js';
 import { raumLesen } from './lebensraum.js';
 import { HERZEN, herzenLesen, herzSetzen } from './herzen.js';
 import { auswahlPruefen, auswahlLesen, auswahlFotos, auswahlStand, gastDarf, gastStand } from './auswahl.js';
@@ -180,7 +180,7 @@ async function ausschnitt(env, wer) {
 // Alle anderen Gäste: jedes Foto außer den ausgeblendeten (siehe gastDarf in auswahl.js). Dazu der Stand, wie sie ihn bekommen: ohne die Plakate, die sind nur für den Besitzer
 async function gastFotos(env) {
   await tabellen(env); const [f, s] = (await env.DB.batch([
-    "SELECT id, json_extract(daten, '$.art') art, CASE WHEN json_extract(daten, '$.t') IS NOT NULL AND json_extract(daten, '$.ok') AND NOT COALESCE(json_extract(daten, '$.ab'), 0) THEN 1 ELSE 0 END gut FROM fotos WHERE daten != '' ORDER BY angelegt DESC, id",
+    "SELECT id, json_extract(daten, '$.art') art, CASE WHEN json_extract(daten, '$.t') IS NOT NULL AND json_extract(daten, '$.ok') AND NOT COALESCE(json_extract(daten, '$.ab'), 0) THEN 1 ELSE 0 END gut, json_extract(daten, '$.jung') jung FROM fotos WHERE daten != '' ORDER BY angelegt DESC, id",
     "SELECT wert FROM werte WHERE name = 'stand'"
   ].map(q => env.DB.prepare(q)))).map(r => r.results);
   const { stand, zu } = gastStand(s[0] && JSON.parse(s[0].wert), f), ids = gastDarf(f, stand, zu); gezeigt.set('alle', { ids, zeit: Date.now() }); return { ids, stand: JSON.stringify(stand) };
@@ -238,7 +238,7 @@ async function groesse(q) {
   for (const t of [lat, name].filter(x => x.length > 2)) {
     const r = await fetch('https://de.wikipedia.org/w/api.php?' + new URLSearchParams({ action: 'query', format: 'json', formatversion: '2', prop: 'extracts|pageprops', explaintext: '1', exsectionformat: 'plain', redirects: '1', titles: t }), { headers: { 'user-agent': 'Natur-Fotogalerie/1.0 (privat; https://natur.einmoritz.workers.dev)' }, cf: { cacheTtl: 86400, cacheEverything: true } });
     if (!r.ok) throw new Halt(502, 'Wikipedia antwortet nicht.'); const s = (await r.json()).query?.pages?.[0]; if (!s?.extract || s.pageprops?.disambiguation !== undefined) continue;
-    if (lat && !s.extract.includes(lat.split(' ')[0])) continue; const x = s.extract.slice(0, 30000), gr = q.get('gruppe') || '', g = groesseLesen(x, k, gr), raum = raumLesen(x, gr); if (g || t === lat || raum) return { ...g, raum, seite: s.title };
+    if (lat && !s.extract.includes(lat.split(' ')[0])) continue; const x = s.extract.slice(0, 30000); if (q.get('jung')) { const j = jungLesen(x, k); if (j || t === lat) return { ...j, seite: s.title }; continue; } const gr = q.get('gruppe') || '', g = groesseLesen(x, k, gr), raum = raumLesen(x, gr); if (g || t === lat || raum) return { ...g, raum, seite: s.title };
   }
   return {};
 }

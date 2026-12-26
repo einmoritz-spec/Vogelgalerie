@@ -12,7 +12,8 @@ function datenSetzen({ fotos, arten, alle }) {
   if (alle) { const eigen = new Map((arten || []).map(a => [a.id, a])); for (const a of alle) { const e = eigen.get(a.id); if (e && e.raum == null && a.raum) e.raum = a.raum; } ALLE = [...alle.filter(a => !eigen.has(a.id)), ...eigen.values()].map(artVoll).concat(OHNE).sort((a, b) => nachName(a.name, b.name)); ALLEID = Object.fromEntries(ALLE.map(a => [a.id, a])); }
   const meine = gastAlle(fotos?.filter(f => ALLEID[f.art])); if (Gast.an) ALLEFOTO = Object.fromEntries(meine.map(f => [f.id, f])); FOTOS = Gast.an ? gastFotos(meine) : meine; FOTO = Object.fromEntries(FOTOS.map(f => [f.id, f])); const da = new Set(FOTOS.map(f => f.art)); ARTEN = ALLE.filter(a => da.has(a.id)); ART = Object.fromEntries(ARTEN.map(a => [a.id, a])); GRUPPEN = [...new Set(ARTEN.map(a => a.gruppe))].sort(nachGruppe);
   // Für die Tafel wird je Art das neueste gemessene Foto vorgeschlagen, auf dem der Vogel ganz zu sehen ist
-  for (const a of ARTEN) a.foto = FOTOS.find(f => f.art === a.id && f.t && f.ok && !f.ab)?.id || null;
+  // Jungtiere stehen zusätzlich da (jfoto), an erster Stelle nur, wenn es kein ausgewachsenes gibt
+  for (const a of ARTEN) { const gut = j => FOTOS.find(f => f.art === a.id && f.t && f.ok && !f.ab && !!f.jung === j)?.id || null; a.jfoto = gut(true); a.foto = gut(false) || a.jfoto; }
   // Grundordnung: erst von jeder Art das neueste Foto, dann das zweite und so weiter – sonst stünden ganze Serien nebeneinander
   const wievielt = {}; GRUND.reihe = meine.map((f, i) => [wievielt[f.art] = (wievielt[f.art] || 0) + 1, i, f.id]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]); Echt.reihe = [...GRUND.reihe.filter(i => !Echt.reihe.includes(i)), ...Echt.reihe.filter(kennt)]; Echt.weg = Echt.weg.filter(kennt); if (Echt.gast.sicht) sichtDazu(Echt.gast, Echt.gast.sicht, kennt);
 }
@@ -101,13 +102,13 @@ const klassenDa = () => Object.keys(KLASSEN).filter(k => ARTEN.some(a => a.k ===
 const tafelKlasse = () => { if (klasse && klasse !== 'l') return klasse; const n = {}; for (const a of ARTEN) if (a.foto) n[a.k] = (n[a.k] || 0) + 1; return n.v ? 'v' : Object.entries(n).sort((a, b) => b[1] - a[1])[0]?.[0] || klassenDa().find(k => k !== 'l') || 'v'; };
 const imReich = a => !Reich || a.k === Reich, artenHier = () => ARTEN.filter(imReich), gruppenHier = () => GRUPPEN.filter(g => ARTEN.some(a => a.gruppe === g && imReich(a)));
 // Gehört eine Art oder ein Foto zu einer Kategorie? Das Genauere geht vor: Foto, Art, Gruppe, Lebensraum
-const KAT = id => S.kat.find(c => c.id === id), gruppeSchl = a => a.k + ':' + a.gruppe, katVor = (c, a) => c.g[gruppeSchl(a)] ?? ((a.raum || '').includes(c.id) ? 1 : 0), katArt = (c, a) => c.a[a.id] ?? katVor(c, a), inKat = (c, f) => !!(c.f[f.id] ?? katArt(c, ART[f.art]));
+const JUNGKAT = { id: '_jung', name: 'Juvenil', g: {}, a: {}, f: {} }, KAT = id => id === JUNGKAT.id ? JUNGKAT : S.kat.find(c => c.id === id), gruppeSchl = a => a.k + ':' + a.gruppe, katVor = (c, a) => c.g[gruppeSchl(a)] ?? ((a.raum || '').includes(c.id) ? 1 : 0), katArt = (c, a) => c.a[a.id] ?? katVor(c, a), inKat = (c, f) => c === JUNGKAT ? !!f.jung : !!(c.f[f.id] ?? katArt(c, ART[f.art]));
 const wert = { art: f => f.art, ort: f => f.ort, zeit: zeitvon, kat: f => (S.kat.find(c => wahl.kat.has(c.id) && inKat(c, f)) || S.kat.find(c => inKat(c, f)))?.id || '' }, FNAME = { art: 'Art', kat: 'Kategorie', cm: 'Größe', ort: 'Ort', zeit: 'Zeit' };
 const ftext = { art: v => ART[v].name, kat: v => KAT(v)?.name || 'Ohne Kategorie', ort: v => v || 'Ohne Ort', zeit: v => v ? (v.split('-')[2] ? +v.split('-')[2] + '. ' : '') + zeittext(v) : 'Ohne Datum' };
 const inGruppe = g => ARTEN.filter(a => a.gruppe === g && imReich(a));
 const cmAn = () => cm.von != null || cm.bis != null, cmPasst = a => !cmAn() || !!a.laenge && (cm.von == null || mitte(a) >= cm.von) && (cm.bis == null || mitte(a) <= cm.bis);
 const bereich = (a, b) => { if (a == null) return 'Bis ' + masszahl(b); if (b == null) return 'Ab ' + masszahl(a); const x = masszahl(a), y = masszahl(b); return (x.split(' ')[1] === y.split(' ')[1] ? x.split(' ')[0] : x) + ' bis ' + y; }, cmText = () => bereich(cm.von, cm.bis);
-const passt = (f, ohne) => imReich(ART[f.art]) && (ohne === 'cm' || cmPasst(ART[f.art])) && Object.keys(wahl).every(k => k === ohne || !wahl[k].size || (k === 'kat' ? S.kat.some(c => wahl.kat.has(c.id) && inKat(c, f)) : wahl[k].has(wert[k](f)) || k === 'zeit' && wahl.zeit.has(tagvon(f))));
+const passt = (f, ohne) => imReich(ART[f.art]) && (ohne === 'cm' || cmPasst(ART[f.art])) && Object.keys(wahl).every(k => k === ohne || !wahl[k].size || (k === 'kat' ? [...S.kat, JUNGKAT].some(c => wahl.kat.has(c.id) && inKat(c, f)) : wahl[k].has(wert[k](f)) || k === 'zeit' && wahl.zeit.has(tagvon(f))));
 const sichtbar = f => !S.weg.includes(f.id) && (!Gast.an || !Echt.weg.includes(f.id));
 const anzahl = (k, v) => FOTOS.filter(f => sichtbar(f) && passt(f, k) && (k === 'kat' ? inKat(KAT(v), f) : wert[k](f) === v)).length;
 const leeren = () => { Object.values(wahl).forEach(s => s.clear()); cm.von = cm.bis = null; };

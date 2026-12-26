@@ -11,7 +11,7 @@ const artVoll = a => ({ k: 'v', lat: '', autor: '', gruppe: 'Weitere', ...a });
 const zahlDe = (v, n = 1) => v.toLocaleString('de-DE', { maximumFractionDigits: n });
 const einheitVon = a => 'ia'.includes(a.k) ? 'mm' : a.laenge?.[1] >= 200 && a.k === 'p' ? 'm' : a.laenge?.[1] < 1 ? 'mm' : 'cm', FAKTOR = { mm: 10, cm: 1, m: .01 };
 function laenge(a) { if (!a.laenge) return ''; const e = einheitVon(a), [x, y] = a.laenge.map(v => { const z = v * FAKTOR[e]; return zahlDe(z, e === 'mm' && z < 10 || e !== 'mm' ? 1 : 0); }); return (MASSKURZ[massVon(a)] || '') + (a.nurbis ? 'bis ' + y : x === y ? x : x + '–' + y) + ' ' + e; }
-const mitte = a => a.laenge ? (a.laenge[0] + a.laenge[1]) / 2 : 0;
+const mitte = a => a.typ ? a.typ : a.laenge ? (a.laenge[0] + a.laenge[1]) / 2 : 0;
 const masszahl = v => v < 1 ? zahlDe(v * 10) + ' mm' : v >= 200 ? zahlDe(v / 100) + ' m' : zahlDe(v) + ' cm';
 
 // ---------- Lebensräume ----------
