@@ -1,5 +1,6 @@
 // Großansicht, Wechsel zwischen Bildern und Tafel, Start
-const HASH = { bilder: 'bilder', tafel: 'echte-groesse', plakat: 'plakate' };
+const HASH = { bilder: 'bilder', tafel: 'echte-groesse', plakat: 'plakate', alben: 'alben' };
+const seitenName = s => s === 'art' ? 'art-' + Artseite.id : s === 'alben' && Album.id ? 'album-' + Album.id : HASH[s];
 let nr = 0, vorher = null;
 // aus = andere Bilder als die der Wand, etwa von der Bühne
 // stumm = ohne neuen Schritt im Verlauf
@@ -25,16 +26,18 @@ addEventListener('keydown', e => {
 function neuzeichnen(ruhig) {
   if (!document.body.classList.contains('bereit')) return;
   document.documentElement.dataset.thema = S.thema === 'auto' ? (matchMedia('(prefers-color-scheme:light)').matches ? 'hell' : 'dunkel') : S.thema;
-  if (Gast.an) datenSetzen({}); gastRahmen(); if (klasse && !klassenDa().includes(klasse)) klasse = ''; Reich = seite === 'tafel' ? tafelKlasse() : klasse; liste = holen(); buehne(); auftakt(); reiche(); leiste(); if (offen) inhalt(); if (seite === 'plakat') return plakat(ruhig); if (seite === 'art') return artSeite(); seite === 'tafel' ? tafel(ruhig) : wand(ruhig); dock();
+  if (Gast.an) datenSetzen({}); gastRahmen(); if (klasse && !klassenDa().includes(klasse)) klasse = ''; Reich = seite === 'tafel' ? tafelKlasse() : klasse; liste = holen(); buehne(); auftakt(); albenReihe(); reiche(); leiste(); if (offen) inhalt(); if (seite === 'plakat') return plakat(ruhig); if (seite === 'art') return artSeite(); if (seite === 'alben') return albenSeite(); seite === 'tafel' ? tafel(ruhig) : wand(ruhig); dock();
 }
 function geh(s, merken = true) {
-  if (s === 'plakat' && alsGast() || s === 'tafel' && !tafelDa()) s = 'bilder'; if ((s === 'plakat' || s === 'art' || Gast.an) && s !== seite && bearbeiten) umschalten(false); if (s === 'art' && !merken) Artseite.id = artAusHash(); seite = s; pgewaehlt = null; schliess(false); gewaehlt = vogelwahl = null; zuschneiden = false; const y = s === 'tafel' ? tafelWieder() : 0; document.body.dataset.seite = s; $('bilder').hidden = s !== 'bilder'; $('tafel').hidden = s !== 'tafel'; $('plakat').hidden = s !== 'plakat'; $('artseite').hidden = s !== 'art';
+  if (s === 'plakat' && alsGast() || s === 'tafel' && !tafelDa()) s = 'bilder'; if ((['plakat', 'art', 'alben'].includes(s) || Gast.an) && s !== seite && bearbeiten) umschalten(false); if (s === 'art' && !merken) Artseite.id = artAusHash(); if (s === 'alben' && !merken) Album.id = albumAusHash(); seite = s; pgewaehlt = null; schliess(false); gewaehlt = vogelwahl = null; zuschneiden = false; const y = s === 'tafel' ? tafelWieder() : 0; document.body.dataset.seite = s; $('bilder').hidden = s !== 'bilder'; $('tafel').hidden = s !== 'tafel'; $('plakat').hidden = s !== 'plakat'; $('artseite').hidden = s !== 'art'; $('albseite').hidden = s !== 'alben';
   for (const b of document.querySelectorAll('[data-geh]')) b.dataset.geh === s ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
-  scrollTo(0, 0); neuzeichnen(true); if (y && !merken) scrollTo(0, y); if (merken) location.hash = s === 'art' ? 'art-' + Artseite.id : HASH[s]; artStelle(s, merken);
+  scrollTo(0, 0); neuzeichnen(true); if (y && !merken) scrollTo(0, y); if (merken) location.hash = seitenName(s); artStelle(s, merken); albumStelle(s, merken);
 }
 for (const b of document.querySelectorAll('[data-geh]')) b.onclick = () => geh(b.dataset.geh);
 $('heim').onclick = () => { Gast.mehr = false; leeren(); klasse = ''; geh('bilder'); };
-const ausHash = () => artAusHash() ? 'art' : Object.keys(HASH).find(k => '#' + HASH[k] === seitenHash() && (k !== 'plakat' || !alsGast())) || 'bilder';
-addEventListener('hashchange', () => { if (fotoAusHash()) return fotoAusAdresse(); const s = ausHash(); if (s !== seite || s === 'art' && artAusHash() !== Artseite.id) geh(s, false); });
+const ausHash = () => artAusHash() ? 'art' : albenAusHash() ? 'alben' : Object.keys(HASH).find(k => '#' + HASH[k] === seitenHash() && (k !== 'plakat' || !alsGast()) && k !== 'alben') || 'bilder';
+// Zeigt die Adresse eine andere Seite, eine andere Art oder ein anderes Album?
+const woanders = s => s !== seite || s === 'art' && artAusHash() !== Artseite.id || s === 'alben' && albumAusHash() !== Album.id;
+addEventListener('hashchange', () => { if (fotoAusHash()) return fotoAusAdresse(); const s = ausHash(); if (woanders(s)) geh(s, false); });
 let letzte = 0; const breite = new ResizeObserver(() => { const w = document.documentElement.clientWidth; if (w !== letzte) { letzte = w; if (!Zug) neuzeichnen(true); Mess?.lege?.(); } }); breite.observe(document.body);
 matchMedia('(prefers-color-scheme:light)').addEventListener('change', () => S.thema === 'auto' && neuzeichnen(true));

@@ -1,7 +1,7 @@
 import { groesseLesen, jungLesen } from './groesse.js';
 import { raumLesen } from './lebensraum.js';
 import { HERZEN, herzenLesen, herzSetzen } from './herzen.js';
-import { auswahlPruefen, auswahlLesen, auswahlFotos, auswahlStand, gastDarf, gastStand } from './auswahl.js';
+import { auswahlPruefen, auswahlLesen, auswahlFotos, auswahlStand, gastDarf, gastStand, gastAlben } from './auswahl.js';
 // Private Vogel-Website. Ohne Anmeldung gibt es nur die Anmeldeseite, sonst nichts.
 const TAG = 86400, GUELTIG = 400 * TAG, GRENZE_GB = 9; // Vorgabe für die Upload-Grenze; kostenlos sind 10 GB im ganzen Konto, der Besitzer kann sie selbst verstellen
 const OFFEN = new Set(['/anmelden.css', '/anmelden.js', '/mona.woff2', '/old-standard-tt-latin-400-normal.woff2', '/symbol-192.png', '/symbol-512.png', '/app.webmanifest', '/logo/stich-symbol.png', ...['lino', 'farbe'].flatMap(l => [`/logo/${l}-192.png`, `/logo/${l}-512.png`, `/logo/${l}.webmanifest`]), '/robots.txt']);
@@ -183,7 +183,7 @@ async function gastFotos(env) {
     "SELECT id, json_extract(daten, '$.art') art, CASE WHEN json_extract(daten, '$.t') IS NOT NULL AND json_extract(daten, '$.ok') AND NOT COALESCE(json_extract(daten, '$.ab'), 0) THEN 1 ELSE 0 END gut, json_extract(daten, '$.jung') jung FROM fotos WHERE daten != '' ORDER BY angelegt DESC, id",
     "SELECT wert FROM werte WHERE name = 'stand'"
   ].map(q => env.DB.prepare(q)))).map(r => r.results);
-  const { stand, zu } = gastStand(s[0] && JSON.parse(s[0].wert), f), ids = gastDarf(f, stand, zu); gezeigt.set('alle', { ids, zeit: Date.now() }); return { ids, stand: JSON.stringify(stand) };
+  const { stand, zu } = gastStand(s[0] && JSON.parse(s[0].wert), f), ids = gastDarf(f, stand, zu); if (stand) stand.alben = gastAlben(stand.alben, ids, stand.weg); gezeigt.set('alle', { ids, zeit: Date.now() }); return { ids, stand: JSON.stringify(stand) };
 }
 // Darf diese Person dieses Foto sehen? Gilt auch für alles, was Gäste zu einem Foto abrufen oder schicken
 async function darfSehen(env, wer, id) {

@@ -18,10 +18,10 @@ function fotoAdresse() { clearTimeout(adressUhr); adressUhr = setTimeout(() => {
 // Öffnet das Foto aus der Adresse: eingefügter Link, Neuladen oder „Vorwärts“. FOTO kennt nur, was der Server diesem Besucher gibt.
 // Ob es ein anderes Foto nicht gibt oder ob es verborgen ist, sagt die Meldung absichtlich nicht
 function fotoAusAdresse() {
-  const id = fotoAusHash(), f = FOTO[id]; if (!id || !$('schau').hidden) return; const s = ausHash(); if (history.state?.schau && (s !== seite || s === 'art' && artAusHash() !== Artseite.id)) geh(s, false);
+  const id = fotoAusHash(), f = FOTO[id]; if (!id || !$('schau').hidden) return; const s = ausHash(); if (history.state?.schau && woanders(s)) geh(s, false);
   const vorn = f && !$('buehne').hidden ? buehneFotos() : [], da = f && (sichtbar(f) || !alsGast() || vorn.includes(f)), aus = liste.includes(f) ? null : vorn.includes(f) ? vorn : [f];
   if (da && history.state?.schau) return zeigen(id, aus, true);
-  history.replaceState(null, '', history.state?.schau ? seitenHash() || '#' + HASH.bilder : '#' + (seite === 'art' ? 'art-' + Artseite.id : HASH[seite])); if (da) zeigen(id, aus); else melden('Dieses Foto ist hier nicht zu sehen.');
+  history.replaceState(null, '', history.state?.schau ? seitenHash() || '#' + HASH.bilder : '#' + seitenName(seite)); if (da) zeigen(id, aus); else melden('Dieses Foto ist hier nicht zu sehen.');
 }
 
 // ---------- Zoom ----------

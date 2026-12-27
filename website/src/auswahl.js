@@ -45,6 +45,13 @@ export function gastStand(s, fotos) {
   n.reihe = alsListe(n.reihe).filter(i => !zu.has(i)); return { stand: n, zu };
 }
 
+// Alben (public/alben.js) für Gäste: ohne die privaten, und nur mit Fotos, die sie sehen. Bleibt keins übrig, fehlt das Album ganz, auch sein Titel.
+// Wer einen Link für eine Auswahl hat, bekommt gar keine Alben (sie stehen nicht in auswahlStand)
+export function gastAlben(alben, ids, weg) {
+  const zu = new Set(alsListe(weg)), da = i => ids.has(i) && !zu.has(i);
+  return alsListe(alben).filter(a => a && !a.privat).map(a => ({ id: a.id, titel: a.titel, text: a.text, bild: da(a.bild) ? a.bild : '', fotos: alsListe(a.fotos).filter(da) })).filter(a => a.fotos.length);
+}
+
 // Gäste ohne Auswahl: alle Fotos außer den ausgeblendeten. Was der Besitzer auf der Bühne oder in „Echte Größe“ zeigt, bleibt dabei, sonst fehlte es dort.
 // fotos = [{ id, art, gut }], neueste zuerst; gut = freigestellt, gemessen und ganz zu sehen, also als Vorschlag für die Tafel geeignet (wie a.foto und a.jfoto in stand.js); jung = Jungtier, das steht zusätzlich da
 export function gastDarf(alleFotos, s, zu = new Set()) {

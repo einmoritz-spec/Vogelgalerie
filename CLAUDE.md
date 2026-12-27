@@ -37,6 +37,7 @@ python3 website/pruefen/jung.py        # Jungtiere: Hochladen, Angaben, Größen
 python3 website/pruefen/abgleich.py    # PC und Handy gleichzeitig (nach seite.py)
 python3 website/pruefen/artseite.py    # Seite je Art, auch als Gast (direkt nach seite.py, vor buehne.py)
 python3 website/pruefen/ordner.py      # Artname nur einmal je Galerie, Ort und Tag anklicken (nach buehne.py)
+python3 website/pruefen/alben.py       # Alben: anlegen, bearbeiten, Zurück, Gäste, zwei Geräte (nach buehne.py)
 python3 website/pruefen/auswahl.py     # Links für eine Auswahl (nach buehne.py)
 python3 website/pruefen/gaeste.py      # Gästeansicht einstellen, Vorschau gleich Gast (nach buehne.py)
 python3 website/pruefen/menue.py       # Menü oben rechts, Umschalter, Filter, flacher Kopf (nach seite.py)

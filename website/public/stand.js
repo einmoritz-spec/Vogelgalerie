@@ -59,6 +59,7 @@ const GRUND = {
   // Was Gäste sehen und dürfen, siehe gaeste.js. zahl = so viele Bilder auf der Startseite (0 = alle), mehr = Knopf für den Rest, neue = neue Fotos sofort zeigen
   gast: { an: false, name: '', titel: '', text: '', filter: { art: true, kat: true, cm: true, ort: true, zeit: true, sort: true }, ansicht: true, reiche: true, tafel: true, zahl: 0, mehr: true, neue: true },
   logo: 'stich', // siehe logo.js, gilt für alle
+  alben: [], // siehe alben.js
   plakate: []
 };
 const startVoll = x => { const g = kopie(GRUND.start), n = { ...g, ...(x || {}) }; for (const k of ['groesse', 'jahr', 'farben']) n[k] = { ...g[k], ...(x?.[k] || {}) }; return n; };

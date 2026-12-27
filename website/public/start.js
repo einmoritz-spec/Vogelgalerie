@@ -1,6 +1,6 @@
 // Angaben laden, dann loslegen
 let geladen = 0;
-const beschaeftigtHier = () => laufend || bearbeiten || Gast.an || Mess || hochAn || Bekannt.laeuft || $('fenster') || $('loesch') || $('zwist') || !$('schau').hidden || Speicher.offen();
+const beschaeftigtHier = () => laufend || bearbeiten || Gast.an || Mess || hochAn || Bekannt.laeuft || $('fenster') || $('loesch') || $('albfenster') || $('zwist') || !$('schau').hidden || Speicher.offen();
 // immer = auch mitten in der Arbeit, etwa nach dem Einspielen einer Sicherung
 async function laden(immer) {
   const [d, alle] = await Promise.all([api('daten'), ALLE.length ? null : fetch('daten/arten.json').then(r => r.json()), herzenLaden(), jungLaden()]); if (geladen && !immer && beschaeftigtHier()) return; ROLLE = d.rolle; laden.code = !!d.code; KORB = d.korb || []; geladen = Date.now(); if (alle) laden.alle = alle; laden.arten = d.arten; gesichert.clear(); for (const a of d.arten) gesichert.add(a.id);

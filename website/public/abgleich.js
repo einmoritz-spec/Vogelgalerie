@@ -19,7 +19,7 @@ const Abgleich = (() => {
     l.unshift(x);
   }
 
-  const NAMEN = { reihe: 'Anordnung', groesse: 'Bildgröße', schnitt: 'Ausschnitt', tafel: 'Größenvergleich', buehne: 'Bühne', start: 'Startseite', logo: 'Logo', kat: 'Kategorien', plakate: 'Plakate', gast: 'Gästeansicht' }, STILL = new Set(['v', 'zeit', 'saat', 'von']);
+  const NAMEN = { reihe: 'Anordnung', groesse: 'Bildgröße', schnitt: 'Ausschnitt', tafel: 'Größenvergleich', buehne: 'Bühne', start: 'Startseite', logo: 'Logo', kat: 'Kategorien', alben: 'Alben', plakate: 'Plakate', gast: 'Gästeansicht' }, STILL = new Set(['v', 'zeit', 'saat', 'von']);
   // Diese Einträge gelten nur als Ganzes, halb und halb ergäben sie keinen Sinn
   const GANZ = /^(?:gast\.sicht\.)?(groesse|schnitt)\.|^tafel\.fest\./, inhaltVon = p => { if (!p) return p; const { mini, zeit, ...r } = p; return r; };
   // vor = wessen Fassung bei Streit gilt: 'ich', 'andere' oder 'zurueck' (fürs Rückgängigmachen: meine Schritte, aber der Rest vom anderen bleibt)
@@ -43,7 +43,7 @@ const Abgleich = (() => {
       b = reich(b) ? b : {}; const aus = {};
       for (const k of new Set([...Object.keys(t), ...Object.keys(m)])) {
         const p = (pfad ? pfad + '.' + k : k).replace(/^gast\.sicht\.(?=reihe$|weg$|saat$)/, ''), n = STILL.has(p) ? '' : name || NAMEN[k] || 'Ansicht', x = b[k], y = m[k], z = t[k]; let r;
-        if (p === 'von') r = Object.fromEntries([...new Set([...Object.keys(y || {}), ...Object.keys(z || {})])].map(g => [g, Math.max(y?.[g] || 0, z?.[g] || 0)])); else if (p === 'reihe') r = liste(x, y, z, n, true); else if (p === 'tafel.vorn') r = liste(x, y, z); else if (p === 'weg') r = menge(x, y, z); else if (p === 'kat' || p === 'plakate') r = nachId(x, y, z, n, p === 'kat');
+        if (p === 'von') r = Object.fromEntries([...new Set([...Object.keys(y || {}), ...Object.keys(z || {})])].map(g => [g, Math.max(y?.[g] || 0, z?.[g] || 0)])); else if (p === 'reihe') r = liste(x, y, z, n, true); else if (p === 'tafel.vorn') r = liste(x, y, z); else if (p === 'weg' || p === 'Alben.fotos') r = menge(x, y, z); else if (['kat', 'plakate', 'alben'].includes(p)) r = nachId(x, y, z, n, p !== 'plakate');
         else r = !GANZ.test(p) && reich(y) && reich(z) ? objekt(x, y, z, n, p) : blatt(x, y, z, n);
         if (r !== undefined) aus[k] = r;
       } return aus;
