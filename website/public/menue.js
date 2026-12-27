@@ -3,7 +3,7 @@ let offen = null, aufgeklappt = new Set(), suche = '', nurOffen = false;
 const mobil = () => innerWidth <= 900;
 // Vögel, Insekten, Pflanzen …: erscheint erst, wenn es Bilder aus mehr als einem Bereich gibt
 function reiche() {
-  const R = $('reiche'), da = klassenDa().filter(k => seite !== 'tafel' || k !== 'l'); R.hidden = da.length < 2 || seite === 'bilder' && !gastWahl().reiche || ['plakat', 'art', 'alben'].includes(seite); if (R.hidden) return R.replaceChildren();
+  const R = $('reiche'), da = klassenDa().filter(k => seite === 'bilder' || k !== 'l'); R.hidden = da.length < 2 || seite !== 'tafel' && !gastWahl().reiche || ['plakat', 'art', 'alben'].includes(seite); if (R.hidden) return R.replaceChildren();
   // Mulde wie beim Umschalter. Die Knöpfe bleiben stehen, solange die Bereiche gleich sind, sonst könnte der weiche Knopf nicht gleiten
   const keys = seite === 'tafel' ? da : ['', ...da]; let m = R.firstElementChild;
   if (!m || m.dataset.keys !== keys.join()) { m = neu('div'); m.id = 'rmulde'; m.dataset.keys = keys.join(); m.append(neu('i'), ...keys.map(k => { const b = neu('button', '', k ? KLASSEN[k] : 'Alle'); b.dataset.k = k; b.onclick = () => { klasse = k; wahl.art.clear(); cm.von = cm.bis = null; schliess(false); vogelwahl = null; neuzeichnen(); }; return b; })); R.replaceChildren(m); gleiter(m); }
@@ -13,7 +13,7 @@ function reiche() {
 const IMMENUE = ['menue', 'alle', 'art', 'kat', 'cm', 'ort', 'zeit', 'sort', 'ansicht'], MNAME = { alle: 'Filter', sort: 'Sortieren', ansicht: 'Ansicht' };
 const filterAn = k => k === 'cm' ? cmAn() : wahl[k].size > 0, filterZeigen = () => ['art', 'alben'].includes(seite) ? [] : filterDa().filter(k => k !== 'kat' || S.kat.length || FOTOS.some(f => f.jung) || !alsGast());
 const sortDa = () => seite === 'bilder' && gastWahl().filter.sort;
-const menueDa = () => !alsGast() || gastWahl().ansicht || sortDa() || filterZeigen().length > 0;
+const menueDa = () => !alsGast() || gastWahl().ansicht || sortDa() || filterZeigen().length > 0 || artenDa();
 function leiste() {
   if (seite === 'plakat') return pLeiste(); 
   const l = [], chip = (id, k, text, weg) => { const b = neu('button', 'knopf an'), x = neu('span', 'x'); b.id = id; b.setAttribute('aria-expanded', offen === k); x.innerHTML = I.kreuz; x.title = 'Entfernen'; x.onclick = e => { e.stopPropagation(); weg(); schliess(); neuzeichnen(); }; b.append(neu('span', '', text), x); b.onclick = () => auf(k, b); l.push(b); };
@@ -27,7 +27,7 @@ function leiste() {
 function menueTeile() {
   const zeile = (id, name, wert, tu, weiter = true) => { const b = neu('button', 'kzeile'); b.id = id; b.append(neu('span', '', name), neu('span', 'z', wert)); if (weiter) b.insertAdjacentHTML('beforeend', I.rechts); b.onclick = () => tu(b); return b; }, block = (...l) => { const d = neu('div', 'mblock'); d.append(...l); return d; }, teile = [], F = filterZeigen(), filter = [];
   if (!alsGast()) teile.push(block(zeile('k-plus', 'Bilder hochladen', '', () => { schliess(); hochladenAuf(); }, false), zeile('k-weg', 'Bilder löschen', '', () => loeschFenster(), false), zeile('k-edit', bearbeiten ? 'Bearbeiten beenden' : 'Bearbeiten', '', () => umschalten(), false), zeile('m-plakate', 'Plakate', '', () => geh('plakat'))));
-  if (!alsGast() || albenDa().length) teile.push(block(zeile('m-alben', 'Alben', albenDa().length || '', () => albumAuf(''))));
+  const seiten = [...(!alsGast() || albenDa().length ? [zeile('m-alben', 'Alben', albenDa().length || '', () => albumAuf(''))] : []), ...(artenDa() ? [zeile('m-arten', 'Artenliste', '', () => artenAuf())] : [])]; if (seiten.length) teile.push(block(...seiten));
   if (mobil()) { if (F.length || sortDa()) filter.push(zeile('sieb', F.length ? 'Filter' : 'Sortieren', '', b => auf('alle', b))); }
   else { filter.push(...F.map(k => zeile('m-' + k, FNAME[k], filterAn(k) ? wahltext(k) : '', b => auf(k, b)))); if (sortDa()) filter.push(zeile('m-sort', 'Sortieren', SORT[S.sort] || '', b => auf('sort', b))); }
   if (filter.length) teile.push(block(...filter)); if (gastWahl().ansicht) teile.push(block(zeile('k-ansicht', 'Ansicht', '', b => auf('ansicht', b)))); return teile;
@@ -101,7 +101,7 @@ function inhalt() {
   } else if (offen === 'ansicht') {
     if (!alsGast() || !document.documentElement.dataset.auftakt) teile.push(neu('h3', '', 'Hintergrund'), themaReihe()); // das Papier der Startseite legt der Besitzer fest
     if (seite === 'tafel') teile.push(...lueckenKnopf(), ...Messhilfe.knopf(), neu('h3', '', 'Darstellung'), wahlreihe([['blatt', 'Zeichnung'], ['natur', 'Originalfoto']], S.tafel.bild, k => still(s => { s.tafel.bild = k; })), neu('h3', '', 'Anordnung'), wahlreihe([['frei', 'Verteilt'], ['reihe', 'Der Größe nach']], S.tafel.lage, k => still(s => { s.tafel.lage = k; })), neu('h3', '', 'Beschriftung'), ...[['lat', 'Lateinischer Name'], ['cm', 'Größe in cm'], ['leiste', 'Maßstab']].map(([k, n]) => schalter(n, S.tafel[k], () => still(s => { s.tafel[k] = !s.tafel[k]; }))));
-    else if (!['art', 'alben'].includes(seite)) teile.push(...aussehenTeile());
+    else if (seite === 'bilder') teile.push(...aussehenTeile());
   }
   if (offen === 'ansicht' && !alsGast()) { const zeile = (name, z, tu) => { const b = neu('button', 'kzeile'); b.append(neu('span', '', name), neu('span', 'z', z)); b.insertAdjacentHTML('beforeend', I.rechts); b.onclick = tu; return b; }; teile.push(zeile('Gästeansicht', S.gast.an ? 'Eigene' : 'Wie bei dir', gastAuf)); if (seite === 'bilder') teile.push(zeile('Startseite', startName(), startAuf), ...(S.start.art === 'wand' ? [zeile('Bühne auf der Startseite', S.buehne.an ? 'An' : 'Aus', buehneAuf)] : [])); teile.push(...logoTeil()); }
   if (offen === 'ansicht') teile.push(...kontoTeile());
@@ -109,7 +109,7 @@ function inhalt() {
 }
 
 // ---------- Bearbeiten ----------
-function umschalten(an = !bearbeiten) { if (an && ['art', 'alben'].includes(seite)) geh('bilder'); bearbeiten = an; gewaehlt = vogelwahl = null; zuschneiden = false; document.body.classList.toggle('edit', an); schliess(); neuzeichnen(true); }
+function umschalten(an = !bearbeiten) { if (an && ['art', 'arten', 'alben'].includes(seite)) geh('bilder'); bearbeiten = an; gewaehlt = vogelwahl = null; zuschneiden = false; document.body.classList.toggle('edit', an); schliess(); neuzeichnen(true); }
 function dock() {
   const d = $('dock'); d.hidden = !bearbeiten; if (!bearbeiten) return; const z0 = neu('div', 'dz'), z1 = neu('div', 'dz tun'), z2 = neu('div', 'dz unten2'), tk = (bild, name, tu, k = '') => { const b = neu('button', 'tk ' + k); if (bild) b.innerHTML = bild; b.append(neu('span', '', name)); b.onclick = tu; return b; };
   const fuss = () => { const r = tk(I.rueck, 'Rückgängig', zurueck, 'nurbild'); r.disabled = !Verlauf.length; r.title = 'Rückgängig'; z2.append(r, tk('', 'Zurücksetzen', () => aendern(s => { if (seite === 'tafel') s.tafel = kopie(GRUND.tafel); else if (Gast.an) Object.assign(s, Object.fromEntries(Object.entries(sichtVon(Echt)).filter(([k]) => ['reihe', 'groesse', 'schnitt', 'layout', 'sort'].includes(k)))); else Object.assign(s, { reihe: [...GRUND.reihe], groesse: {}, schnitt: {}, weg: [], layout: 'mosaik', sort: 'eigen' }); gewaehlt = vogelwahl = null; })), tk('', 'Fertig', () => umschalten(false), 'ja')); };

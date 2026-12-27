@@ -4,7 +4,7 @@ const beschaeftigtHier = () => laufend || bearbeiten || Gast.an || Mess || hochA
 // immer = auch mitten in der Arbeit, etwa nach dem Einspielen einer Sicherung
 async function laden(immer) {
   const [d, alle] = await Promise.all([api('daten'), ALLE.length ? null : fetch('daten/arten.json').then(r => r.json()), herzenLaden(), jungLaden()]); if (geladen && !immer && beschaeftigtHier()) return; ROLLE = d.rolle; laden.code = !!d.code; KORB = d.korb || []; geladen = Date.now(); if (alle) laden.alle = alle; laden.arten = d.arten; gesichert.clear(); for (const a of d.arten) gesichert.add(a.id);
-  datenSetzen({ fotos: d.fotos, arten: d.arten, alle: laden.alle }); Bekannt.merken(d); Speicher.laden(d.stand, d.nr); datenSetzen({});
+  datenSetzen({ fotos: d.fotos, arten: d.arten, alle: laden.alle }); Bekannt.merken(d); Speicher.laden(d.stand, d.nr); datenSetzen({}); neuesMerken(d.besuch);
 }
 (async () => {
   try { await laden(); } catch (e) { document.body.classList.add('bereit'); melden(e.message); return; } document.body.classList.add('bereit'); gastRahmen();

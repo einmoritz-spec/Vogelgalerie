@@ -1,0 +1,9 @@
+/* Neu seit deinem letzten Besuch (neues.js) */
+#neues{padding:10px 0 26px;--nh:210px}
+.nbkopf{display:flex;align-items:center;gap:14px;padding:0 14px 8px 24px}.nbkopf h2{font:26px/1.15 var(--buch)}.nbkopf span{color:var(--leise);font-size:14px;white-space:nowrap;padding-top:6px}.nbkopf .sym{margin-left:auto;flex:none;color:var(--leise)}
+.nbreihe{display:flex;gap:10px;overflow-x:auto;padding:0 24px;scroll-padding:0 24px;scroll-snap-type:x proximity;scrollbar-width:none;overscroll-behavior-x:contain}.nbreihe::-webkit-scrollbar{display:none}
+.nbk{flex:none;width:calc(var(--nh)*var(--v));scroll-snap-align:start;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.nbild{display:block;height:var(--nh);background:var(--platz);overflow:hidden}.nbild img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.nbname{display:block;font-size:14px;line-height:19px;padding-top:7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nbk:focus-visible{outline-offset:-3px}
+@media(max-width:900px){#neues{--nh:150px;padding:4px 0 18px}.nbkopf{padding:0 4px 4px 12px;gap:10px}.nbkopf h2{font-size:20px}.nbkopf span{font-size:13px;padding-top:4px}.nbreihe{padding:0 12px;scroll-padding:0 12px;gap:8px}.nbname{font-size:13px}}
+@media(max-width:480px){.nbkopf span{display:none}}
+@media(min-width:700px) and (max-width:900px){.nbkopf{padding-left:24px}.nbreihe{padding:0 24px;scroll-padding:0 24px}}

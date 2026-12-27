@@ -1,6 +1,7 @@
 import { groesseLesen, jungLesen } from './groesse.js';
 import { raumLesen } from './lebensraum.js';
 import { HERZEN, herzenLesen, herzSetzen } from './herzen.js';
+import { besuch } from './besuch.js';
 import { auswahlPruefen, auswahlLesen, auswahlFotos, auswahlStand, gastDarf, gastStand, gastAlben } from './auswahl.js';
 // Private Vogel-Website. Ohne Anmeldung gibt es nur die Anmeldeseite, sonst nichts.
 const TAG = 86400, GUELTIG = 400 * TAG, GRENZE_GB = 9; // Vorgabe für die Upload-Grenze; kostenlos sind 10 GB im ganzen Konto, der Besitzer kann sie selbst verstellen
@@ -76,7 +77,7 @@ async function wege(req, env, ctx) {
   if (!wer) { if (p.startsWith('/api/') || p.startsWith('/bild/')) throw new Halt(401, 'Bitte neu anmelden.'); return /text\/html/.test(req.headers.get('accept') || '') || p === '/' ? env.ASSETS.fetch(new Request(u.origin + '/anmelden', req)) : new Response('', { status: 404 }); }
   if (p.startsWith('/bild/')) return bild(req, env, p, wer); if (!p.startsWith('/api/')) return env.ASSETS.fetch(req);
   const b = wer.rolle === 'b', w = p.slice(5).split('/'), nurB = () => { if (!b) throw new Halt(403, 'Das geht nur mit deinem eigenen Zugang.'); };
-  if (w[0] === 'daten' && m === 'GET') { const r = await daten(env, wer, ctx); if (wer.alt > 30 * TAG) r.headers.append('set-cookie', await keks(env, wer.link ? 'l' : wer.rolle, wer.link)); return r; }
+  if (w[0] === 'daten' && m === 'GET') { const r = await daten(req, env, wer, ctx); if (wer.alt > 30 * TAG) r.headers.append('set-cookie', await keks(env, wer.link ? 'l' : wer.rolle, wer.link)); return r; }
   if (w[0] === 'abmelden' && m === 'POST') return json({ ok: 1 }, 200, { 'set-cookie': '__Host-vogel=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax' });
   if (w[0] === 'stand' && m === 'GET') return json(wer.auswahl ? (await ausschnitt(env, wer)).stand : b ? await wert(env, 'stand') || 'null' : (await gastFotos(env)).stand);
   if (w[0] === 'herzen' && m === 'GET') { await tabellen(env); const h = await herzenLesen(req, env, b, t => hm(env, t)); if (wer.auswahl) { const l = []; for (const id of h.mein) if (await darfSehen(env, wer, id)) l.push(id); h.mein = l; } return json(h); }
@@ -162,12 +163,17 @@ async function aufraeumen(env) {
 // Die Angaben liegen schon als fertiger Text vor und werden nur aneinandergehängt. Gäste bekommen sie ohne die Koordinaten der Aufnahme (wo)
 const GASTDATEN = "json_remove(daten, '$.wo') daten";
 // Gäste mit einem Link für eine Auswahl bekommen nur diese Fotos, deren Arten und den passenden Teil des Standes
-async function daten(env, wer, ctx) {
-  const b = wer.rolle === 'b'; if (wer.auswahl) return json({ rolle: 'g', ...await ausschnitt(env, wer) });
-  const gast = b ? null : await gastFotos(env); await tabellen(env); const [f, a, s, k] = await env.DB.batch([env.DB.prepare(`SELECT ${b ? 'daten' : 'id, ' + GASTDATEN} FROM fotos WHERE daten != '' ORDER BY angelegt DESC, id`), env.DB.prepare('SELECT daten FROM arten'), env.DB.prepare(`SELECT name, wert FROM werte WHERE name IN (${b ? "'stand'," : ''}'stand_nr')`), ...(b ? [env.DB.prepare("SELECT daten, weg FROM papierkorb WHERE daten != '' ORDER BY weg DESC")] : [])]);
+async function daten(req, env, wer, ctx) {
+  const b = wer.rolle === 'b'; if (wer.auswahl) { const a = await ausschnitt(env, wer), n = await neuesFuer(req, env, wer, new Set(a.fotos.map(f => f.id))); return json({ rolle: 'g', besuch: n.besuch, ...a }, 200, n.kopf); }
+  const gast = b ? null : await gastFotos(env), n = b ? null : await neuesFuer(req, env, wer, gast.ids); await tabellen(env); const [f, a, s, k] = await env.DB.batch([env.DB.prepare(`SELECT ${b ? 'daten' : 'id, ' + GASTDATEN} FROM fotos WHERE daten != '' ORDER BY angelegt DESC, id`), env.DB.prepare('SELECT daten FROM arten'), env.DB.prepare(`SELECT name, wert FROM werte WHERE name IN (${b ? "'stand'," : ''}'stand_nr')`), ...(b ? [env.DB.prepare("SELECT daten, weg FROM papierkorb WHERE daten != '' ORDER BY weg DESC")] : [])]);
   if (b) ctx.waitUntil(aufraeumen(env).catch(e => console.error('Aufräumen', e.message)));
   const z = Object.fromEntries(s.results.map(r => [r.name, r.wert]));
-  return json(`{"rolle":"${b ? 'b' : 'g'}",${b || wer.link ? '' : '"code":true,'}"nr":${+(z.stand_nr || 0)},"stand":${(b ? z.stand : gast.stand) || 'null'},"arten":[${a.results.map(r => r.daten).join(',')}],"fotos":[${(b ? f.results : f.results.filter(r => gast.ids.has(r.id))).map(r => r.daten).join(',')}]${k ? `,"korb":[${k.results.map(r => `{"weg":${r.weg},"foto":${r.daten}}`).join(',')}]` : ''}}`);
+  return json(`{"rolle":"${b ? 'b' : 'g'}",${b || wer.link ? '' : '"code":true,'}${b ? '' : `"besuch":${JSON.stringify(n.besuch)},`}"nr":${+(z.stand_nr || 0)},"stand":${(b ? z.stand : gast.stand) || 'null'},"arten":[${a.results.map(r => r.daten).join(',')}],"fotos":[${(b ? f.results : f.results.filter(r => gast.ids.has(r.id))).map(r => r.daten).join(',')}]${k ? `,"korb":[${k.results.map(r => `{"weg":${r.weg},"foto":${r.daten}}`).join(',')}]` : ''}}`, 200, n?.kopf);
+}
+// Was seit dem letzten Besuch dazukam, nur aus den Fotos, die dieser Gast sehen darf
+async function neuesFuer(req, env, wer, ids) {
+  const { schl, seit, keks } = await besuch(req, wer.link || 'code', t => hm(env, t)), l = seit ? (await env.DB.prepare("SELECT id FROM fotos WHERE daten != '' AND angelegt > ?1").bind(seit * 1000).all()).results.map(r => r.id).filter(i => ids.has(i)) : [];
+  return { besuch: { schl, neu: l }, kopf: { 'set-cookie': keks } };
 }
 
 // ---------- Auswahl eines Links ----------

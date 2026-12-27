@@ -1,5 +1,5 @@
 // Großansicht, Wechsel zwischen Bildern und Tafel, Start
-const HASH = { bilder: 'bilder', tafel: 'echte-groesse', plakat: 'plakate', alben: 'alben' };
+const HASH = { bilder: 'bilder', tafel: 'echte-groesse', arten: 'arten', plakat: 'plakate', alben: 'alben' };
 const seitenName = s => s === 'art' ? 'art-' + Artseite.id : s === 'alben' && Album.id ? 'album-' + Album.id : HASH[s];
 let nr = 0, vorher = null;
 // aus = andere Bilder als die der Wand, etwa von der Bühne
@@ -26,10 +26,10 @@ addEventListener('keydown', e => {
 function neuzeichnen(ruhig) {
   if (!document.body.classList.contains('bereit')) return;
   document.documentElement.dataset.thema = S.thema === 'auto' ? (matchMedia('(prefers-color-scheme:light)').matches ? 'hell' : 'dunkel') : S.thema;
-  if (Gast.an) datenSetzen({}); gastRahmen(); if (klasse && !klassenDa().includes(klasse)) klasse = ''; Reich = seite === 'tafel' ? tafelKlasse() : klasse; liste = holen(); buehne(); auftakt(); albenReihe(); reiche(); leiste(); if (offen) inhalt(); if (seite === 'plakat') return plakat(ruhig); if (seite === 'art') return artSeite(); if (seite === 'alben') return albenSeite(); seite === 'tafel' ? tafel(ruhig) : wand(ruhig); dock();
+  if (Gast.an) datenSetzen({}); gastRahmen(); if (klasse && !klassenDa().includes(klasse)) klasse = ''; Reich = seite === 'tafel' ? tafelKlasse() : seite === 'arten' && klasse === 'l' ? '' : klasse; liste = holen(); neues(); buehne(); auftakt(); albenReihe(); reiche(); leiste(); if (offen) inhalt(); if (seite === 'plakat') return plakat(ruhig); if (seite === 'art') return artSeite(); if (seite === 'arten') return artenListe(); if (seite === 'alben') return albenSeite(); seite === 'tafel' ? tafel(ruhig) : wand(ruhig); dock();
 }
 function geh(s, merken = true) {
-  if (s === 'plakat' && alsGast() || s === 'tafel' && !tafelDa()) s = 'bilder'; if ((['plakat', 'art', 'alben'].includes(s) || Gast.an) && s !== seite && bearbeiten) umschalten(false); if (s === 'art' && !merken) Artseite.id = artAusHash(); if (s === 'alben' && !merken) Album.id = albumAusHash(); seite = s; pgewaehlt = null; schliess(false); gewaehlt = vogelwahl = null; zuschneiden = false; const y = s === 'tafel' ? tafelWieder() : 0; document.body.dataset.seite = s; $('bilder').hidden = s !== 'bilder'; $('tafel').hidden = s !== 'tafel'; $('plakat').hidden = s !== 'plakat'; $('artseite').hidden = s !== 'art'; $('albseite').hidden = s !== 'alben';
+  if (s === 'plakat' && alsGast() || s === 'tafel' && !tafelDa() || s === 'arten' && !artenDa()) s = 'bilder'; if ((['plakat', 'art', 'arten', 'alben'].includes(s) || Gast.an) && s !== seite && bearbeiten) umschalten(false); if (s === 'art' && !merken) Artseite.id = artAusHash(); if (s === 'alben' && !merken) Album.id = albumAusHash(); seite = s; pgewaehlt = null; schliess(false); gewaehlt = vogelwahl = null; zuschneiden = false; const y = s === 'tafel' ? tafelWieder() : 0; document.body.dataset.seite = s; $('bilder').hidden = s !== 'bilder'; $('tafel').hidden = s !== 'tafel'; $('plakat').hidden = s !== 'plakat'; $('artseite').hidden = s !== 'art'; $('artenliste').hidden = s !== 'arten'; $('albseite').hidden = s !== 'alben';
   for (const b of document.querySelectorAll('[data-geh]')) b.dataset.geh === s ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
   scrollTo(0, 0); neuzeichnen(true); if (y && !merken) scrollTo(0, y); if (merken) location.hash = seitenName(s); artStelle(s, merken); albumStelle(s, merken);
 }

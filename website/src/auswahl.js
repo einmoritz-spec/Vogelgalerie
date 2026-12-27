@@ -38,7 +38,7 @@ export function auswahlStand(s, fotos, eigene) {
 
 // Gästeansicht (public/gaeste.js): Stand, wie Gäste ihn bekommen. Hat der Besitzer sie eingerichtet, gelten seine Felder aus gast.sicht statt der eigenen.
 // zu = Fotos, die für Gäste abgewählt oder noch nicht freigegeben sind. Sie stehen getrennt, weil sie überall fehlen, während Ausgeblendetes (weg) in „Echte Größe“ bleiben darf
-const SICHT = ['thema', 'ut', 'layout', 'format', 'gross', 'abstand', 'ecken', 'sort', 'gruppe', 'saat', 'reihe', 'groesse', 'schnitt', 'buehne', 'start'], WAHL = ['an', 'name', 'titel', 'text', 'filter', 'ansicht', 'reiche', 'tafel', 'zahl', 'mehr'];
+const SICHT = ['thema', 'ut', 'layout', 'format', 'gross', 'abstand', 'ecken', 'sort', 'gruppe', 'saat', 'reihe', 'groesse', 'schnitt', 'buehne', 'start'], WAHL = ['an', 'name', 'titel', 'text', 'filter', 'ansicht', 'reiche', 'tafel', 'zahl', 'mehr', 'neues', 'liste'];
 export function gastStand(s, fotos) {
   if (!s) return { stand: null, zu: new Set() }; const { plakate, gast, ...n } = s, g = alsDing(gast), q = alsDing(g.sicht); if (!g.an || !g.sicht) return { stand: n, zu: new Set() };
   for (const k of SICHT) if (k in q) n[k] = q[k]; n.gast = nur(g, k => WAHL.includes(k)); const zu = new Set(alsListe(q.weg)); if (g.neue === false) { const da = new Set(alsListe(q.reihe)); for (const f of fotos) if (!da.has(f.id)) zu.add(f.id); }

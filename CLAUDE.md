@@ -35,6 +35,7 @@ python3 website/pruefen/ausbessern.py  # Freisteller mit dem Pinsel ausbessern, 
 python3 website/pruefen/geschichten.py  # Geschichten zu Bildern (nach seite.py)
 python3 website/pruefen/jung.py        # Jungtiere: Hochladen, Angaben, Größenvergleich, Gäste (nach seite.py und blick.py)
 python3 website/pruefen/abgleich.py    # PC und Handy gleichzeitig (nach seite.py)
+python3 website/pruefen/neues.py       # „Neu seit deinem letzten Besuch“ und Artenliste, auch als Gast (direkt nach seite.py)
 python3 website/pruefen/artseite.py    # Seite je Art, auch als Gast (direkt nach seite.py, vor buehne.py)
 python3 website/pruefen/ordner.py      # Artname nur einmal je Galerie, Ort und Tag anklicken (nach buehne.py)
 python3 website/pruefen/alben.py       # Alben: anlegen, bearbeiten, Zurück, Gäste, zwei Geräte (nach buehne.py)
