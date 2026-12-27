@@ -1,5 +1,5 @@
 // Gästeansicht: Der Besitzer stellt ein, was alle anderen sehen, und zwar auf der Seite selbst, die dabei aussieht wie bei ihnen.
-// Gespeichert im Stand unter gast = { an, name, titel, text, filter, ansicht, reiche, tafel, zahl, mehr, neue, sicht }.
+// Gespeichert im Stand unter gast = { an, name, titel, text, filter, ansicht, reiche, tafel, karte, zahl, mehr, neue, sicht }.
 // sicht = eigene Fassung der Felder aus SICHT. Solange an nicht gesetzt ist, sehen Gäste dieselbe Ansicht wie der Besitzer.
 // Beim Einstellen ist S eine Sicht auf Echt, die diese Felder aus gast.sicht nimmt. Dadurch arbeiten Anordnen, Bühne und „Ansicht“ von selbst für die Gäste.
 // Was Gäste wirklich bekommen, entscheidet der Server (gastStand und gastDarf in src/auswahl.js).
@@ -96,5 +96,5 @@ function gastTeile() {
     neu('h3', '', S.start.art === 'wand' ? 'Auf der Startseite' : 'Bilderwand darunter'), wahlreihe([[false, 'Alle Bilder'], [true, 'Nur die ersten']], g.zahl > 0, k => gastAendern(g => { Gast.mehr = false; g.zahl = k ? Math.min(12, max) : 0; })), ...(g.zahl > 0 ? [schieber('Anzahl', 1, max, 1, zahl, v => { Gast.mehr = false; S.gast.zahl = v; Speicher.merken(); liste = holen(); wand(true); }, v => v), um('Knopf „Alle Bilder“', 'mehr')] : []),
     um('Neues seit letztem Besuch', 'neues'), neu('h3', '', 'Farbe'), themaReihe(), ...aussehenTeile(), r,
     neu('h3', '', 'Filter'), c,
-    neu('h3', '', 'Gäste dürfen'), um('Bereiche wählen', 'reiche'), um('Artenliste ansehen', 'liste'), um('Größenvergleich ansehen', 'tafel'), um('Ansicht für sich umstellen', 'ansicht'), herzSchalter('Herzen geben'), u];
+    neu('h3', '', 'Gäste dürfen'), um('Bereiche wählen', 'reiche'), um('Artenliste ansehen', 'liste'), um('Größenvergleich ansehen', 'tafel'), um('Karte ansehen, Orte nur ungefähr', 'karte'), um('Ansicht für sich umstellen', 'ansicht'), herzSchalter('Herzen geben'), u];
 }

@@ -12,7 +12,7 @@ function ortZeile(f) {
 function ordnerSetzen(o) { leeren(); klasse = ''; if (o.ort) wahl.ort.add(o.ort); if (o.zeit) wahl.zeit.add(o.zeit); Ordner.jetzt = JSON.stringify(o); if (seite === 'bilder') neuzeichnen(true); else geh('bilder', false); scrollTo(0, 0); }
 function ordnerAuf(o) {
   if (!Ordner.jetzt) Ordner.von = { wahl: Object.entries(wahl).map(([k, s]) => [k, [...s]]), cm: { ...cm }, klasse, y: scrollY, hash: location.hash };
-  history.pushState({ ordner: o }, '', '#' + HASH.bilder); schliess(false); ordnerSetzen(o);
+  history.pushState({ ordner: o }, '', '#' + HASH.bilder); karteAus(); schliess(false); ordnerSetzen(o);
 }
 addEventListener('popstate', () => {
   const s = history.state; if (s?.schau) return; // nur ein Foto auf- oder zugemacht

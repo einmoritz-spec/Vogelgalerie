@@ -13,7 +13,7 @@ function reiche() {
 const IMMENUE = ['menue', 'alle', 'art', 'kat', 'cm', 'ort', 'zeit', 'sort', 'ansicht'], MNAME = { alle: 'Filter', sort: 'Sortieren', ansicht: 'Ansicht' };
 const filterAn = k => k === 'cm' ? cmAn() : wahl[k].size > 0, filterZeigen = () => ['art', 'alben'].includes(seite) ? [] : filterDa().filter(k => k !== 'kat' || S.kat.length || FOTOS.some(f => f.jung) || !alsGast());
 const sortDa = () => seite === 'bilder' && gastWahl().filter.sort;
-const menueDa = () => !alsGast() || gastWahl().ansicht || sortDa() || filterZeigen().length > 0 || artenDa();
+const menueDa = () => !alsGast() || gastWahl().ansicht || sortDa() || filterZeigen().length > 0 || artenDa() || karteDa();
 function leiste() {
   if (seite === 'plakat') return pLeiste(); 
   const l = [], chip = (id, k, text, weg) => { const b = neu('button', 'knopf an'), x = neu('span', 'x'); b.id = id; b.setAttribute('aria-expanded', offen === k); x.innerHTML = I.kreuz; x.title = 'Entfernen'; x.onclick = e => { e.stopPropagation(); weg(); schliess(); neuzeichnen(); }; b.append(neu('span', '', text), x); b.onclick = () => auf(k, b); l.push(b); };
@@ -27,7 +27,7 @@ function leiste() {
 function menueTeile() {
   const zeile = (id, name, wert, tu, weiter = true) => { const b = neu('button', 'kzeile'); b.id = id; b.append(neu('span', '', name), neu('span', 'z', wert)); if (weiter) b.insertAdjacentHTML('beforeend', I.rechts); b.onclick = () => tu(b); return b; }, block = (...l) => { const d = neu('div', 'mblock'); d.append(...l); return d; }, teile = [], F = filterZeigen(), filter = [];
   if (!alsGast()) teile.push(block(zeile('k-plus', 'Bilder hochladen', '', () => { schliess(); hochladenAuf(); }, false), zeile('k-weg', 'Bilder löschen', '', () => loeschFenster(), false), zeile('k-edit', bearbeiten ? 'Bearbeiten beenden' : 'Bearbeiten', '', () => umschalten(), false), zeile('m-plakate', 'Plakate', '', () => geh('plakat'))));
-  const seiten = [...(!alsGast() || albenDa().length ? [zeile('m-alben', 'Alben', albenDa().length || '', () => albumAuf(''))] : []), ...(artenDa() ? [zeile('m-arten', 'Artenliste', '', () => artenAuf())] : [])]; if (seiten.length) teile.push(block(...seiten));
+  const seiten = [...(!alsGast() || albenDa().length ? [zeile('m-alben', 'Alben', albenDa().length || '', () => albumAuf(''))] : []), ...(artenDa() ? [zeile('m-arten', 'Artenliste', '', () => artenAuf())] : []), ...(karteDa() ? [zeile('m-karte', 'Karte', '', () => karteAuf())] : [])]; if (seiten.length) teile.push(block(...seiten));
   if (mobil()) { if (F.length || sortDa()) filter.push(zeile('sieb', F.length ? 'Filter' : 'Sortieren', '', b => auf('alle', b))); }
   else { filter.push(...F.map(k => zeile('m-' + k, FNAME[k], filterAn(k) ? wahltext(k) : '', b => auf(k, b)))); if (sortDa()) filter.push(zeile('m-sort', 'Sortieren', SORT[S.sort] || '', b => auf('sort', b))); }
   if (filter.length) teile.push(block(...filter)); if (gastWahl().ansicht) teile.push(block(zeile('k-ansicht', 'Ansicht', '', b => auf('ansicht', b)))); return teile;

@@ -38,9 +38,9 @@ export function auswahlStand(s, fotos, eigene) {
 
 // Gästeansicht (public/gaeste.js): Stand, wie Gäste ihn bekommen. Hat der Besitzer sie eingerichtet, gelten seine Felder aus gast.sicht statt der eigenen.
 // zu = Fotos, die für Gäste abgewählt oder noch nicht freigegeben sind. Sie stehen getrennt, weil sie überall fehlen, während Ausgeblendetes (weg) in „Echte Größe“ bleiben darf
-const SICHT = ['thema', 'ut', 'layout', 'format', 'gross', 'abstand', 'ecken', 'sort', 'gruppe', 'saat', 'reihe', 'groesse', 'schnitt', 'buehne', 'start'], WAHL = ['an', 'name', 'titel', 'text', 'filter', 'ansicht', 'reiche', 'tafel', 'zahl', 'mehr', 'neues', 'liste'];
+const SICHT = ['thema', 'ut', 'layout', 'format', 'gross', 'abstand', 'ecken', 'sort', 'gruppe', 'saat', 'reihe', 'groesse', 'schnitt', 'buehne', 'start'], WAHL = ['an', 'name', 'titel', 'text', 'filter', 'ansicht', 'reiche', 'tafel', 'karte', 'zahl', 'mehr', 'neues', 'liste'];
 export function gastStand(s, fotos) {
-  if (!s) return { stand: null, zu: new Set() }; const { plakate, gast, ...n } = s, g = alsDing(gast), q = alsDing(g.sicht); if (!g.an || !g.sicht) return { stand: n, zu: new Set() };
+  if (!s) return { stand: null, zu: new Set() }; const { plakate, gast, orte, ...n } = s, g = alsDing(gast), q = alsDing(g.sicht); if (!g.an || !g.sicht) return { stand: n, zu: new Set() };
   for (const k of SICHT) if (k in q) n[k] = q[k]; n.gast = nur(g, k => WAHL.includes(k)); const zu = new Set(alsListe(q.weg)); if (g.neue === false) { const da = new Set(alsListe(q.reihe)); for (const f of fotos) if (!da.has(f.id)) zu.add(f.id); }
   n.reihe = alsListe(n.reihe).filter(i => !zu.has(i)); return { stand: n, zu };
 }
@@ -50,6 +50,14 @@ export function gastStand(s, fotos) {
 export function gastAlben(alben, ids, weg) {
   const zu = new Set(alsListe(weg)), da = i => ids.has(i) && !zu.has(i);
   return alsListe(alben).filter(a => a && !a.privat).map(a => ({ id: a.id, titel: a.titel, text: a.text, bild: da(a.bild) ? a.bild : '', fotos: alsListe(a.fotos).filter(da) })).filter(a => a.fotos.length);
+}
+
+// Karte (public/karte.js): je Ort ein Punkt, auf 0,1 Grad gerundet, also auf etwa 10 km. Genauer erfahren Gäste es nie, auch nicht über den Stand (orte fehlt dort).
+// Gerechnet wird nur mit den Fotos, die diese Person sehen darf. fotos = [{ ort, wo }]. Ohne Ortsnamen kein Punkt: wer den Namen weglässt, will den Ort nicht zeigen. Dieselbe Regel steht in ortPunkt
+export function orteGrob(fotos, s) {
+  if (s?.gast?.an && s.gast.karte === false) return {}; const m = new Map(), hand = alsDing(s?.orte), punkt = p => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite), mitte = l => l.sort((a, b) => a - b)[l.length >> 1];
+  for (const f of fotos) if (f.ort) { if (!m.has(f.ort)) m.set(f.ort, []); if (punkt(f.wo)) m.get(f.ort).push(f.wo); }
+  return Object.fromEntries([...m].map(([ort, l]) => [ort, Object.hasOwn(hand, ort) && punkt(hand[ort]) ? hand[ort] : l.length ? [0, 1].map(i => mitte(l.map(w => w[i]))) : null]).filter(([, p]) => p).map(([ort, p]) => [ort, p.map(v => Math.round(v * 10) / 10)]));
 }
 
 // Gäste ohne Auswahl: alle Fotos außer den ausgeblendeten. Was der Besitzer auf der Bühne oder in „Echte Größe“ zeigt, bleibt dabei, sonst fehlte es dort.

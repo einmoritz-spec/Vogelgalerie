@@ -2,7 +2,7 @@ import { groesseLesen, jungLesen } from './groesse.js';
 import { raumLesen } from './lebensraum.js';
 import { HERZEN, herzenLesen, herzSetzen } from './herzen.js';
 import { besuch } from './besuch.js';
-import { auswahlPruefen, auswahlLesen, auswahlFotos, auswahlStand, gastDarf, gastStand, gastAlben } from './auswahl.js';
+import { auswahlPruefen, auswahlLesen, auswahlFotos, auswahlStand, gastDarf, gastStand, gastAlben, orteGrob } from './auswahl.js';
 // Private Vogel-Website. Ohne Anmeldung gibt es nur die Anmeldeseite, sonst nichts.
 const TAG = 86400, GUELTIG = 400 * TAG, GRENZE_GB = 9; // Vorgabe für die Upload-Grenze; kostenlos sind 10 GB im ganzen Konto, der Besitzer kann sie selbst verstellen
 const OFFEN = new Set(['/anmelden.css', '/anmelden.js', '/mona.woff2', '/old-standard-tt-latin-400-normal.woff2', '/symbol-192.png', '/symbol-512.png', '/app.webmanifest', '/logo/stich-symbol.png', ...['lino', 'farbe'].flatMap(l => [`/logo/${l}-192.png`, `/logo/${l}-512.png`, `/logo/${l}.webmanifest`]), '/robots.txt']);
@@ -168,7 +168,7 @@ async function daten(req, env, wer, ctx) {
   const gast = b ? null : await gastFotos(env), n = b ? null : await neuesFuer(req, env, wer, gast.ids); await tabellen(env); const [f, a, s, k] = await env.DB.batch([env.DB.prepare(`SELECT ${b ? 'daten' : 'id, ' + GASTDATEN} FROM fotos WHERE daten != '' ORDER BY angelegt DESC, id`), env.DB.prepare('SELECT daten FROM arten'), env.DB.prepare(`SELECT name, wert FROM werte WHERE name IN (${b ? "'stand'," : ''}'stand_nr')`), ...(b ? [env.DB.prepare("SELECT daten, weg FROM papierkorb WHERE daten != '' ORDER BY weg DESC")] : [])]);
   if (b) ctx.waitUntil(aufraeumen(env).catch(e => console.error('Aufräumen', e.message)));
   const z = Object.fromEntries(s.results.map(r => [r.name, r.wert]));
-  return json(`{"rolle":"${b ? 'b' : 'g'}",${b || wer.link ? '' : '"code":true,'}${b ? '' : `"besuch":${JSON.stringify(n.besuch)},`}"nr":${+(z.stand_nr || 0)},"stand":${(b ? z.stand : gast.stand) || 'null'},"arten":[${a.results.map(r => r.daten).join(',')}],"fotos":[${(b ? f.results : f.results.filter(r => gast.ids.has(r.id))).map(r => r.daten).join(',')}]${k ? `,"korb":[${k.results.map(r => `{"weg":${r.weg},"foto":${r.daten}}`).join(',')}]` : ''}}`, 200, n?.kopf);
+  return json(`{"rolle":"${b ? 'b' : 'g'}",${b || wer.link ? '' : '"code":true,'}${b ? '' : `"besuch":${JSON.stringify(n.besuch)},"orte":${JSON.stringify(gast.orte)},`}"nr":${+(z.stand_nr || 0)},"stand":${(b ? z.stand : gast.stand) || 'null'},"arten":[${a.results.map(r => r.daten).join(',')}],"fotos":[${(b ? f.results : f.results.filter(r => gast.ids.has(r.id))).map(r => r.daten).join(',')}]${k ? `,"korb":[${k.results.map(r => `{"weg":${r.weg},"foto":${r.daten}}`).join(',')}]` : ''}}`, 200, n?.kopf);
 }
 // Was seit dem letzten Besuch dazukam, nur aus den Fotos, die dieser Gast sehen darf
 async function neuesFuer(req, env, wer, ids) {
@@ -179,17 +179,17 @@ async function neuesFuer(req, env, wer, ids) {
 // ---------- Auswahl eines Links ----------
 const gezeigt = new Map(); // Nummer des Links (oder 'alle') → { ids, zeit }, damit nicht jedes Bild die Datenbank fragt
 async function ausschnitt(env, wer) {
-  await tabellen(env); const [f, a, s] = (await env.DB.batch([`SELECT ${GASTDATEN} FROM fotos WHERE daten != '' ORDER BY angelegt DESC, id`, 'SELECT daten FROM arten', "SELECT wert daten FROM werte WHERE name = 'stand'"].map(q => env.DB.prepare(q)))).map(r => r.results.map(x => JSON.parse(x.daten)));
+  await tabellen(env); const wo = new Map(), [f, a, s] = (await env.DB.batch([`SELECT ${GASTDATEN}, json_extract(daten, '$.wo') wo FROM fotos WHERE daten != '' ORDER BY angelegt DESC, id`, 'SELECT daten FROM arten', "SELECT wert daten FROM werte WHERE name = 'stand'"].map(q => env.DB.prepare(q)))).map(r => r.results.map(x => { const d = JSON.parse(x.daten); if (x.wo) wo.set(d.id, JSON.parse(x.wo)); return d; }));
   const eigene = a, { stand, zu } = gastStand(s[0], f), weg = [...s[0]?.weg || [], ...(wer.auswahl.f ? [] : zu)], fotos = auswahlFotos(wer.auswahl, f, eigene, weg), arten = new Set(fotos.map(x => x.art)); gezeigt.set(wer.link, { ids: new Set(fotos.map(x => x.id)), zeit: Date.now() });
-  return { stand: auswahlStand(stand, fotos, eigene), arten: eigene.filter(x => arten.has(x.id)), fotos };
+  return { orte: orteGrob(fotos.map(x => ({ ort: x.ort, wo: wo.get(x.id) })), s[0]), stand: auswahlStand(stand, fotos, eigene), arten: eigene.filter(x => arten.has(x.id)), fotos };
 }
 // Alle anderen Gäste: jedes Foto außer den ausgeblendeten (siehe gastDarf in auswahl.js). Dazu der Stand, wie sie ihn bekommen: ohne die Plakate, die sind nur für den Besitzer
 async function gastFotos(env) {
   await tabellen(env); const [f, s] = (await env.DB.batch([
-    "SELECT id, json_extract(daten, '$.art') art, CASE WHEN json_extract(daten, '$.t') IS NOT NULL AND json_extract(daten, '$.ok') AND NOT COALESCE(json_extract(daten, '$.ab'), 0) THEN 1 ELSE 0 END gut, json_extract(daten, '$.jung') jung FROM fotos WHERE daten != '' ORDER BY angelegt DESC, id",
+    "SELECT id, json_extract(daten, '$.art') art, CASE WHEN json_extract(daten, '$.t') IS NOT NULL AND json_extract(daten, '$.ok') AND NOT COALESCE(json_extract(daten, '$.ab'), 0) THEN 1 ELSE 0 END gut, json_extract(daten, '$.jung') jung, json_extract(daten, '$.ort') ort, json_extract(daten, '$.wo') wo FROM fotos WHERE daten != '' ORDER BY angelegt DESC, id",
     "SELECT wert FROM werte WHERE name = 'stand'"
   ].map(q => env.DB.prepare(q)))).map(r => r.results);
-  const { stand, zu } = gastStand(s[0] && JSON.parse(s[0].wert), f), ids = gastDarf(f, stand, zu); if (stand) stand.alben = gastAlben(stand.alben, ids, stand.weg); gezeigt.set('alle', { ids, zeit: Date.now() }); return { ids, stand: JSON.stringify(stand) };
+  const roh = s[0] && JSON.parse(s[0].wert), { stand, zu } = gastStand(roh, f), ids = gastDarf(f, stand, zu); if (stand) stand.alben = gastAlben(stand.alben, ids, stand.weg); gezeigt.set('alle', { ids, zeit: Date.now() }); return { ids, stand: JSON.stringify(stand), orte: orteGrob(f.filter(x => x.ort && ids.has(x.id)).map(x => ({ ort: x.ort, wo: x.wo && JSON.parse(x.wo) })), roh) };
 }
 // Darf diese Person dieses Foto sehen? Gilt auch für alles, was Gäste zu einem Foto abrufen oder schicken
 async function darfSehen(env, wer, id) {

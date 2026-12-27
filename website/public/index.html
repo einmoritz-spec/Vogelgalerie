@@ -33,6 +33,7 @@
 <link rel="stylesheet" href="auftakt.css">
 <link rel="stylesheet" href="loeschen.css">
 <link rel="stylesheet" href="alben.css">
+<link rel="stylesheet" href="karte.css">
 </head>
 <body data-seite="bilder">
 <header id="kopf">
@@ -71,6 +72,19 @@
 <div id="dock" hidden></div>
 <div id="hoch" hidden role="dialog" aria-label="Hochladen"></div>
 <div id="mess" hidden role="dialog" aria-label="Nachmessen"></div>
+<div id="karte" hidden role="dialog" aria-label="Karte">
+  <header><h1>Karte</h1><button id="kzu" class="sym" aria-label="Karte schließen"><svg viewBox="0 0 24 24" class="i24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <div id="kmitte">
+    <canvas id="kflaeche"></canvas><div id="kpins"></div>
+    <p id="klaedt" hidden>Lädt</p><p id="kleer" hidden>Noch keine Orte auf der Karte.</p>
+    <small id="kquelle">Natural Earth, GeoNames</small>
+    <div id="knadel" hidden><svg viewBox="0 0 24 31"><path d="M12 30C9 23 2 18 2 11a10 10 0 0 1 20 0c0 7-7 12-10 19z"/><circle cx="12" cy="11" r="3" fill="#fff"/></svg></div>
+    <button id="klos" class="ko-fest" type="button" hidden></button>
+    <div id="kzoom" class="ko-fest"><button id="kplus" class="sym" type="button" aria-label="Näher heran"><svg viewBox="0 0 24 24" class="i24"><path d="M12 5v14M5 12h14"/></svg></button><button id="kminus" class="sym" type="button" aria-label="Weiter weg"><svg viewBox="0 0 24 24" class="i24"><path d="M5 12h14"/></svg></button><button id="kalle" class="sym" type="button" aria-label="Alle Orte zeigen"><svg viewBox="0 0 24 24" class="i24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
+    <div id="ksetz" class="ko-fest" hidden></div>
+    <div id="ktafel" class="ko-fest" hidden></div>
+  </div>
+</div>
 <div id="schau" hidden role="dialog" aria-label="Großansicht">
   <div id="band"></div>
   <button id="zu" aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
@@ -129,6 +143,7 @@
 <script src="alben.js"></script>
 <script src="seite.js"></script>
 <script src="handy.js"></script>
+<script src="karte.js"></script>
 <script src="start.js"></script>
 </body>
 </html>

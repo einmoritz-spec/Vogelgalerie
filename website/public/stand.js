@@ -57,9 +57,10 @@ const GRUND = {
   // Womit die Startseite beginnt, siehe auftakt.js: wand, groesse (Käfer bis Schwan), jahr oder farben. darunter = Bilderwand danach zeigen
   start: { art: 'wand', darunter: true, groesse: { auto: true, zahl: 10, arten: [], bild: 'natur', grund: 'papier', richtung: 'auf', leiste: true }, jahr: { beginn: 'heute', ton: true, lat: true, ort: true, dreht: false }, farben: { zahl: 120, nach: 'farbe', wechsel: false, gemischt: true } },
   // Was Gäste sehen und dürfen, siehe gaeste.js. zahl = so viele Bilder auf der Startseite (0 = alle), mehr = Knopf für den Rest, neue = neue Fotos sofort zeigen, neues = Reihe „Neu seit deinem letzten Besuch“, liste = Artenliste
-  gast: { an: false, name: '', titel: '', text: '', filter: { art: true, kat: true, cm: true, ort: true, zeit: true, sort: true }, ansicht: true, reiche: true, tafel: true, zahl: 0, mehr: true, neue: true, neues: true, liste: true },
+  gast: { an: false, name: '', titel: '', text: '', filter: { art: true, kat: true, cm: true, ort: true, zeit: true, sort: true }, ansicht: true, reiche: true, tafel: true, karte: true, zahl: 0, mehr: true, neue: true, neues: true, liste: true },
   logo: 'stich', // siehe logo.js, gilt für alle
   alben: [], // siehe alben.js
+  orte: {}, // von Hand auf die Karte gesetzte Orte: Name → [Breite, Länge], siehe karte.js. Geht nie an Gäste
   plakate: []
 };
 const startVoll = x => { const g = kopie(GRUND.start), n = { ...g, ...(x || {}) }; for (const k of ['groesse', 'jahr', 'farben']) n[k] = { ...g[k], ...(x?.[k] || {}) }; return n; };
