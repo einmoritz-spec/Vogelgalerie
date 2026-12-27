@@ -8,7 +8,7 @@ function linkTeile() {
   for (const x of Links) { const b = neu('button', 'lz' + (linkVorbei(x) ? ' vorbei' : '')); if (x.auswahl) { const t = neu('span', 'lt'); t.append(neu('span', '', x.name || 'Ohne Namen'), neu('small', '', auswahlText(x.auswahl))); b.append(t); } else b.append(neu('span', '', x.name || 'Ohne Namen')); b.append(neu('small', '', linkStand(x))); b.insertAdjacentHTML('beforeend', I.rechts); b.onclick = () => linkFenster(x); l.append(b); }
   return [neu('h3', '', 'Links zum Anschauen'), ...(Links.length ? [l] : []), r];
 }
-const linksNeuZeichnen = () => { if (offen === 'ansicht') inhalt(); };
+const linksNeuZeichnen = () => { feldNeu(); };
 function linkNeu() {
   let tage = 30; const [feld, name] = zeileFeld('Für wen?', 'text'), dauer = neu('div', 'fe'), malen = () => dauer.replaceChildren(neu('span', '', 'Gültig'), wahlreihe([[1, '1 Tag'], [7, '7 Tage'], [30, '30 Tage'], [0, 'Immer']], tage, k => { tage = k; malen(); })); malen(); name.maxLength = 60; name.placeholder = 'z. B. Oma'; let laeuft = false, f = null;
   const zeigt = auswahlWahl(() => { if (f) f.querySelector('.kr .ja').disabled = zeigt.wert() === undefined; });

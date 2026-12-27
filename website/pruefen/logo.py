@@ -1,4 +1,4 @@
-# Logo oben links: Vorgabe, Umstellen unter „Ansicht“, Browser-Tab, für Gäste dasselbe ohne Einstellung. Nach seite.py. Bilder landen in /tmp/pruefung.
+# Logo oben links: Vorgabe, Umstellen unter „Aussehen“, Browser-Tab, für Gäste dasselbe ohne Einstellung. Nach seite.py. Bilder landen in /tmp/pruefung.
 from playwright.sync_api import sync_playwright
 import sys
 U='http://localhost:8787/';Z='/tmp/pruefung';F=[]
@@ -26,7 +26,7 @@ with sync_playwright() as p:
     c,g=seite(1440,900,False);g.evaluate("S.logo='farbe';Speicher.merken();neuzeichnen(true)");ruhe(g);code=g.evaluate("api('zugang').then(z=>z.code)");l=g.evaluate("jpost('links',{name:'logo',tage:1,auswahl:{f:FOTOS.slice(0,3).map(f=>f.id)}})")
     cq,q=seite(360,740,True,None);r=q.request;ok('Anmeldeseite hat Symbole',all(r.get(U+x).status==200 for x in('logo/stich-symbol.png','symbol-192.png','logo/lino-512.png','logo/farbe.webmanifest')) and r.get(U+'logo.js').status==404)
     q.evaluate("code=>fetch('/api/anmelden',{method:'POST',body:JSON.stringify({code})})",code);q.goto(U);q.wait_for_timeout(1500);ok('Gast sieht das gewählte Logo',ist(q).startswith('farbe farbe-dunkel'))
-    q.evaluate("auf('ansicht',feldAnker())");q.wait_for_timeout(300);ok('Gast kann es nicht umstellen',q.locator('.logos').count()==0 and q.locator('#feld .reihe').count()>0);q.screenshot(path=Z+'/logo-gast.png');cq.close()
+    q.evaluate("auf('menue',feldAnker())");q.wait_for_timeout(300);ok('Gast kann es nicht umstellen',q.locator('.logos').count()==0 and q.locator('#feld .reihe').count()>0);q.screenshot(path=Z+'/logo-gast.png');cq.close()
     cq,q=seite(1440,900,False,None);q.goto(U+'#link='+l['geheim']);q.wait_for_timeout(1800);ok('Auch mit Link für eine Auswahl',ist(q).startswith('farbe '));cq.close();g.evaluate("n=>api('links/'+n,{method:'DELETE'})",l['nr'])
     g.evaluate("gastAuf()");g.wait_for_timeout(400);g.evaluate("auf('ansicht',feldAnker())");ok('In der Vorschau nicht dabei',g.locator('.logos').count()==0);g.evaluate("gastEnde();S.logo='stich';S.thema='dunkel';Speicher.merken();neuzeichnen(true)");ruhe(g);c.close()
     b.close();print('Fehler:',F or 'keine');sys.exit(bool(F))

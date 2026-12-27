@@ -12,7 +12,7 @@ function korbFenster() {
   const knoepfe = () => { u.hidden = !KORB.length; alle.textContent = an.size === KORB.length ? 'Keins' : 'Alle'; weg.replaceChildren(sicher ? 'Für immer löschen?' : 'Endgültig löschen'); weg.classList.toggle('rot', sicher); weg.disabled = her.disabled = laeuft || !an.size; alle.disabled = laeuft; };
   const machen = async (method, danach) => {
     laeuft = true; knoepfe(); try { for (const id of [...an]) { const k = KORB.find(k => k.foto.id === id); await api('papierkorb/' + id, { method }); KORB = KORB.filter(x => x !== k); danach(k); } } catch (e) { melden(e.message); }
-    laeuft = sicher = false; Zugang = null; datenSetzen({}); neuzeichnen(true); if (f.isConnected) malen(); if (offen === 'ansicht') inhalt();
+    laeuft = sicher = false; Zugang = null; datenSetzen({}); neuzeichnen(true); if (f.isConnected) malen(); feldNeu();
   };
   alle.onclick = () => { const v = an.size === KORB.length; an.clear(); if (!v) KORB.forEach(k => an.add(k.foto.id)); sicher = false; malen(); };
   her.onclick = () => machen('POST', k => FOTOS.unshift(k.foto)); weg.onclick = () => { if (!sicher) { sicher = true; return knoepfe(); } machen('DELETE', () => { }); };

@@ -26,7 +26,7 @@ nav button{white-space:nowrap}
 .sym{height:44px;min-width:44px;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:4px}
 
 /* Menü */
-#feld.menue{width:272px;padding:6px}.mblock+.mblock{border-top:1px solid #8883;margin-top:6px;padding-top:6px}.mblock .kzeile{width:100%;min-height:42px;padding:0 10px}.mblock .kzeile span:first-child{flex:none}.mblock .z{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+#feld.menue{width:300px;padding:6px}#feld.menue .suche{top:-6px;margin:-6px 0 6px;padding:8px 4px}#feld.menue h3{padding:10px 8px 4px}.sunix{padding:14px 8px 16px;color:var(--leise)}.mblock+.mblock{border-top:1px solid #8883;margin-top:6px;padding-top:6px}.mblock .kzeile{width:100%;min-height:42px;padding:0 10px}.mblock .kzeile span:first-child{flex:none}.mblock .z{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
 .mzurueck{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:0 8px;border-radius:4px;margin-bottom:4px}#feld.ansicht .mzurueck{width:calc(100% + 16px);margin:-8px -8px 0}#feld.cm .mzurueck{width:calc(100% + 16px);margin:-10px -8px 8px}.mzurueck~.suche{margin-top:0}
 
 /* Auswahlfeld */

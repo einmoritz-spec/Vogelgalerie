@@ -42,6 +42,7 @@ python3 website/pruefen/alben.py       # Alben: anlegen, bearbeiten, Zurück, G�
 python3 website/pruefen/auswahl.py     # Links für eine Auswahl (nach buehne.py)
 python3 website/pruefen/gaeste.py      # Gästeansicht einstellen, Vorschau gleich Gast (nach buehne.py)
 python3 website/pruefen/menue.py       # Menü oben rechts, Umschalter, Filter, flacher Kopf (nach seite.py)
+python3 website/pruefen/suche.py       # Suche im Menü, „Teilen“ und „Verwaltung“, Gäste nur Hell/Dunkel (nach buehne.py)
 python3 website/pruefen/logo.py        # Logo oben links, umstellen, Gäste (nach seite.py)
 python3 website/pruefen/karte.py       # Karte der Fotoorte, Gäste nur grob (direkt nach seite.py, ändert Orte)
 python3 website/pruefen/handy.py       # Handy: Leisten, Wegziehen, Zurück (nach seite.py)
@@ -63,7 +64,7 @@ Dauer 40 bis 90 Sekunden, Stand unter `/builds/workers/{tag}/builds` (`build_out
 ## Feste Regeln
 - Das Repo ist öffentlich: **keine Fotos, keine Zugangsdaten, keine Einladungslinks**. Zum Testen die gezeichneten Bilder aus `pruefen/bilder.py`.
 - Im Cloudflare-Konto nur `natur`, die D1 `vogelwebsite` und den R2-Bucket `vogelwebsite-bilder` anfassen. Alles andere gehört zu seinen anderen Werkzeugen. Einzige Ausnahme: `natur` ist an `lernplattform-material` gebunden und zählt dort nur die Belegung, nie schreiben oder löschen. Neue Buckets in `wrangler.jsonc` und in `ANDERE` (`worker.js`) eintragen, damit sie mitzählen.
-- Nichts darf Geld kosten. Bremsen: Upload-Grenze 9 GB über alle R2-Buckets des Kontos (Moritz kann sie unter „Ansicht“ selbst ändern, kostenlos sind 10 GB), 5.000 Umwandlungen im Monat bei Cloudflare Images (etwa 2 je Foto).
+- Nichts darf Geld kosten. Bremsen: Upload-Grenze 9 GB über alle R2-Buckets des Kontos (Moritz kann sie unter „Verwaltung“ selbst ändern, kostenlos sind 10 GB), 5.000 Umwandlungen im Monat bei Cloudflare Images (etwa 2 je Foto).
 - Keine Passwörter eintippen oder erfragen. Das Besitzer-Passwort legt er auf der Seite selbst fest.
 - Bilder lädt er selbst hoch. Keine Bilder für ihn übernehmen, außer er bittet darum.
 - Commits ohne Claude-Zeilen (kein „Co-Authored-By“, kein Sitzungslink), Autor `einmoritz-spec <einmoritz-spec@users.noreply.github.com>`.

@@ -10,6 +10,7 @@
 #fenster{margin:auto;width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:visible;border:0;border-radius:8px;padding:26px 26px 22px;background:var(--grund);color:var(--tinte);box-shadow:0 30px 90px -20px #000,0 0 0 1px #8883}#fenster[open]{display:grid;gap:18px}#fenster::backdrop{background:#000a}#fenster h2{font:27px/1.1 var(--buch)}
 .kr{display:flex;gap:4px;justify-content:flex-end;padding-top:4px}.kr .weg{margin-right:auto;margin-left:-13px}.weg svg{width:20px;height:20px}.tk.rot{color:#e5705b}.zwei2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .konto{padding-top:8px;margin-top:20px;border-top:1px solid #8883}.konto h3{padding-top:14px!important}.code{font:34px/1 var(--buch);font-variant-numeric:lining-nums;letter-spacing:.06em;padding:4px 0 10px;user-select:all}.kz{display:flex;flex-wrap:wrap;margin:0 -13px}.konto .tk svg{width:19px;height:19px}.speicher{font-size:14px;color:var(--leise);padding-top:10px}.konto>.tk:only-child{margin:4px -13px 0}
+#feld:is(.teilen,.verwaltung) .konto{border:0;margin:0;padding:0}#feld:is(.teilen,.verwaltung)>.kzeile{width:calc(100% + 8px);margin:4px -4px 0}
 .chips.oben{padding:6px 8px 8px}.rahmen{min-height:220px}.rechnet .rahmen{opacity:.75}
 #hoch{position:fixed;inset:0;z-index:60;background:var(--grund);display:flex;flex-direction:column}
 #hoch>header{display:flex;align-items:center;gap:4px;padding:16px 16px 14px 24px}#hoch>header h2{font:27px/1 var(--buch);margin-right:auto}

@@ -10,7 +10,7 @@ with sync_playwright() as p:
         c=b.new_context(viewport={'width':w,'height':h},device_scale_factor=2 if m else 1,is_mobile=m,has_touch=m,storage_state='/tmp/zustand-test.json',locale='de-DE');g=c.new_page();g.set_default_timeout(8000);g.on('pageerror',lambda e:F.append(str(e)[:300]));g.goto(U);g.wait_for_timeout(1200)
         s=lambda x:(g.wait_for_timeout(400),g.screenshot(path=f'{Z}/menue-{n}-{x}.png'));ids=lambda:g.evaluate("[...document.querySelectorAll('#feld .kzeile')].map(x=>x.id)");offen=lambda:g.evaluate('offen')
         klein=n in('tablet','handy');ok(n+': rechts nur das Menü',g.evaluate("[...$('werkz').children].map(x=>x.id).join()")=='k-menue');ok(n+': Kopf flach',g.evaluate("$('kopf').offsetHeight")<=52);s('zu')
-        g.click('#k-menue');s('auf');ok(n+': Einträge',set(ids())-{'m-karte'}==({'k-plus','k-weg','k-edit','m-plakate','m-alben','m-arten','sieb','k-ansicht'} if klein else {'k-plus','k-weg','k-edit','m-plakate','m-alben','m-arten','m-art','m-kat','m-cm','m-ort','m-zeit','m-sort','k-ansicht'}))
+        g.click('#k-menue');s('auf');ok(n+': Einträge',set(ids())-{'m-karte'}=={'k-plus','k-weg','k-edit','m-plakate','m-alben','m-arten','sieb','m-sort','k-ansicht','k-teilen','k-verwaltung'})
         ok(n+': Menü ganz im Bild',g.evaluate("(r=>r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight+1&&(!mobil()||r.width===innerWidth))($('feld').getBoundingClientRect())"))
         for i in ids():
             if i in('k-plus','k-weg','k-edit','m-plakate','m-alben','m-arten','m-karte'): continue

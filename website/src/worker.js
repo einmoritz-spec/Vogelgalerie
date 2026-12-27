@@ -219,7 +219,7 @@ async function bild(req, env, p, wer) {
 }
 async function ablegen(req, env, id, n) {
   if (!NAME.test(n || '')) throw new Halt(400, 'Ungültig.'); const l = +req.headers.get('content-length'); if (!(l > 0 && l < (n[0] === 'o' ? 95e6 : 15e6))) throw new Halt(413, 'Das Bild ist zu groß.'); await tabellen(env);
-  const s = await speicher(env); if (s.bytes + s.andere + l > s.max) throw new Halt(507, 'Die Upload-Grenze ist erreicht. Du kannst sie unter „Ansicht“ ändern.');
+  const s = await speicher(env); if (s.bytes + s.andere + l > s.max) throw new Halt(507, 'Die Upload-Grenze ist erreicht. Du kannst sie unter „Verwaltung“ ändern.');
   // Dieselbe Datei noch einmal hochgeladen: das neue große Bild ersetzt die Fassung im Papierkorb. Nachzügler wie Freisteller dürfen das nicht
   if (await env.DB.prepare('SELECT 1 FROM papierkorb WHERE id = ?1').bind(id).first()) { if (!'go'.includes(n[0])) throw new Halt(409, IMKORB); await vernichten(env, id); }
   const alt = (await env.BILDER.list({ prefix: `b/${id}/` })).objects.filter(o => (LOEST_AB[n[0]] || n[0]).includes(o.key.split('/')[2][0])); await env.BILDER.put(`b/${id}/${n}`, req.body, { httpMetadata: { contentType: ART[n.split('.').pop()] } });

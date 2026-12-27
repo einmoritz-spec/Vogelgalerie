@@ -13,5 +13,5 @@ function lueckenReihe() {
   };
   weiter();
 }
-// Knopf für „Ansicht“ und die Leiste zum Bearbeiten
+// Knopf für „Aussehen“ und die Leiste zum Bearbeiten
 function lueckenKnopf() { const n = !alsGast() ? luecken().length : 0; if (!n) return []; const b = neu('button', 'tk lueckenk'); b.innerHTML = I.mass; b.append(neu('span', '', lueckenText(n))); b.onclick = lueckenReihe; return [b]; }

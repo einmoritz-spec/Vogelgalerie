@@ -56,8 +56,8 @@ const GRUND = {
   buehne: { an: false, art: 'galerie', auto: true, fotos: [], punkt: {}, hoehe: 'mittel', rand: false, titel: '', text: '', namen: true, weiter: false, doppelt: true },
   // Womit die Startseite beginnt, siehe auftakt.js: wand, groesse (Käfer bis Schwan), jahr oder farben. darunter = Bilderwand danach zeigen
   start: { art: 'wand', darunter: true, groesse: { auto: true, zahl: 10, arten: [], bild: 'natur', grund: 'papier', richtung: 'auf', leiste: true }, jahr: { beginn: 'heute', ton: true, lat: true, ort: true, dreht: false }, farben: { zahl: 120, nach: 'farbe', wechsel: false, gemischt: true } },
-  // Was Gäste sehen und dürfen, siehe gaeste.js. zahl = so viele Bilder auf der Startseite (0 = alle), mehr = Knopf für den Rest, neue = neue Fotos sofort zeigen, neues = Reihe „Neu seit deinem letzten Besuch“, liste = Artenliste
-  gast: { an: false, name: '', titel: '', text: '', filter: { art: true, kat: true, cm: true, ort: true, zeit: true, sort: true }, ansicht: true, reiche: true, tafel: true, karte: true, zahl: 0, mehr: true, neue: true, neues: true, liste: true },
+  // Was Gäste sehen und dürfen, siehe gaeste.js. zahl = so viele Bilder auf der Startseite (0 = alle), mehr = Knopf für den Rest, neue = neue Fotos sofort zeigen, neues = Reihe „Neu seit deinem letzten Besuch“, liste = Artenliste, ansicht = was sie für sich umstellen: false, 'thema' (hell oder dunkel) oder true (alles)
+  gast: { an: false, name: '', titel: '', text: '', filter: { art: true, kat: true, cm: true, ort: true, zeit: true, sort: true }, ansicht: 'thema', reiche: true, tafel: true, karte: true, zahl: 0, mehr: true, neue: true, neues: true, liste: true },
   logo: 'stich', // siehe logo.js, gilt für alle
   alben: [], // siehe alben.js
   orte: {}, // von Hand auf die Karte gesetzte Orte: Name → [Breite, Länge], siehe karte.js. Geht nie an Gäste
@@ -78,7 +78,11 @@ const Speicher = {
   laden(vomServer, nr = 0) {
     const n = ergaenzt(vomServer || {}); if (besitzer()) { this.geladen ? this.uebernehmen(n, true) : Echt = S = n; this.geladen = true; this.nr = nr; this.basis = JSON.stringify(Echt); this.fremd = null; return; } Echt = S = n; let h = {}; try { h = JSON.parse(localStorage.getItem('vogel-hier')) || {}; } catch { }
     // Hat der Besitzer die Gästeansicht seitdem geändert oder das Umstellen abgeschaltet, gilt seine
-    this.vorgabe = JSON.stringify([...NURHIER.map(k => S[k]), ...NURTAFEL.map(k => S.tafel[k])]); if (S.gast.an && (!S.gast.ansicht || h.von !== this.vorgabe)) return;
+    this.thema = S.thema; this.vorgabe = JSON.stringify([...NURHIER.map(k => S[k]), ...NURTAFEL.map(k => S.tafel[k])]); if (S.gast.an && (!S.gast.ansicht || h.von !== this.vorgabe)) return;
+    if (S.gast.ansicht !== true) { // nur Hell oder Dunkel und die Sortierung. Was ein Gast früher sonst verstellt hat, bekäme er nicht mehr zurückgestellt
+      if (S.gast.ansicht && ['hell', 'dunkel', 'schwarz'].includes(h.thema)) S.thema = h.thema;
+      if (S.gast.filter.sort && h.von === this.vorgabe) { for (const k of ['sort', 'gruppe', 'saat']) if (k in h) S[k] = h[k]; if (S.layout === 'frei' && (S.sort !== 'eigen' || S.gruppe)) S.layout = 'mosaik'; } return;
+    }
     for (const k of NURHIER) if (k in h) S[k] = k === 'ut' ? { ...S.ut, ...h.ut } : h[k]; for (const k of NURTAFEL) if (h.tafel && k in h.tafel) S.tafel[k] = h.tafel[k];
   },
   merken() { S.zeit = Date.now(); if (Gast.an) S.gast.an = true; if (besitzer()) { clearTimeout(this.uhr); this.uhr = setTimeout(() => this.senden(), 700); return; } try { const h = Object.fromEntries(NURHIER.map(k => [k, S[k]])); h.tafel = Object.fromEntries(NURTAFEL.map(k => [k, S.tafel[k]])); h.von = this.vorgabe; localStorage.setItem('vogel-hier', JSON.stringify(h)); } catch { } }

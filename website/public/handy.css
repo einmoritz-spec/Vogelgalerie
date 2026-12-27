@@ -28,7 +28,8 @@
  #feld,#feld.ansicht,#feld.sort,#feld.voegel,#feld.buehne,#feld.gast,#feld:is(.p-wahl,.p-titelbild,.p-papier,.p-meine){border-radius:18px 18px 0 0;padding-top:0;box-shadow:0 -12px 50px -10px #000a,0 0 0 1px #8882}
  #feld::before{content:"";display:block;flex:none;position:sticky;top:0;z-index:3;height:22px;margin:0 -10px;background:linear-gradient(var(--leise),var(--leise)) 50% 9px/36px 4px no-repeat var(--feld)}
  #feld.menue{width:auto;padding:0 10px calc(14px + var(--unten))}.mblock .kzeile,.mzurueck{min-height:50px}#feld.ansicht .mzurueck{margin-top:0}
- #feld .suche{top:22px;margin-top:0;padding-top:2px}
+ #feld.menue .suche{margin-bottom:4px}#feld.menue #fertig{margin:6px -10px 0;padding:12px 10px 0}
+ #feld .suche,#feld.menue .suche{top:22px;margin-top:0;padding-top:2px}
  #feld.ansicht{padding-bottom:calc(22px + var(--unten))}#feld.ansicht h3:first-child{padding-top:2px}#feld.gast .suche{top:22px}
  #feld:is(.p-papier,.p-meine){padding-bottom:calc(22px + var(--unten))}
  #feld .wfuss{padding-bottom:calc(12px + var(--unten))}#fertig{padding-bottom:calc(14px + var(--unten))}

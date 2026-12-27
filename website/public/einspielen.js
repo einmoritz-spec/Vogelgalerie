@@ -28,7 +28,7 @@ function einspielenFenster() {
   const los = async () => {
     if (ganz && FOTOS.length && !sicher) { sicher = true; return zeig(); } if (laufend) return melden('Bitte warte, bis das Hochladen fertig ist.'); laeuft = laufend = true; ja.disabled = true; extra.hidden = true; bahn.hidden = false; const wach = await navigator.wakeLock?.request('screen').catch(() => null); let n = 0, fehler = null;
     try { n = await einspielen(sich, ganz, (i, m) => { b.style.width = i / m * 100 + '%'; text.textContent = `${i} von ${fotos(m)}`; }, () => ab); } catch (e) { fehler = e; }
-    laeuft = laufend = false; wach?.release?.(); Zugang = null; try { if (!Speicher.offen()) await laden(true); } catch { } neuzeichnen(); if (offen === 'ansicht') inhalt(); if (!f.isConnected) return fehler && melden(fehler.message);
+    laeuft = laufend = false; wach?.release?.(); Zugang = null; try { if (!Speicher.offen()) await laden(true); } catch { } neuzeichnen(); feldNeu(); if (!f.isConnected) return fehler && melden(fehler.message);
     if (fehler) { text.textContent = `Nicht fertig: ${fehler.message} Was schon da ist, bleibt.`; try { sich = await sicherungLesen([...new Set(Object.values(sich.je).flat().map(d => d.x?.datei).filter(Boolean))]); ja.disabled = false; ja.textContent = 'Weiter'; } catch { } return; }
     text.textContent = 'Fertig. ' + (n ? `${fotos(n)} ${n === 1 ? 'ist' : 'sind'} wieder da.` : 'Angaben und Anordnung sind zurückgesetzt.'); ja.remove(); zuK.textContent = 'Schließen';
   };

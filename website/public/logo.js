@@ -1,4 +1,4 @@
-// Logo oben links und im Browser-Tab: ein Zaunkönig in drei Fassungen. Welche gilt, stellt nur der Besitzer unter „Ansicht“ ein, zu sehen ist sie für alle.
+// Logo oben links und im Browser-Tab: ein Zaunkönig in drei Fassungen. Welche gilt, stellt nur der Besitzer unter „Aussehen“ ein, zu sehen ist sie für alle.
 // Gespeichert im Stand unter logo. Bilder in logo/ je für dunklen und hellen Grund (logo.css), dazu Symbole. Die App-Symbole des ersten sind symbol-192 und symbol-512
 const LOGOS = { stich: 'Kupferstich', lino: 'Linoldruck', farbe: 'Zweifarbig' };
 const logoIst = () => LOGOS[S.logo] ? S.logo : 'stich';

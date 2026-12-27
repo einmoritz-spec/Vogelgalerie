@@ -26,7 +26,7 @@ function sicherungFenster() {
   text.textContent = `${FOTOS.length === 1 ? '1 Foto' : FOTOS.length + ' Fotos'} mit allen Angaben als ZIP-Datei, etwa ${menge(Zugang?.bytes || 0)}. Am besten am PC.`;
   const u = knopfreihe(['Abbrechen', () => f.close()], ['Sichern', async e => {
     const k = e.currentTarget, zu = k.previousElementSibling; k.disabled = true; bahn.hidden = false; laeuft = true; const wach = await navigator.wakeLock?.request('screen').catch(() => null);
-    try { const n = await sichern(l, (i, m) => { b.style.width = i / m * 100 + '%'; text.textContent = `${i} von ${m} Dateien`; }, () => ab); if (ab) return; const r = await api('gesichert', { method: 'POST' }); if (Zugang) Zugang.gesichert = r.gesichert; text.textContent = n > 1 ? `Fertig. ${n} ZIP-Dateien liegen bei deinen Downloads.` : 'Fertig. Die ZIP-Datei liegt bei deinen Downloads.'; k.remove(); zu.textContent = 'Schließen'; if (offen === 'ansicht') inhalt(); }
+    try { const n = await sichern(l, (i, m) => { b.style.width = i / m * 100 + '%'; text.textContent = `${i} von ${m} Dateien`; }, () => ab); if (ab) return; const r = await api('gesichert', { method: 'POST' }); if (Zugang) Zugang.gesichert = r.gesichert; text.textContent = n > 1 ? `Fertig. ${n} ZIP-Dateien liegen bei deinen Downloads.` : 'Fertig. Die ZIP-Datei liegt bei deinen Downloads.'; k.remove(); zu.textContent = 'Schließen'; feldNeu(); }
     catch (x) { if (!ab) { text.textContent = 'Nicht gesichert: ' + x.message; bahn.hidden = true; k.disabled = false; k.textContent = 'Noch einmal'; } } finally { laeuft = false; wach?.release?.(); }
   }, 'ja']), f = fenster('Alles sichern', text, bahn, u); f.addEventListener('close', () => { ab = true; }); f.addEventListener('cancel', e => laeuft && e.preventDefault());
 }

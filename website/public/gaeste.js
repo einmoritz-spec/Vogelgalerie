@@ -1,7 +1,7 @@
 // Gästeansicht: Der Besitzer stellt ein, was alle anderen sehen, und zwar auf der Seite selbst, die dabei aussieht wie bei ihnen.
 // Gespeichert im Stand unter gast = { an, name, titel, text, filter, ansicht, reiche, tafel, karte, zahl, mehr, neue, sicht }.
 // sicht = eigene Fassung der Felder aus SICHT. Solange an nicht gesetzt ist, sehen Gäste dieselbe Ansicht wie der Besitzer.
-// Beim Einstellen ist S eine Sicht auf Echt, die diese Felder aus gast.sicht nimmt. Dadurch arbeiten Anordnen, Bühne und „Ansicht“ von selbst für die Gäste.
+// Beim Einstellen ist S eine Sicht auf Echt, die diese Felder aus gast.sicht nimmt. Dadurch arbeiten Anordnen, Bühne und „Aussehen“ von selbst für die Gäste.
 // Was Gäste wirklich bekommen, entscheidet der Server (gastStand und gastDarf in src/auswahl.js).
 const SICHT = ['thema', 'ut', 'layout', 'format', 'gross', 'abstand', 'ecken', 'sort', 'gruppe', 'saat', 'reihe', 'groesse', 'schnitt', 'weg', 'buehne', 'start'], SICHTDA = new Set(SICHT);
 // an = der Besitzer sieht gerade die Gästeansicht, fotos = alle seine Fotos (FOTOS enthält dann nur die für Gäste), alle = Bilder auf der Startseite ohne Grenze
@@ -20,7 +20,7 @@ const gastBlick = () => new Proxy(Echt, { get: (t, k) => SICHTDA.has(k) ? gastSi
 // Neue Fotos kommen nach vorn, auf Wunsch aber erst einmal verborgen
 function sichtDazu(g, s, da) { const fehlt = GRUND.reihe.filter(i => !s.reihe.includes(i)); s.reihe = [...fehlt, ...s.reihe.filter(da)]; s.weg = [...s.weg.filter(da), ...(g.neue ? [] : fehlt.filter(i => !s.weg.includes(i)))]; }
 function gastErgaenzt(g, da) {
-  const n = { ...kopie(GRUND.gast), ...(g || {}) }; n.filter = { ...GRUND.gast.filter, ...n.filter }; if (!n.sicht) return n;
+  const n = { ...kopie(GRUND.gast), ...(g || {}) }; n.filter = { ...GRUND.gast.filter, ...n.filter }; if (!n.an && n.ansicht === true) n.ansicht = 'thema'; /* „Alles“ gilt nur, wenn der Besitzer es selbst eingestellt hat */ if (!n.sicht) return n;
   const s = n.sicht = { ...sichtVon(GRUND), ...kopie(n.sicht) }; s.ut = { ...GRUND.ut, ...s.ut }; s.buehne = { ...kopie(GRUND.buehne), ...s.buehne }; s.start = startVoll(s.start); sichtDazu(n, s, da); return n;
 }
 // Dieselbe Regel wie gastDarf auf dem Server: Ausgeblendetes bleibt nur in „Echte Größe“ und auf der von Hand bestückten Bühne. Was für Gäste abgewählt ist, fehlt überall
@@ -96,5 +96,5 @@ function gastTeile() {
     neu('h3', '', S.start.art === 'wand' ? 'Auf der Startseite' : 'Bilderwand darunter'), wahlreihe([[false, 'Alle Bilder'], [true, 'Nur die ersten']], g.zahl > 0, k => gastAendern(g => { Gast.mehr = false; g.zahl = k ? Math.min(12, max) : 0; })), ...(g.zahl > 0 ? [schieber('Anzahl', 1, max, 1, zahl, v => { Gast.mehr = false; S.gast.zahl = v; Speicher.merken(); liste = holen(); wand(true); }, v => v), um('Knopf „Alle Bilder“', 'mehr')] : []),
     um('Neues seit letztem Besuch', 'neues'), neu('h3', '', 'Farbe'), themaReihe(), ...aussehenTeile(), r,
     neu('h3', '', 'Filter'), c,
-    neu('h3', '', 'Gäste dürfen'), um('Bereiche wählen', 'reiche'), um('Artenliste ansehen', 'liste'), um('Größenvergleich ansehen', 'tafel'), um('Karte ansehen, Orte nur ungefähr', 'karte'), um('Ansicht für sich umstellen', 'ansicht'), herzSchalter('Herzen geben'), u];
+    neu('h3', '', 'Gäste dürfen'), um('Bereiche wählen', 'reiche'), um('Artenliste ansehen', 'liste'), um('Größenvergleich ansehen', 'tafel'), um('Karte ansehen, Orte nur ungefähr', 'karte'), herzSchalter('Herzen geben'), neu('h3', '', 'Aussehen umstellen'), wahlreihe([[false, 'Nichts'], ['thema', 'Hell/Dunkel'], [true, 'Alles']], g.ansicht, k => gastAendern(g => { g.ansicht = k; })), u];
 }

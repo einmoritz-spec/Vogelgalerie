@@ -15,7 +15,7 @@ with sync_playwright() as p:
     links={}
     for n,b_,h,m in [('pc',1440,900,False),('handy',390,844,True)]:
         c,g=seite(b_,h,m,'/tmp/zustand-test.json');g.goto(U+'/#link=falsch');g.wait_for_selector('#k-menue');ok(n+': Besitzer bleibt Besitzer, Adresse sauber',g.evaluate("besitzer()&&!location.hash.includes('link')"))
-        g.click('#k-menue');g.click('#k-ansicht');g.click('text=Neuer Link');g.fill('#fenster input','Oma');s(g,n+'-link-neu');g.click('text=Erstellen');g.wait_for_selector('#fenster input[readonly]');s(g,n+'-link-fertig');links[n]=g.input_value('#fenster input')
+        g.click('#k-menue');g.click('#k-teilen');g.click('text=Neuer Link');g.fill('#fenster input','Oma');s(g,n+'-link-neu');g.click('text=Erstellen');g.wait_for_selector('#fenster input[readonly]');s(g,n+'-link-fertig');links[n]=g.input_value('#fenster input')
         g.click('text=Kopieren');ok(n+': Kopieren',g.evaluate('navigator.clipboard.readText()')==links[n]);g.keyboard.press('Escape');g.wait_for_timeout(300)
         g.evaluate("document.querySelector('.links').scrollIntoView({block:'center'})");s(g,n+'-link-liste')
         ok(n+': passt in die Breite',g.evaluate("document.documentElement.scrollWidth<=innerWidth+1&&$('feld').scrollWidth<=$('feld').clientWidth+1"));c.close()
@@ -46,7 +46,7 @@ with sync_playwright() as p:
     gef=b.new_context();gef.add_cookies([{'name':'__Host-vogel','value':'b'+keks[1:],'url':'https://localhost','secure':True}]);
     ok('Gefälschter Besitzer-Keks gilt nicht',c.request.get(U+'/api/daten',headers={'cookie':'__Host-vogel=b'+keks[1:]}).status==401);gef.close()
     # Beenden trifft nur diesen einen Link
-    cb,gb=seite(1440,900,False,'/tmp/zustand-test.json');gb.goto(U);gb.wait_for_selector('#k-menue');gb.click('#k-menue');gb.click('#k-ansicht');gb.wait_for_selector('.lz');ok('Besitzer darf Bild direkt öffnen',ruf(gb,adr)==200)
+    cb,gb=seite(1440,900,False,'/tmp/zustand-test.json');gb.goto(U);gb.wait_for_selector('#k-menue');gb.click('#k-menue');gb.click('#k-teilen');gb.wait_for_selector('.lz');ok('Besitzer darf Bild direkt öffnen',ruf(gb,adr)==200)
     nr=gb.evaluate("a=>Links.find(l=>linkAdresse(l)===a).nr",links['pc']);gb.evaluate("n=>linkFenster(Links.find(l=>l.nr===n))",nr);gb.click('text=Link beenden');gb.click('text=Wirklich beenden?');gb.wait_for_selector('#fenster',state='detached')
     ok('Beendeter Link: Gast ist draußen',ruf(g,'/api/daten')==401);ok('Anderer Link läuft weiter',ruf(gaeste['handy'][1],'/api/daten')==200)
     c2,g2=seite(390,844,True);g2.goto(links['pc']);g2.wait_for_selector('text=Dieser Link gilt nicht mehr.');ok('Beendeter Link öffnet nicht mehr',True);c2.close()
