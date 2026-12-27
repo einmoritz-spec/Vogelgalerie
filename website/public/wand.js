@@ -14,11 +14,15 @@ const quer = f => f.w > f.h;
 let nameOben = false;
 const eineArt = () => liste.length && liste.every(f => f.art === liste[0].art) ? ART[liste[0].art] : wahl.art.size === 1 ? ART[[...wahl.art][0]] : null;
 const nachArtGruppiert = () => S.gruppe === 'art' && S.layout !== 'frei';
-const utAn = () => S.ut.an && (!nameOben && (S.ut.name || S.ut.lat) || S.ut.ort || S.ut.datum);
+// Landschaften heißen nach ihrem Ort, „Landschaft“ steht nur da, wo keiner bekannt ist
+const ortName = f => artFuer(f).ohne && f.ort ? f.ort : '';
+const nameDa = () => !nameOben || !!eineArt()?.ohne;
+const utAn = () => S.ut.an && (nameDa() && (S.ut.name || S.ut.lat) || S.ut.ort || S.ut.datum);
+const seitenRand = () => innerWidth > 900 ? 40 : innerWidth >= 700 ? 24 : 16; // wie --rd in design.css
 function rahmen(B) {
   const mob = B < 700, ut = utAn() && S.ut.lage === 'unter' ? (mob ? 27 : 32) + (zweizeilig ? 17 : 0) : 0, g = mob ? Math.round(S.abstand * .6) : S.abstand;
   const C = (mob ? [4, 3, 2, 1, 1] : B < 2000 ? [8, 6, 4, 3, 2] : [10, 8, 6, 4, 3])[S.gross + 2];
-  return { mob, ut, g, C, rand: ut || g >= (mob ? 5 : 8) ? Math.max(g, mob ? 12 : 24) : 0 };
+  return { mob, ut, g, C, rand: ut || g >= (mob ? 5 : 8) ? Math.max(g, seitenRand()) : 0 };
 }
 // Mosaik: G = groß über zwei Spalten, H = Hochformat, Q = zwei Querformate übereinander. Jede Reihe geht genau auf.
 const REIHEN = {};
@@ -83,13 +87,13 @@ const ART_DER = { mosaik, raster, ganz, frei };
 let Lage = { out: [], hoehe: 0 };
 // Passt Name + lateinischer Name irgendwo nicht nebeneinander, bekommt die ganze Wand zwei Zeilen
 let zweizeilig = false;
-const zusatz = f => [istJung(f) && (nameOben || !S.ut.name) && 'Juvenil', S.ut.ort && f.ort, S.ut.datum && f.jahr && zeittext(zeitvon(f))].filter(Boolean).join(', ');
+const zusatz = f => [istJung(f) && (nameOben || !S.ut.name) && 'Juvenil', S.ut.ort && (nameOben && !nameDa() || !S.ut.name || !ortName(f)) && f.ort, S.ut.datum && f.jahr && zeittext(zeitvon(f))].filter(Boolean).join(', ');
 const zuEng = o => { const a = artFuer(o.f), z = zusatz(o.f); return a.name.length * 7.4 + a.lat.length * 7 + 33 + (z ? z.length * 7 + 12 : 0) > o.w; };
 function aufteilen(B) { zweizeilig = false; let l = aufbau(liste, B); if (utAn() && !nameOben && S.ut.name && S.ut.lat && l.out.some(zuEng)) { zweizeilig = true; l = aufbau(liste, B); } return l; }
 function aufbau(fs, B) {
   const R = rahmen(B), b = B - 2 * R.rand, grp = S.gruppe && S.layout !== 'frei' && !(S.gruppe === 'art' && eineArt()) ? S.gruppe : ''; let y = R.rand && !R.ut ? R.rand : R.ut ? 4 : 0; const out = [], koepfe = []; let extra = {};
   const teile = grp ? [...fs.reduce((m, f) => { const k = wert[grp](f); m.has(k) || m.set(k, []); m.get(k).push(f); return m; }, new Map())] : [['', fs]];
-  for (const [k, l] of teile) { if (!l.length) continue; if (grp) { koepfe.push({ t: ftext[grp](k), lat: grp === 'art' && ART[k].lat, y, x: Math.max(R.rand, R.mob ? 12 : 24) }); y += R.mob ? 54 : 78; } const e = (grp && S.layout === 'mosaik' && wenige(l, b, R)) || ART_DER[S.layout](l, b, R); extra = e; for (const o of e.out) out.push({ ...o, x: o.x + R.rand, y: o.y + y }); y += e.hoehe + Math.max(R.g, grp ? (R.mob ? 26 : 46) : 0); }
+  for (const [k, l] of teile) { if (!l.length) continue; if (grp) { koepfe.push({ t: ftext[grp](k), lat: grp === 'art' && ART[k].lat, y, x: Math.max(R.rand, seitenRand()) }); y += R.mob ? 54 : 78; } const e = (grp && S.layout === 'mosaik' && wenige(l, b, R)) || ART_DER[S.layout](l, b, R); extra = e; for (const o of e.out) out.push({ ...o, x: o.x + R.rand, y: o.y + y }); y += e.hoehe + Math.max(R.g, grp ? (R.mob ? 26 : 46) : 0); }
   return { ...extra, out, hoehe: y + (R.rand && !grp ? 0 : 0), R, koepfe };
 }
 // Ausschnitt so legen, dass der Vogel gut sitzt, oder wie von Hand gewählt
@@ -101,7 +105,7 @@ function schnitt(f, w, h) {
 const kacheln = new Map();
 function untertitel(f) {
   const a = artFuer(f), u = neu('span', 'ut'), l = neu('span', 'ut1'), r = zusatz(f);
-  if (S.ut.name && !nameOben) l.append(neu('b', '', a.name)); if (S.ut.lat && a.lat && !nameOben) l.append(neu('i', '', a.lat)); if (l.firstChild) u.append(l); if (r) u.append(neu('span', 'ut2', r)); return u;
+  if (S.ut.name && (!nameOben || nameDa() && ortName(f))) l.append(neu('b', '', ortName(f) || a.name)); if (S.ut.lat && a.lat && !nameOben) l.append(neu('i', '', a.lat)); if (l.firstChild) u.append(l); if (r) u.append(neu('span', 'ut2', r)); return u;
 }
 function kachel(f) {
   const k = neu('div', 'k'), b = neu('button', 'bild'), i = neu('img'); i.alt = ''; i.loading = 'lazy'; i.draggable = false; const satz = bildSatz(f); i.srcset = satz;
@@ -115,7 +119,7 @@ function wand(ruhig) {
     if (frisch || k.classList.contains('weg')) { k.classList.add('ruhe'); setTimeout(() => k.classList.remove('ruhe'), 80); }
     if (Zug?.id !== f.id || !Zug.aktiv) k.style.transform = `translate(${x}px,${y}px)`; k.style.width = w + 'px'; k.style.height = h + 'px'; k.classList.remove('weg'); k._b.tabIndex = 0;
     if (k._satz !== f.k) { if (k._satz) k._i.srcset = bildSatz(f); k._satz = f.k; } const bh = h - Lage.R.ut, c = schnitt(f, w, bh); k._b.style.height = bh + 'px'; k._g.style.top = bh - 44 + 'px'; k._i.sizes = Math.round(c.w) + 'px'; Object.assign(k._i.style, { width: c.w + 'px', height: c.h + 'px', left: c.l + 'px', top: c.t + 'px' });
-    k.children[1].replaceWith(unter ? untertitel(f) : neu('span', 'ut aus')); const d = k._b.lastChild; d.className = 'drauf' + (S.ut.wann === 'immer' ? ' fest' : ''); k.classList.toggle('schmal', w < 136); d.hidden = !an || unter || nameOben && !zusatz(f); d.replaceChildren(...(d.hidden ? [] : [untertitel(f)]));
+    k.children[1].replaceWith(unter ? untertitel(f) : neu('span', 'ut aus')); const d = k._b.lastChild; d.className = 'drauf' + (S.ut.wann === 'immer' ? ' fest' : ''); k.classList.toggle('schmal', w < 136); d.hidden = !an || unter || nameOben && !zusatz(f) && !(nameDa() && ortName(f)); d.replaceChildren(...(d.hidden ? [] : [untertitel(f)]));
     k.classList.toggle('dran', gewaehlt === f.id && bearbeiten); herzKachel(k, f);
   }
   for (const [id, k] of kacheln) if (!da.has(id)) { k.classList.add('weg'); k._b.tabIndex = -1; }

@@ -28,13 +28,13 @@ with sync_playwright() as p:
     neu=lambda w:(lambda l:(links.append(l[0]),l[1])[1])(m.evaluate("w=>jpost('links',{name:'Test',tage:1,...(w?{auswahl:w}:{})}).then(l=>[l.nr,linkAdresse(l)])",w))
     try:
         # Adresse, Blättern, Neuladen, Schließen
-        i0,i1,n,k=m.evaluate('[liste[0].id,liste[1].id,liste.length,FOTO.link_0.k]')
+        i0,i1,n,k=m.evaluate('[liste[0].id,liste[1].id,mitBuehne(liste).length,FOTO.link_0.k]')
         m.click('#wand .k .bild >> nth=0');i0=m.evaluate('liste[nr].id');ok('Öffnen setzt die Adresse',bis(m,offen(i0)))
-        m.evaluate("zu()");bis(m,zu);m.evaluate('zeigen(liste[0].id)');m.keyboard.press('ArrowRight');i1=m.evaluate('liste[1].id');ok('Blättern zieht die Adresse mit',bis(m,offen(i1)));ok('Zähler am PC',m.inner_text('#handyzahl')==f'2 / {n}' and m.locator('#handyzahl').is_visible())
+        m.evaluate("zu()");bis(m,zu);m.evaluate('zeigen(mitBuehne(liste)[0].id)');m.keyboard.press('ArrowRight');i1=m.evaluate('liste[1].id');ok('Blättern zieht die Adresse mit',bis(m,offen(i1)));ok('Zähler am PC',m.inner_text('#handyzahl')==f'2 / {n}' and m.locator('#handyzahl').is_visible())
         m.reload();ok('Neu geladen: dasselbe Foto offen',bis(m,offen(i1)) and m.evaluate('liste.length')==n);m.click('#zu');ok('Schließen führt zu den Bildern',bis(m,zu+"&&seite==='bilder'"))
         m.go_forward();ok('Vorwärts öffnet es wieder',bis(m,offen(i1)));m.go_back();ok('Zurück schließt',bis(m,zu))
         m.evaluate("geh('tafel')");bis(m,"seite==='tafel'");m.evaluate(f"location.hash='foto-{i0}'");ok('Eingefügte Adresse öffnet das Foto',bis(m,offen(i0)));m.keyboard.press('Escape');ok('… und zu bleibt man, wo man war',bis(m,zu+"&&seite==='tafel'"))
-        a=m.evaluate("FOTO.link_0.art");m.evaluate("a=>artAuf(a)",a);m.click('.artk .bild >> nth=0');bis(m,"!$('schau').hidden");m.reload();ok('Auf der Artseite neu geladen: Foto offen, Artseite darunter',bis(m,"!$('schau').hidden&&seite==='art'") and m.evaluate("a=>Artseite.id===a&&liste.every(f=>f.art===a)",a));m.keyboard.press('Escape');ok('… zu führt auf die Artseite',bis(m,zu+"&&seite==='art'"))
+        a=m.evaluate("FOTO.link_0.art");m.evaluate("a=>artAuf(a)",a);m.click('.artgross');bis(m,"!$('schau').hidden");m.reload();ok('Auf der Artseite neu geladen: Foto offen, Artseite darunter',bis(m,"!$('schau').hidden&&seite==='art'") and m.evaluate("a=>Artseite.id===a&&liste.every(f=>f.art===a)",a));m.keyboard.press('Escape');ok('… zu führt auf die Artseite',bis(m,zu+"&&seite==='art'"))
         m.goto('about:blank');m.goto(U+'#foto-gibtsnicht');ok('Unbekanntes Foto: Bilder und ein Hinweis',bis(m,"$('melde')?.textContent==='Dieses Foto ist hier nicht zu sehen.'") and m.evaluate(zu+"&&seite==='bilder'"));hinweis=m.inner_text('#melde')
         # Knöpfe auf Weiß und Schwarz
         for thema in ['dunkel','hell']:
@@ -54,8 +54,8 @@ with sync_playwright() as p:
         # Artseite: Menü und nächste Art
         for n_,b_,h,handy in [('pc',1440,900,False),('handy',360,740,True)]:
             cg,g=seite(b_,h,handy);g.goto(U);g.wait_for_selector('#wand .k img');l=g.evaluate("artFolge().map(a=>a.id)");g.evaluate("i=>zeigen(FOTOS.find(f=>f.art===i&&sichtbar(f)).id)",l[0]);bis(g,"!$('schau').hidden");g.click('#text b button');bis(g,"seite==='art'");s(g,n_+'-art')
-            ok(n_+': erste Art hat keine vorherige',g.locator('.artkurz [data-nb="-1"]').is_disabled() and not g.locator('.artnav [data-nb="-1"]').is_visible());weg=[l[0]]
-            while g.locator('.artkurz [data-nb="1"]').is_enabled(): g.click('.artkurz [data-nb="1"]');g.wait_for_timeout(250);weg.append(g.evaluate('Artseite.id'))
+            ok(n_+': erste Art hat keine vorherige',g.locator('.artnav [data-nb="-1"]').is_disabled() and not g.locator('.artnav [data-nb="-1"]').is_visible());weg=[l[0]]
+            while g.locator('.artnav [data-nb="1"]').is_enabled(): g.click('.artnav [data-nb="1"]');g.wait_for_timeout(250);weg.append(g.evaluate('Artseite.id'))
             ok(n_+f': weiter durch alle {len(l)} Arten',weg==l and g.evaluate("'#art-'+Artseite.id===location.hash"));g.click('.artnav [data-nb="-1"]');bis(g,f"Artseite.id==='{l[-2]}'");ok(n_+': unten zur vorherigen, Seite beginnt oben',g.evaluate(f"Artseite.id==='{l[-2]}'&&scrollY===0"))
             if not handy: g.keyboard.press('ArrowRight');ok('Pfeiltaste',bis(g,f"Artseite.id==='{l[-1]}'"));g.keyboard.press('ArrowLeft');bis(g,f"Artseite.id==='{l[-2]}'")
             g.evaluate('scrollTo(0,1e6)');s(g,n_+'-art-unten');g.evaluate('scrollTo(0,0)');ok(n_+': passt in die Breite, Namen stoßen nicht aneinander',g.evaluate("document.documentElement.scrollWidth<=innerWidth+1&&[...document.querySelectorAll('.artnb:not([hidden])')].every(b=>b.scrollWidth<=b.clientWidth+1)"))

@@ -40,20 +40,20 @@ function albumZurueck() { if (Album.von) return history.back(); if (Album.id) { 
 function albumStelle(s, neuGewaehlt) { const v = Album.von; if (!v || s === 'alben' && Album.id) return; if (s === 'alben' && v.seite !== 'alben') return; Album.von = s === 'alben' ? v.davor || null : null; if (v.seite === s && !neuGewaehlt) scrollTo(0, v.y); }
 
 function albenSeite() {
-  const A = $('albseite'), z = neu('button', 'albzurueck'), tk = (bild, name, tu) => { const b = neu('button', 'tk'); b.type = 'button'; b.innerHTML = bild; b.append(neu('span', '', name)); b.onclick = tu; return b; }, oben = neu('div', 'alboben'); z.type = 'button'; z.innerHTML = I.links; z.append(neu('span', '', 'Zurück')); z.onclick = albumZurueck; oben.append(z);
+  const A = $('albseite'), titel = (text, bild, name, tu) => { const d = neu('div', 'albzeile'); d.append(neu('h1', '', text)); if (!alsGast()) { const b = neu('button', 'tk'); b.type = 'button'; b.innerHTML = bild; b.setAttribute('aria-label', name); b.append(neu('span', '', name)); b.onclick = tu; d.append(b); } return d; };
   if (Album.id && !albumDa(albumVon(Album.id))) { Album.id = ''; Album.von = null; history.replaceState(null, '', '#alben'); } const a = albumVon(Album.id);
   if (!a) {
-    const l = albenDa(), g = neu('div', 'albgitter'); if (!l.length && alsGast()) return geh('bilder'); if (!alsGast()) oben.append(tk(I.plus, 'Neues Album', () => albumFenster()));
-    g.append(...l.map(x => albumKarte(x, '(max-width:700px) 92vw, 32vw'))); return A.replaceChildren(oben, neu('h1', '', 'Alben'), l.length ? g : neu('p', 'albleer', 'Noch keine Alben.'));
+    const l = albenDa(), g = neu('div', 'albgitter'); if (!l.length && alsGast()) return geh('bilder');
+    g.append(...l.map(x => albumKarte(x, '(max-width:700px) 92vw, 32vw'))); return A.replaceChildren(titel('Alben', I.plus, 'Neues Album', () => albumFenster()), l.length ? g : neu('p', 'albleer', 'Noch keine Alben.'));
   }
-  const fs = liste, kopf = neu('div', 'albkopf'), W = neu('div', 'albwand'), text = a.text.trim(), t = albumName(a), zeit = albumZeit(fs); if (!alsGast()) oben.append(tk(I.stift, 'Bearbeiten', () => albumFenster(a.id)));
+  const fs = liste, kopf = neu('div', 'albkopf'), W = neu('div', 'albwand'), text = a.text.trim(), t = albumName(a), zeit = albumZeit(fs);
   if (fs.length) { const f = albumBild(a, fs), b = neu('button', 'albtitelbild'); b.type = 'button'; b.setAttribute('aria-label', 'Titelbild öffnen'); b.append(albumBildchen(f, '100vw')); b.onclick = () => zeigen(f.id); kopf.append(b); }
-  kopf.append(neu('h1', '', t), neu('p', 'albwann', [!t.includes(zeit) && zeit, bilderText(fs.length), a.privat && !alsGast() && 'nur für dich'].filter(Boolean).join(', ')), ...(text ? [neu('p', 'albtext', text)] : [])); A.replaceChildren(oben, kopf, W); if (!fs.length) return;
+  kopf.append(titel(t, I.stift, 'Bearbeiten', () => albumFenster(a.id)), neu('p', 'albwann', [!t.includes(zeit) && zeit, bilderText(fs.length), a.privat && !alsGast() && 'nur für dich'].filter(Boolean).join(', ')), ...(text ? [neu('p', 'albtext', text)] : [])); A.replaceChildren(kopf, W); if (!fs.length) return;
   // Ganze Bilder in gleich hohen Reihen, der Reise nach geordnet
-  const B = W.clientWidth, r = rahmen(B), g = r.mob ? 10 : 16, orte = new Set(fs.map(f => f.ort)).size > 1, ut = 30, L = ganz(fs, B, { ...r, g, ut, C: Math.min(r.C, fs.length + (r.mob ? 0 : 1)) }); W.style.height = L.hoehe + 'px';
+  const B = W.clientWidth, r = rahmen(B), g = r.mob ? 10 : 20, ut = 30, L = ganz(fs, B, { ...r, g, ut, C: Math.min(r.C, fs.length + (r.mob ? 0 : 1)) }); W.style.height = L.hoehe + 'px';
   W.append(...L.out.map(({ f, x, y, w, h }) => {
     const k = neu('div', 'albk'), b = neu('button', 'bild'), u = neu('div', 'ut'), i = neu('img'), q = artFuer(f), name = q.ohne && f.ort ? f.ort : q.name; k.style.cssText = `left:${x}px;top:${y}px;width:${w}px`; k.dataset.id = f.id; b.type = 'button'; b.style.height = h - ut + 'px'; b.setAttribute('aria-label', [q.name, f.ort, aufnahme(f)].filter(Boolean).join(', ')); b.onclick = () => zeigen(f.id);
-    i.alt = ''; i.loading = 'lazy'; i.draggable = false; i.sizes = Math.ceil(w) + 'px'; i.srcset = bildSatz(f); b.append(i); u.append(neu('span', 'ut1', name)); if (orte && f.ort && f.ort !== name && w > 230) u.append(neu('span', 'ut2', f.ort)); k.append(b, u); return k;
+    i.alt = ''; i.loading = 'lazy'; i.draggable = false; i.sizes = Math.ceil(w) + 'px'; i.srcset = bildSatz(f); b.append(i); u.append(neu('span', 'ut1', name)); k.append(b, u); return k;
   }));
 }
 

@@ -49,7 +49,7 @@ with sync_playwright() as p:
     warten(g,"FOTOS.filter(f=>f.art==='nilgans').every(stilDa)");g.wait_for_timeout(1500);bild(g,'pc-tafel')
     soll('Käfer bis Schwan nimmt das ausgewachsene',g.evaluate("!zoomMoeglich(ART.nilgans).f.jung"),True)
     # ---------- Filter ----------
-    g.evaluate("klasse='';geh('bilder');wahl.kat.add('_jung');neuzeichnen()");soll('Filter Juvenil',g.evaluate('liste.map(f=>f.datei)'),['NILGANS_2']);soll('in der Kategorienliste',g.evaluate("katListe('').at(-1).textContent.includes('Juvenil')"),True);g.evaluate('leeren();neuzeichnen()');soll('ohne Filter alle',g.evaluate('liste.length===FOTOS.filter(sichtbar).length'),True)
+    g.evaluate("klasse='';geh('bilder');wahl.kat.add('_jung');neuzeichnen()");soll('Filter Juvenil',g.evaluate('liste.map(f=>f.datei)'),['NILGANS_2']);soll('in der Kategorienliste',g.evaluate("katListe('').at(-1).textContent.includes('Juvenil')"),True);g.evaluate('leeren();neuzeichnen()');soll('ohne Filter alle',g.evaluate('mitBuehne(liste).length===FOTOS.filter(sichtbar).length'),True)
     # ---------- Angaben ----------
     g.evaluate("zeigen("+N+"[0].id)");g.click('#aendern');g.wait_for_timeout(400);soll('noch nicht juvenil',[g.get_attribute('#fenster .jfeld .chip','aria-pressed'),g.inner_text('#fenster .artgr span')],['false','68 cm'])
     g.click('#fenster .jfeld .chip');soll('Größe wechselt',g.inner_text('#fenster .artgr span'),'Juvenil 17–68 cm');bild(g,'pc-angaben');g.click('#fenster .ja');g.wait_for_timeout(900)

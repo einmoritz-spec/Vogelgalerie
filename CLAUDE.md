@@ -44,6 +44,7 @@ python3 website/pruefen/gaeste.py      # Gästeansicht einstellen, Vorschau glei
 python3 website/pruefen/menue.py       # Menü oben rechts, Umschalter, Filter, flacher Kopf (nach seite.py)
 python3 website/pruefen/suche.py       # Suche im Menü, „Teilen“ und „Verwaltung“, Gäste nur Hell/Dunkel (nach buehne.py)
 python3 website/pruefen/logo.py        # Logo oben links, umstellen, Gäste (nach seite.py)
+python3 website/pruefen/design.py      # Gleiche Titel und Ränder, Startbild, Pfeil zurück, Umstellung alter Stände, Anmeldeseite (direkt nach seite.py)
 python3 website/pruefen/karte.py       # Karte der Fotoorte, Gäste nur grob (direkt nach seite.py, ändert Orte)
 python3 website/pruefen/standort.py    # Genauer Aufnahmeort nur für den Besitzer, genaue Karte, Nachtragen, Gäste nicht (direkt nach seite.py, ändert Orte)
 python3 website/pruefen/handy.py       # Handy: Leisten, Wegziehen, Zurück (nach seite.py)
@@ -73,6 +74,8 @@ Dauer 40 bis 90 Sekunden, Stand unter `/builds/workers/{tag}/builds` (`build_out
 
 ## Gestaltung
 Schlicht, professionell, dunkel als Vorgabe und umstellbar. Fotos stehen im Vordergrund, Bedienung ohne Erklärtexte. „Echte Größe“ und Plakate sehen aus wie alte Bestimmungstafeln (Old Standard, Papier, feiner Rahmen). Größen müssen fachlich stimmen, Quelle ist das Artenverzeichnis, nie geschätzt. Alles gilt für Vögel, Insekten, Pflanzen und den Rest gleichermaßen. Lange Listen haben Suche und zuklappbare Gruppen.
+
+Durchgängig (Moritz, 27.12.2026, Maße in `design.css`): jede Seite beginnt gleich (großes Bild, Titel, eine Zeile, Inhalt), ein Seitenrand `--rd`, nur fünf Schriftgrößen (`--titel`, `--ab`, `--name`, `--text`, `--klein`). Fotos kantig, Bedienung rund, Schalter (`.reihe`) und Suchfelder als weiche Mulde wie der Umschalter im Kopf. Text unter die Fotos, nicht darauf: nur der Name, bei Landschaften der Ort. Auf Unterseiten steht links im Kopf statt des Logos der Pfeil zurück (`unterseite()` in `seite.js`), keine weiteren Zurück-Knöpfe. Neues nimmt diese Maße, statt eigene mitzubringen.
 
 Am Handy (bis 900 px, `handy.css`, `handy.js`): Kopf eine Zeile mit Umschalter, unten keine Leiste, Felder als Blatt von unten. Was am unteren Rand steht, rechnet `--leiste` mit ein.
 

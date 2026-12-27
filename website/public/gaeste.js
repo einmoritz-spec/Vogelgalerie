@@ -54,8 +54,8 @@ function gastAendern(f, ruhig = true) { f(S.gast); Speicher.merken(); neuzeichne
 
 // ---------- Rahmen der Seite ----------
 function gastRahmen() {
-  const K = document.body.classList, g = gastWahl(), name = g.name.trim() || NAME; K.toggle('mein', !alsGast()); K.toggle('gast', !besitzer()); K.toggle('gastsicht', Gast.an); document.querySelector('[data-geh=tafel]').hidden = !tafelDa();
-  if ($('heim').textContent !== name) $('heim').textContent = name; document.title = name; logoRahmen();
+  const K = document.body.classList, g = gastWahl(), name = g.name.trim() || NAME, heim = unterseite(seite) ? 'Zurück' : name; K.toggle('unterseite', unterseite(seite)); K.toggle('mein', !alsGast()); K.toggle('gast', !besitzer()); K.toggle('gastsicht', Gast.an); document.querySelector('[data-geh=tafel]').hidden = !tafelDa();
+  if ($('heim').textContent !== heim) $('heim').textContent = heim; document.title = name; logoRahmen();
   let l = $('gastleiste'); if (!Gast.an) l?.remove(); else {
     if (!l) { l = neu('div'); l.id = 'gastleiste'; document.body.append(l); } const k = (name, tu, art = '') => { const b = neu('button', 'tk ' + art, name); b.type = 'button'; b.onclick = tu; return b; };
     l.replaceChildren(neu('span', '', 'Das sehen Gäste'), k('Einstellen', gastFeld, offen === 'gast' ? 'an' : ''), ...(seite === 'bilder' ? [k('Anordnen', () => umschalten(true))] : []), k('Beenden', gastEnde, 'ja'));
@@ -65,7 +65,7 @@ function gastRahmen() {
 // Startseite: nur die ersten Bilder, der Rest auf Knopfdruck
 function gastGrenze(l) { Gast.alle = l.length; const n = alsGast() && startseite() && !Gast.mehr ? S.gast.zahl : 0; return n > 0 && n < l.length ? l.slice(0, n) : l; }
 function gastKnopf() { const b = $('gastmehr'), n = Gast.alle; b.hidden = !(alsGast() && startseite() && S.gast.mehr && liste.length < n); b.textContent = `Alle ${n} Bilder`; b.onclick = () => { Gast.mehr = true; neuzeichnen(true); }; }
-function gastTitel(T) { const g = gastWahl(), h = g.titel.trim(), t = g.text.trim(); if (!startseite() || !h && !t) return false; T.hidden = false; T.replaceChildren(...(h ? [neu('h1', '', h)] : []), ...(t ? [neu('p', '', t)] : [])); return true; }
+function gastTitel(T) { const g = gastWahl(), h = g.titel.trim(), t = g.text.trim(); if (!startseite() || !h && !t || buehneDa() && buehneFotos().length) return false; /* mit Bühne steht beides unter dem Bild */ T.hidden = false; T.replaceChildren(...(h ? [neu('h1', '', h)] : []), ...(t ? [neu('p', '', t)] : [])); return true; }
 
 // ---------- Einstellen ----------
 function gastBilder() {

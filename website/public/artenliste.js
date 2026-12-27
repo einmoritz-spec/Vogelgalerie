@@ -27,6 +27,7 @@ function artenMalen() {
 }
 function artenListe() {
   const A = $('artenliste'); if (!A.firstChild) { const k = neu('div', 'alkopf'), s = neu('input'), w = neu('div', 'alnach'), L = neu('div'); s.id = 'alsuche'; s.type = 'search'; s.placeholder = 'Art oder Gruppe suchen'; s.setAttribute('aria-label', s.placeholder); s.oninput = () => { Artenliste.such = s.value; artenMalen(); }; L.id = 'alliste'; k.append(neu('h1'), s, w); A.append(k, L); }
+  A.firstChild.after($('reiche')); // die Bereiche gehören hier unter Titel und Suche
   const s = $('alsuche'); if (s.value !== Artenliste.such) s.value = Artenliste.such;
   A.querySelector('.alnach').replaceChildren(wahlreihe([['name', 'Name'], ['zeit', 'Erste Aufnahme'], ['anzahl', 'Anzahl']], Artenliste.nach, k => { Artenliste.nach = k; artenListe(); })); artenMalen();
 }

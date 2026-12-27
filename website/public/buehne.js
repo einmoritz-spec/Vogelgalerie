@@ -13,28 +13,38 @@ function buehneFotos() {
 }
 // Was oben steht, kann unten wegbleiben. Leer wird die Wand dadurch nie.
 function ohneBuehne(l) { if (!buehneDa() || S.buehne.doppelt) return l; const oben = new Set(buehneFotos().map(f => f.id)), r = l.filter(f => !oben.has(f.id)); return r.length ? r : l; }
-const buehnePunkt = f => S.buehne.punkt[f.id] || (f.bx ? [klemm(f.bx[0] / f.w, 0, 1), klemm(f.bx[1] / f.h, 0, 1)] : [.5, .5]);
-const buehneLage = (i, f) => { const [x, y] = buehnePunkt(f); i.style.objectPosition = `${x * 100}% ${y * 100}%`; };
+// Ohne eigenen Ausschnitt sitzt das Tier in der Mitte. Ist es höher als die Bühne, bleibt der Kopf im Bild
+function buehnePunkt(f, k) {
+  if (S.buehne.punkt[f.id]) return S.buehne.punkt[f.id]; if (!f.bx) return [.5, quer(f) ? .4 : .3]; const [cx, cy, bw, bh] = f.bx, s = Math.max(k.clientWidth / f.w, k.clientHeight / f.h) || 1, v = k.clientHeight / s, b = k.clientWidth / s;
+  const oben = bh * 1.12 > v ? cy - bh / 2 - v * .06 : cy - v / 2; return [f.w - b > 1 ? klemm((cx - b / 2) / (f.w - b), 0, 1) : .5, f.h - v > 1 ? klemm(oben / (f.h - v), 0, 1) : .5];
+}
+const buehneLage = (i, f) => { const [x, y] = buehnePunkt(f, i.parentNode); i.style.objectPosition = `${x * 100}% ${y * 100}%`; };
 
+// Die Großansicht blättert durch beides: erst die Bühne, dann was darunter steht
+const mitBuehne = l => buehneDa() ? [...buehneFotos().filter(f => !l.includes(f)), ...l] : l;
+// Titel und Zeile unter dem Bild. Ohne eigenen Text der Name und was es zu sehen gibt
+function buehneText() {
+  const b = S.buehne, g = gastWahl(), n = FOTOS.filter(sichtbar), arten = new Set(n.map(f => f.art).filter(a => !ART[a].ohne)).size;
+  return [b.titel.trim() || g.titel.trim() || g.name.trim() || NAME, b.text.trim() || g.text.trim() || bilderText(n.length) + (arten ? `, ${arten} ${arten === 1 ? 'Art' : 'Arten'}` : '')];
+}
 function buehne() {
   const B = $('buehne'), b = S.buehne, fs = buehneDa() ? buehneFotos() : []; B.hidden = !fs.length; if (B.hidden) { B.replaceChildren(); Buehne.schl = ''; return; }
   B.className = `b-${b.art} h-${b.hoehe}` + (b.rand ? ' rand' : '') + (buehneStellen() ? ' stellt' : ''); B.style.setProperty('--ecken', S.ecken + 'px'); B.style.setProperty('--luft', Math.round(Math.min(S.abstand, 24) * (innerWidth <= 700 ? .6 : 1)) + 'px');
-  const schl = JSON.stringify([b.art, b.titel, b.text, b.namen, fs.map(f => [f.id, f.k, f.art, ART[f.art].name, ART[f.art].lat])]);
+  const schl = JSON.stringify([b.art, buehneText(), b.namen, fs.map(f => [f.id, f.k, f.art, ART[f.art].name, ART[f.art].lat])]);
   if (schl !== Buehne.schl) {
-    Buehne.schl = schl; Buehne.i = Math.max(0, fs.findIndex(f => f.id === Buehne.dran)); const band = neu('div', 'bband'), n = fs.length, titel = [b.titel && neu('h1', '', b.titel), b.text && neu('p', '', b.text)].filter(Boolean);
+    Buehne.schl = schl; Buehne.i = Math.max(0, fs.findIndex(f => f.id === Buehne.dran)); const band = neu('div', 'bband'), n = fs.length, [h, p] = buehneText(), unten = neu('div', 'bunter'), text = neu('div'); text.append(neu('h1', '', h), neu('p', b.text.trim() || gastWahl().text.trim() ? '' : 'bzahl', p)); unten.append(text); if (b.namen && b.art !== 'raster') unten.append(neu('div', 'bname'));
     band.append(...fs.map(f => {
       const k = neu('button', 'bk'), i = neu('img'), name = ART[f.art].name; k.type = 'button'; k.setAttribute('aria-label', name); i.alt = ''; i.draggable = false; k._f = f; k._i = i; k.append(i);
       if (b.art === 'raster' && b.namen) { const d = neu('span', 'drauf fest'), u = neu('span', 'ut'), l = neu('span', 'ut1'); l.append(neu('b', '', name)); u.append(l); d.append(u); k.append(d); }
-      k.onclick = () => { if (buehneStellen()) return; if (bearbeiten) return buehneAuf(); const da = liste.some(x => x.id === f.id); zeigen(f.id, da ? null : fs); }; k.addEventListener('pointerdown', e => buehneZiehen(e, k)); return k;
+      k.onclick = () => { if (buehneStellen()) return; if (bearbeiten) return buehneAuf(); zeigen(f.id); }; k.addEventListener('pointerdown', e => buehneZiehen(e, k)); return k;
     }));
     const teile = [band];
-    if (b.art === 'raster') { const gross = n % 2 && n > 1; band.classList.toggle('gross', !!gross); band.style.setProperty('--sp', gross ? 2 + (n - 1) / 2 : n < 4 ? n : n / 2); band.style.setProperty('--zl', n < 3 ? n : gross ? 2 + (n - 1) / 2 : n / 2); band.classList.toggle('eine', n < 3); if (titel.length) { const t = neu('div', 'bunter'); t.append(...titel); teile.push(t); } }
-    else { const t = neu('div', 'btext'), l = neu('div'); l.append(...titel); if (titel.length) t.append(l); if (b.namen) t.append(neu('div', 'bname')); if (t.firstChild) teile.push(t); }
+    if (b.art === 'raster') { const gross = n % 2 && n > 1; band.classList.toggle('gross', !!gross); band.style.setProperty('--sp', gross ? 2 + (n - 1) / 2 : n < 4 ? n : n / 2); band.style.setProperty('--zl', n < 3 ? n : gross ? 2 + (n - 1) / 2 : n / 2); band.classList.toggle('eine', n < 3); }
     if (b.art === 'galerie' && n > 1) {
       for (const [d, bild, name] of [[-1, '<path d="M15 4l-8 8 8 8"/>', 'Vorheriges Bild'], [1, '<path d="M9 4l8 8-8 8"/>', 'Nächstes Bild']]) { const p = neu('button', 'bpf ' + (d < 0 ? 'li' : 're')); p.type = 'button'; p.innerHTML = `<svg viewBox="0 0 24 24">${bild}</svg>`; p.setAttribute('aria-label', name); p.onclick = () => { Buehne.ruhe = true; buehneZu(Buehne.i + d); }; teile.push(p); }
       const p = neu('div', 'bpunkte'); p.append(...fs.map(() => neu('i'))); teile.push(p); band.addEventListener('scroll', () => { const i = Math.round(band.scrollLeft / band.clientWidth); if (i !== Buehne.i && fs[i]) { Buehne.i = i; buehneName(); } }, { passive: true });
     }
-    B.replaceChildren(...teile); buehneName();
+    B.replaceChildren(...teile, unten); buehneName();
   }
   for (const k of B.querySelectorAll('.bk')) { // erst messen, dann laden: so holt der Browser gleich die passende Größe
     const f = k._f = FOTO[k._f.id], z = Math.ceil(Math.max(k.clientWidth, k.clientHeight * f.w / f.h)) + 'px'; buehneLage(k._i, f); if (k._i.sizes !== z) k._i.sizes = z; const satz = bildSatz(f); if (k._satz !== satz) { k._i.loading = b.art === 'galerie' && k !== k.parentNode.firstChild ? 'lazy' : 'eager'; k._i.srcset = k._satz = satz; } k.classList.toggle('dran', buehneStellen() && b.art === 'raster' && f.id === Buehne.dran);
@@ -64,7 +74,7 @@ function buehneAuf() {
 }
 // Bei offenem Feld lässt sich jedes Bild auf der Bühne mit Maus oder Finger zurechtrücken
 function buehneZiehen(e, k) {
-  Buehne.ruhe = true; if (!buehneStellen() || e.button || !e.isPrimary) return; e.preventDefault(); const f = k._f, i = k._i, s = Math.max(k.clientWidth / f.w, k.clientHeight / f.h), ux = f.w * s - k.clientWidth, uy = f.h * s - k.clientHeight, [x, y] = buehnePunkt(f); let neuP = null;
+  Buehne.ruhe = true; if (!buehneStellen() || e.button || !e.isPrimary) return; e.preventDefault(); const f = k._f, i = k._i, s = Math.max(k.clientWidth / f.w, k.clientHeight / f.h), ux = f.w * s - k.clientWidth, uy = f.h * s - k.clientHeight, [x, y] = buehnePunkt(f, k); let neuP = null;
   if (Buehne.dran !== f.id) { Buehne.dran = f.id; buehne(); inhalt(); } k.setPointerCapture(e.pointerId);
   const zug = v => { if (v.pointerId !== e.pointerId) return; neuP = [ux > 1 ? klemm(x - (v.clientX - e.clientX) / ux, 0, 1) : x, uy > 1 ? klemm(y - (v.clientY - e.clientY) / uy, 0, 1) : y].map(z => Math.round(z * 1000) / 1000); S.buehne.punkt[f.id] = neuP; buehneLage(i, f); };
   const ende = v => { if (v.pointerId !== e.pointerId) return; k.removeEventListener('pointermove', zug); k.removeEventListener('pointerup', ende); k.removeEventListener('pointercancel', ende); if (neuP) Speicher.merken(); };
@@ -86,7 +96,7 @@ function buehneWahl() {
 PFELD.buehne = () => {
   const b = S.buehne; if (Buehne.wahl) return buehneWahl(); const teile = [schalter('Bühne', b.an, () => buehneAendern(b => { b.an = !b.an; }))], tk = (bild, name, tu, aus) => { const k = neu('button', 'tk'); k.type = 'button'; k.innerHTML = bild; k.append(neu('span', '', name)); k.disabled = !!aus; k.onclick = tu; return k; };
   const fuss = () => { const u = neu('div', 'wfuss'), j = neu('button', 'ja', 'Fertig'); j.onclick = () => schliess(); u.append(neu('span'), j); return u; };
-  if (!b.an || !FOTOS.length) return [...teile, fuss()]; const fs = buehneFotos(), text = (name, k, max) => { const [l, i] = zeileFeld(name, 'text', b[k]); i.maxLength = max; i.oninput = () => { b[k] = i.value; Speicher.merken(); buehne(); }; return l; };
+  if (!b.an || !FOTOS.length) return [...teile, fuss()]; const fs = buehneFotos(), text = (name, k, max) => { const [l, i] = zeileFeld(name, 'text', b[k]); i.maxLength = max; i.placeholder = b[k] ? '' : buehneText()[k === 'titel' ? 0 : 1]; i.oninput = () => { b[k] = i.value; Speicher.merken(); buehne(); }; return l; };
   teile.push(wahlreihe([['bild', 'Ein Bild', '<svg viewBox="0 0 24 24" class="i24"><path d="M3 5h18v14H3z"/></svg>'], ['raster', 'Raster', I.mosaik], ['galerie', 'Galerie', '<svg viewBox="0 0 24 24" class="i24"><path d="M6 5h12v11H6zM2.500 7.500v6M21.500 7.500v6"/><path d="M9 20h.01M12 20h.01M15 20h.01"/></svg>']], b.art, k => buehneAendern(b => { b.art = k; Buehne.i = 0; }), 'bilder'));
   teile.push(neu('h3', '', 'Bilder'), wahlreihe([['auto', 'Automatisch'], ['eigen', 'Selbst wählen']], b.auto ? 'auto' : 'eigen', k => { if (k === 'eigen') { Buehne.wahl = b.auto && !buehneGewaehlt().length; } buehneAendern(b => { if (k === 'auto') b.auto = true; else if (buehneGewaehlt().length) b.auto = false; else buehneEigen(b); }); $('feld').scrollTop = 0; }));
   const st = streifen('', fs.map(f => ({ bild: bildK(f), name: ART[f.art].name, an: f.id === Buehne.dran, tu: () => { Buehne.dran = Buehne.dran === f.id ? null : f.id; buehneZu(fs.indexOf(f)); buehne(); inhalt(); } }))); teile.push(st);

@@ -6,7 +6,7 @@ import { besuch } from './besuch.js';
 import { auswahlPruefen, auswahlLesen, auswahlFotos, auswahlStand, gastDarf, gastStand, gastAlben, orteGrob } from './auswahl.js';
 // Private Vogel-Website. Ohne Anmeldung gibt es nur die Anmeldeseite, sonst nichts.
 const TAG = 86400, GUELTIG = 400 * TAG, GRENZE_GB = 9; // Vorgabe für die Upload-Grenze; kostenlos sind 10 GB im ganzen Konto, der Besitzer kann sie selbst verstellen
-const OFFEN = new Set(['/anmelden.css', '/anmelden.js', '/mona.woff2', '/old-standard-tt-latin-400-normal.woff2', '/symbol-192.png', '/symbol-512.png', '/app.webmanifest', '/logo/stich-symbol.png', ...['lino', 'farbe'].flatMap(l => [`/logo/${l}-192.png`, `/logo/${l}-512.png`, `/logo/${l}.webmanifest`]), '/robots.txt']);
+const OFFEN = new Set(['/anmelden.css', '/anmelden.js', '/mona.woff2', '/old-standard-tt-latin-400-normal.woff2', '/symbol-192.png', '/symbol-512.png', '/app.webmanifest', '/logo/stich-symbol.png', '/logo/stich-dunkel.webp', ...['lino', 'farbe'].flatMap(l => [`/logo/${l}-192.png`, `/logo/${l}-512.png`, `/logo/${l}.webmanifest`]), '/robots.txt']);
 const enc = new TextEncoder();
 class Halt extends Error { constructor(status, text) { super(text); this.status = status; } }
 const json = (d, status = 200, h = {}) => new Response(typeof d === 'string' ? d : JSON.stringify(d), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...h } });

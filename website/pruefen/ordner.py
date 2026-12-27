@@ -15,7 +15,7 @@ with sync_playwright() as p:
     namen="[...document.querySelectorAll('#wand .k:not(.weg) .ut b, #wand .k:not(.weg) .ut i')].filter(e=>e.offsetParent).length";zeig="[...document.querySelectorAll('#wand .k:not(.weg)')].length"
     c,g=seite(1440,900)
     # Drei Fotos einer Art und eines einer anderen am selben Tag, eins der Art an einem anderen Tag
-    g.evaluate("""(async()=>{S.thema='dunkel';S.ut={...GRUND.ut};S.gruppe='';S.layout='mosaik';Speicher.senden();const A=ARTEN[0].id,B=ARTEN[1].id,l=FOTOS.slice(0,5);for(const [i,f] of l.entries()) await fotoSichern({...f,art:i===3?B:A,ort:i===4?'Erfurt':'Teich am Wald',jahr:2025,monat:5,tag:i===4?2:31});for(const f of FOTOS.slice(5)) await fotoSichern({...f,ort:'Texel',jahr:2024,monat:8,tag:3});})()""");g.wait_for_timeout(1200);g.reload();g.wait_for_timeout(1500)
+    g.evaluate("""(async()=>{S.thema='dunkel';S.ut={...GRUND.ut};S.buehne={...kopie(GRUND.buehne),an:false};S.gruppe='';S.layout='mosaik';Speicher.senden();const A=ARTEN[0].id,B=ARTEN[1].id,l=FOTOS.slice(0,5);for(const [i,f] of l.entries()) await fotoSichern({...f,art:i===3?B:A,ort:i===4?'Erfurt':'Teich am Wald',jahr:2025,monat:5,tag:i===4?2:31});for(const f of FOTOS.slice(5)) await fotoSichern({...f,ort:'Texel',jahr:2024,monat:8,tag:3});})()""");g.wait_for_timeout(1200);g.reload();g.wait_for_timeout(1500)
     a,a2=g.evaluate("[FOTOS.find(f=>f.ort==='Teich am Wald').art,ART[FOTOS.find(f=>f.ort==='Teich am Wald').art].name]")
     ok('Gemischt: Name an jedem Bild, keine Überschrift',g.evaluate(f"{namen}>=FOTOS.length&&$('titel').hidden"));s(g,'pc-gemischt')
     alle=g.evaluate(zeig)

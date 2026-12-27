@@ -15,7 +15,7 @@ with sync_playwright() as p:
       kopf:$('heim').textContent,titel:$('titel').hidden?'':$('titel').innerText,werkz:[...$('werkz').children].map(x=>x.id).join(),menue:menueTeile().map(t=>[...t.children].map(x=>x.id||x.innerText)).join()+filterZeigen(),suche:Suche.da().join(),nav:[...document.querySelectorAll('nav button')].filter(x=>x.offsetWidth).map(x=>x.dataset.geh).join(),reiche:$('reiche').hidden?'':$('reiche').innerText,mehr:$('gastmehr').hidden?'':$('gastmehr').textContent,buehne:[...document.querySelectorAll('#buehne .bk')].map(k=>k._f.id).join(),thema:document.documentElement.dataset.thema}))()"""
     def gleich(n,o,g):
         a,c=o.evaluate(BILD),g.evaluate(BILD); d=[k for k in a if a[k]!=c[k]]; ok(n+': Gast sieht genau die Vorschau'+(f' (anders: {[(k,a[k][:90],c[k][:90]) for k in d]})' if d else ''),not d)
-    c,g=seite(1440,900);g.evaluate("S.gast=kopie(GRUND.gast);S.buehne=kopie(GRUND.buehne);S.thema='dunkel';S.weg=[];Speicher.merken();neuzeichnen(true)");ruhe(g);meins=g.evaluate("JSON.stringify([S.reihe,S.layout,S.weg,S.thema,S.buehne])")
+    c,g=seite(1440,900);g.evaluate("S.gast=kopie(GRUND.gast);S.buehne={...kopie(GRUND.buehne),an:false};S.thema='dunkel';S.weg=[];Speicher.merken();neuzeichnen(true)");ruhe(g);meins=g.evaluate("JSON.stringify([S.reihe,S.layout,S.weg,S.thema,S.buehne])")
     code=g.evaluate("api('zugang').then(z=>z.code)")
     def gast(b_=1440,h=900,handy=False,link=None):
         c,q=seite(b_,h,handy,None)
@@ -48,7 +48,7 @@ with sync_playwright() as p:
     # Neue Bilder erst nach Freigabe: ein dem Stand unbekanntes Foto bleibt verborgen
     g.evaluate("gastAendern(g=>{g.neue=false})");ruhe(g);neu=g.evaluate("FOTOS[3].id");g.evaluate("i=>{const s=kopie(Echt);s.gast.sicht.reihe=s.gast.sicht.reihe.filter(x=>x!==i);return fetch('/api/stand?nr='+Speicher.nr,{method:'PUT',body:JSON.stringify(s)})}",neu);q.reload();q.wait_for_timeout(1500);ok('Neues Bild wartet auf Freigabe',q.evaluate("i=>!FOTO[i]&&FOTOS.length>0",neu));g.reload();g.wait_for_timeout(1300);ok('Beim Einstellen abgewählt',g.evaluate("i=>{gastAuf();return S.weg.includes(i)&&!FOTO[i]}",neu))
     # Link mit eigener Auswahl: das ausdrücklich Gewählte ist dabei, ohne Grenze
-    g.evaluate('gastEnde()');l=g.evaluate("i=>jpost('links',{name:'t',tage:1,auswahl:{f:[i,...FOTOS.filter(f=>f.id!==i).slice(0,6).map(f=>f.id)]}})",weg);cl,r=gast(link=U+'#link='+l['geheim']);ok('Link für einzelne Bilder zeigt sie alle',r.evaluate("i=>!!FOTO[i]&&liste.length===7&&$('titel').innerText.includes('Willkommen')",weg));g.evaluate("n=>api('links/'+n,{method:'DELETE'})",l['nr']);cl.close()
+    g.evaluate('gastEnde()');l=g.evaluate("i=>jpost('links',{name:'t',tage:1,auswahl:{f:[i,...FOTOS.filter(f=>f.id!==i).slice(0,6).map(f=>f.id)]}})",weg);cl,r=gast(link=U+'#link='+l['geheim']);ok('Link für einzelne Bilder zeigt sie alle',r.evaluate("i=>!!FOTO[i]&&FOTOS.length===7&&liste.length===6&&$('buehne').innerText.includes('Hallo')",weg));g.evaluate("n=>api('links/'+n,{method:'DELETE'})",l['nr']);cl.close()
     # Handy
     g.evaluate("gastAuf();S.buehne.an=false;gastAendern(g=>{g.neue=true;g.zahl=8})");ruhe(g);breit='document.documentElement.scrollWidth<=innerWidth+1'
     for w,h in [(360,740),(390,844)]:

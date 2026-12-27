@@ -1,0 +1,75 @@
+/* Einheitliches Design, wird zuletzt geladen. Hier stehen die Maße, die überall gelten:
+   ein Seitenrand, fünf Schriftgrößen (Titel, Abschnitt, Name in Old Standard, Text und klein in Mona), Fotos kantig, Bedienung rund.
+   Schalter und Suchfelder haben die Form des Umschalters im Kopf (Mulde, Farben in wechsel.css). Text steht unter den Fotos, nicht darauf */
+:root{--rd:16px;--titel:40px;--ab:26px;--name:20px;--text:15px;--klein:13px;--kopf:56px;--linie:#8883;--rund:22px;--karte:18px;--mulde:inset 3px 3px 7px var(--wd),inset -2px -2px 4px var(--wl);--weich:2px 2px 5px var(--wd),inset 1px 1px 1px var(--wl)}
+@media(min-width:700px){:root{--rd:24px}}
+@media(min-width:901px){:root{--rd:40px;--titel:68px;--ab:30px;--name:22px;--kopf:72px}}
+@media(max-width:900px) and (max-height:480px){:root{--kopf:44px}}
+body{font-size:var(--text)}
+/* iPhones vergrößern die Seite, sobald ein Feld kleinere Schrift hat */
+@media(max-width:900px){input,select,textarea{font-size:16px!important}}
+
+/* Kopf: überall gleich, links das Logo oder auf Unterseiten der Pfeil zurück */
+#kopf{padding:0 var(--rd)}.i24{width:22px;height:22px}
+.unterseite #heim{width:44px;padding:0}.unterseite #heim::after{width:11px;height:11px;margin-left:4px;background:none!important;border:solid;border-width:0 0 1.6px 1.6px;rotate:45deg}
+#wechsel button,#rmulde button{font-size:var(--klein)}
+@media(max-width:360px){#wechsel button{padding:0 9px}}
+#reiche{padding:0 var(--rd) 12px}
+@media(max-width:900px){#reiche{height:auto;min-height:52px;padding:6px 0 8px var(--rd)}#rmulde{flex:0 1 auto;border-radius:19px}}
+@media(min-width:901px){#wechsel::before{inset:3px -3px;border-radius:19px}#wechsel i{top:6px;height:32px;border-radius:16px}#rmulde{height:38px;border-radius:19px}#rmulde i{height:32px;border-radius:16px}#rmulde button{height:38px;padding:0 16px}}
+
+/* Titel, Abschnitte, Namen */
+:is(#titel,.arttitel,#albseite,.alkopf,.bunter) h1{font:var(--titel)/1.04 var(--buch);letter-spacing:-.012em;hyphens:auto;overflow-wrap:break-word;font-variant-numeric:lining-nums;white-space:normal}
+#titel p,.arttitel p,.bunter p{font:italic var(--name)/1.3 var(--buch);color:var(--leise)}
+.albwann,.bunter .bzahl,#titel p.wo{font:500 var(--text)/1.4 Mona,system-ui,sans-serif;color:var(--leise)}
+#titel{padding:16px var(--rd) 20px;display:block}#titel p,.arttitel p,.albwann,.bunter p{padding-top:8px}
+.alballe,.nbkopf h2,.gk,#alliste h2 span,#text b,#karte>header h1,.ko-kopf h2,:is(#fenster,#hoch>header,#loesch,#albfenster,.mkopf) h2,.kname{font:var(--ab)/1.15 var(--buch)}
+.albname,.albgitter .albname,.albband .albname,.artnb b,.altext b,.nbname{font:var(--name)/1.2 var(--buch)}.altext i,#text i,.gk i{font:italic 17px/1.3 var(--buch)}
+.ut,.ut i,.albkarte small,.altext span,.nbkopf span,#alliste h2 small,.artnb small,#feld h3,.fe>span,.chip,.konto,.quelle,.speicher{font-size:var(--klein)}
+.ut b{font-weight:500}.ut i{line-height:inherit}
+
+/* Seitenränder */
+#artseite,#albseite,#artenliste{padding:0 var(--rd)}#leer{padding:12vh var(--rd);font:var(--ab)/1.4 var(--buch)}
+.nbkopf{padding:0 calc(var(--rd) - 10px) 8px var(--rd)}.nbreihe,.albband{padding-inline:var(--rd);scroll-padding:0 var(--rd)}.alballe{margin-left:var(--rd)}#gastraus{margin-inline:var(--rd)}
+@media(min-width:901px){.blatt{margin:0 var(--rd)}}
+
+/* Startseite: großes Bild, darunter Titel und Zeile */
+#buehne{--h:64vh;margin-bottom:0}.bunter,.rand .bunter{display:flex;align-items:flex-start;justify-content:space-between;gap:8px 32px;padding:36px var(--rd) 32px}.rand .bunter{padding-inline:0}
+#buehne.rand{margin:0 var(--rd)}.bname{padding-top:10px;font-size:var(--text);color:var(--tinte)}.bname i{font:italic 17px/1.3 var(--buch);color:var(--leise)}
+@media(max-width:900px){.bunter,.rand .bunter{padding-block:24px;flex-direction:column}.bname{margin:0;padding:0;max-width:none;text-align:left}}
+@media(max-width:700px){#buehne{--h:68vw}#buehne.h-flach{--h:48vw}#buehne.h-hoch{--h:120vw}}
+
+/* Seite je Art */
+.artkopf{display:block;padding:0 0 32px}.artgross{display:block;position:relative;overflow:hidden;background:var(--platz)}.artgross img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.arttitel dl{display:block;padding-top:24px}.arttitel dl>div{display:grid;grid-template-columns:112px 1fr;align-items:baseline;border-top:1px solid var(--linie);padding:12px 0}.arttitel dl>div:last-child{border-bottom:1px solid var(--linie)}.arttitel dt{font-size:var(--klein);color:var(--leise)}.arttitel dd{font-variant-numeric:lining-nums}
+.artort{margin-right:14px}.artort small{font-size:var(--klein);margin-left:5px}.artmonate{justify-content:space-between;max-width:300px;margin:0;gap:0;padding:0}.artmonate i{width:auto;height:auto;border-radius:0;font:500 var(--klein)/1.4 Mona,system-ui,sans-serif;opacity:.5}.artmonate .an{background:none;color:var(--tinte);font-weight:750;opacity:1}
+.artnav{margin-top:40px;padding:20px 0 16px}.artnb{display:block;min-height:0}.artnb small{padding-bottom:4px}
+@media(max-width:900px){.artgross{width:calc(100% + 2*var(--rd));margin:0 calc(-1*var(--rd)) 24px;aspect-ratio:max(var(--v),.8);max-height:72vh}}
+@media(min-width:901px){.artkopf{--bh:calc(100vh - var(--kopf) - 96px);display:grid;grid-template-columns:minmax(300px,1fr) minmax(0,min(62vw,var(--bh)*var(--v,1.5)));gap:56px;align-items:end;padding:0 0 48px}.artgross{order:2;aspect-ratio:var(--v);margin-right:calc(-1*var(--rd))}#artseite .arttitel h1{font-size:60px}.arttitel dl{padding-top:36px}.arttitel dl>div{padding:14px 0}}
+
+/* Alben */
+#albseite>.albzeile{padding:16px 0 28px}.albzeile{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}.albzeile .tk{flex:none;margin-right:-13px}.albzeile .tk svg{width:20px;height:20px}.albtitelbild{width:calc(100% + 2*var(--rd));margin:0 calc(-1*var(--rd)) 36px;height:64vh}.albgitter{gap:32px 20px}.albtext{font:var(--name)/1.5 var(--buch)}
+@media(max-width:900px){.albtitelbild{height:68vw;margin-bottom:24px}.albzeile .tk span{display:none}.albzeile .tk{height:44px;padding:0 11px;margin-right:-11px}}
+
+/* Artenliste */
+.alkopf{padding:16px 0 16px}#alliste h2{border-color:var(--linie)}#artenliste #reiche{position:static;padding:0 0 20px;margin-right:calc(-1*var(--rd));background:none}
+@media(min-width:901px){.alkopf{align-items:center}#artenliste #reiche{margin-right:0}}
+
+/* Schalter, Suchfelder, Knöpfe */
+.reihe{background:var(--wm);border-radius:var(--rund);padding:3px;box-shadow:var(--mulde)}.reihe button{border-radius:19px;font-size:var(--klein)}.reihe .an{background:var(--wk);box-shadow:var(--weich)}:is(.reihe.bilder,.logos,.aufarten){border-radius:var(--karte)}:is(.reihe.bilder,.logos,.aufarten) button{border-radius:15px}
+:is(#suchfeld,#alsuche,#bsuche,#gsuche,#asuche,#katsuche,.lwerk input,.albwerk input,.awahl .suche input){height:44px;border:0!important;border-radius:var(--rund);padding:0 18px;background:var(--wm);box-shadow:var(--mulde)}:is(#suchfeld,#alsuche,#bsuche,#gsuche,#asuche,#katsuche,.lwerk input,.albwerk input,.awahl .suche input):focus{outline:1.5px solid var(--leise);outline-offset:0}
+:is(#fenster,#loesch,#albfenster,#mess,#hoch){--wm:#171716;--wk:#262624}[data-thema=schwarz] :is(#fenster,#loesch,#albfenster,#mess,#hoch){--wm:#0a0a0a;--wk:#1c1c1b}[data-thema=hell] :is(#fenster,#loesch,#albfenster,#mess,#hoch){--wm:#efedea;--wk:#fff;--wd:#2a241c33;--wl:#fff}
+.tk,.sym,.knopf,.wfuss .ja,#fertig button,#gastmehr{border-radius:var(--rund)}.gr,.op,.kzeile,.pfeil,.mzurueck,.lz,.groessen button{border-radius:10px}.tun .tk,.nurbild{border-radius:14px}
+:is(.fe,.artfeld) input,.fe select,.fe textarea{border-radius:14px}.artliste,#melde,#lauf{border-radius:var(--karte)}
+#fenster{border-radius:var(--karte)}@media(max-width:900px){#fenster,#fenster.kat:not(.eine){border-radius:var(--karte) var(--karte) 0 0}#fenster.kat.eine{border-radius:0}}
+@media(min-width:901px){#feld,#dock{border-radius:var(--karte)}#gastleiste,#ksetz{border-radius:30px}}@media(max-width:900px){#gastleiste,#ksetz{border-radius:30px}}
+/* Fotos kantig */
+.mini,.hk img,.kf,.korb .kf img,.ko-bilder button,.ko-pin img{border-radius:0}
+
+/* Großansicht */
+#text{left:var(--rd);right:var(--rd);gap:4px 14px;font-size:var(--text)}#text .ortz{text-decoration:none}@media(hover:hover){#text .ortz:hover{text-decoration:underline}}
+@media(max-width:900px){#handyzahl{left:var(--rd);font-size:var(--text)}#zu{right:calc(var(--rd) - 17px)}#aendern,#schau>button#herz{right:calc(var(--rd) + 39px)}#loeschen,div#herz{right:calc(var(--rd) + 95px)}.mein div#herz{right:calc(var(--rd) + 151px)}}
+@media(min-width:901px){#handyzahl{left:calc(var(--rd) - 8px)}#zu{right:calc(var(--rd) - 18px)}#aendern,#schau>button#herz{right:calc(var(--rd) + 42px)}#loeschen,div#herz{right:calc(var(--rd) + 102px)}.mein div#herz{right:calc(var(--rd) + 162px)}}
+
+/* Karte */
+#karte>header{padding-left:var(--rd);padding-right:calc(var(--rd) - 11px)}#kzoom,#klos{border-radius:var(--rund)}#kzoom .sym:first-child{border-radius:var(--rund) var(--rund) 0 0}#kzoom .sym:last-child{border-radius:0 0 var(--rund) var(--rund)}
