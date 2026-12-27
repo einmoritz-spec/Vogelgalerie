@@ -25,7 +25,9 @@ addEventListener('keydown', e => {
   if (bearbeiten && !Mess && (e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); zurueck(); }
 });
 
-function neuzeichnen(ruhig) {
+// Zeichnet die Seite neu. Ein offenes Foto bleibt dabei offen, mit den Bildern, durch die gerade geblättert wird
+function neuzeichnen(ruhig) { const ids = $('schau').hidden ? null : liste.map(f => f.id); seiteZeichnen(ruhig); if (ids && !$('schau').hidden) schauBehalten(ids); }
+function seiteZeichnen(ruhig) {
   if (!document.body.classList.contains('bereit')) return;
   document.documentElement.dataset.thema = S.thema === 'auto' ? (matchMedia('(prefers-color-scheme:light)').matches ? 'hell' : 'dunkel') : S.thema;
   if (Gast.an) datenSetzen({}); gastRahmen(); if (klasse && !klassenDa().includes(klasse)) klasse = ''; if (seite !== 'arten' && $('reiche').parentNode === $('artenliste')) $('bilder').before($('reiche')); Reich = seite === 'tafel' ? tafelKlasse() : seite === 'arten' && klasse === 'l' ? '' : klasse; liste = holen(); neues(); buehne(); auftakt(); albenReihe(); reiche(); leiste(); if (offen) inhalt(); if (seite === 'plakat') return plakat(ruhig); if (seite === 'art') return artSeite(); if (seite === 'arten') return artenListe(); if (seite === 'alben') return albenSeite(); seite === 'tafel' ? tafel(ruhig) : wand(ruhig); dock();

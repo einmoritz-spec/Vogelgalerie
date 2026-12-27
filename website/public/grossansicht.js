@@ -24,6 +24,13 @@ function fotoAusAdresse() {
   history.replaceState(null, '', history.state?.schau ? seitenHash() || '#' + HASH.bilder : '#' + seitenName(seite)); if (da) zeigen(id, aus); else melden('Dieses Foto ist hier nicht zu sehen.');
 }
 
+// ---------- Neu zeichnen, während ein Foto offen ist ----------
+// seiteZeichnen() stellt liste auf die Seite darunter um. Dort fehlen Startbild, Bilder eines Albums oder solche, die nach dem Speichern nicht mehr zum Filter passen: also die eigenen Bilder behalten, nur mit den neuen Angaben
+function schauBehalten(ids) {
+  const da = ids.filter(id => FOTO[id]), v = vorher; liste = da.map(id => FOTO[id]); if (da.length === ids.length) return; if (!da.length) return zu();
+  zeigen(ids.slice(nr).find(id => FOTO[id]) || da.at(-1), liste, true); vorher = v; // inzwischen gelöscht, etwa am anderen Gerät: weiter mit dem nächsten
+}
+
 // ---------- Zoom ----------
 // Das Bild wird um seine Mitte vergrößert (k) und verschoben (x, y)
 const ZOOM_MAX = 6, ZOOM_TIPP = 2.5;
