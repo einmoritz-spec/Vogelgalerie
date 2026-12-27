@@ -1,8 +1,9 @@
 // Karte der Fotoorte: Menü, „Karte“ oder die Adresse #karte. Gezeichnet wird sie hier selbst aus daten/karte.json (verzeichnis/karte.py), ohne fremden Dienst.
 // Wo ein Ort liegt: von Hand gesetzt (S.orte), sonst die Mitte der Aufnahmekoordinaten (wo), sonst der Name aus dem Ortsverzeichnis.
+// Der Besitzer sieht ab Stufe 10 statt der Orte jeden Aufnahmepunkt (punkte, aus wo), darunter die genaue Karte (kartendetail.js).
 // Gäste bekommen weder das eine noch das andere, sondern je Ort einen auf 0,1 Grad gerundeten Punkt vom Server (orteGrob in src/auswahl.js). Die Vorschau der Gästeansicht rechnet mit grob() genauso.
-const Karte = { x: .5, y: .33, z: 4, B: 0, H: 0, daten: null, laedt: null, name: new Map(), txt: null, orte: [], fehlt: [], pins: new Map(), gruppen: [], setzt: '', flug: 0, bild: 0, farben: null, da: false };
-const karteAn = () => !$('karte').hidden, karteDa = () => gastWahl().karte && FOTOS.some(f => f.ort), karteMax = () => alsGast() ? 9 : 11, KWELT = z => 256 * 2 ** z;
+const Karte = { x: .5, y: .33, z: 4, B: 0, H: 0, daten: null, laedt: null, name: new Map(), txt: null, orte: [], punkte: [], nur: null, fehlt: [], pins: new Map(), gruppen: [], setzt: '', flug: 0, bild: 0, farben: null, da: false };
+const karteAn = () => !$('karte').hidden, karteDa = () => gastWahl().karte && FOTOS.some(f => f.ort), karteMax = () => alsGast() ? 9 : 17, KWELT = z => 256 * 2 ** z;
 const kx = lo => (lo + 180) / 360, ky = la => { const s = Math.sin(klemm(la, -85, 85) * Math.PI / 180); return .5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI); }, kla = y => Math.atan(Math.sinh(Math.PI * (1 - 2 * y))) * 180 / Math.PI, klo = x => x * 360 - 180;
 
 // ---------- Orte ----------
@@ -25,6 +26,7 @@ async function karteOrte() {
   if (ohne.length) { try { await namenSuchen(ohne); } catch (e) { melden(e.message); } for (const o of l) o.p ||= Karte.name.get(o.ort) || null; }
   for (const o of l) if (o.p) { o.x = kx(o.p[1]); o.y = ky(o.p[0]); }
   Karte.orte = l.filter(o => o.p).sort((a, b) => b.fs.length - a.fs.length || nachName(a.ort, b.ort)); Karte.fehlt = l.filter(o => !o.p).sort((a, b) => nachName(a.ort, b.ort));
+  Karte.punkte = alsGast() ? [] : Karte.orte.flatMap(o => { const m = new Map(); for (const f of o.fs) { const k = f.wo?.length === 2 ? f.wo.join() : ''; m.has(k) ? m.get(k).push(f) : m.set(k, [f]); } return [...m].map(([k, fs]) => ({ k: o.ort + '@' + k, ort: o.ort, fs, x: k ? kx(fs[0].wo[1]) : o.x, y: k ? ky(fs[0].wo[0]) : o.y, titel: k && fs.every(f => f.art === fs[0].art) ? ART[fs[0].art].name : o.ort, grob: !k || woGrob(fs[0].wo) })); });
 }
 
 // ---------- Zeichnen ----------
@@ -43,7 +45,7 @@ function karteGrenzen() { const K = Karte, s = KWELT(K.z); K.z = klemm(K.z, Math
 const karteMalen = () => { Karte.bild ||= requestAnimationFrame(() => { Karte.bild = 0; if (karteAn() && Karte.daten) karteJetzt(); }); };
 function karteJetzt() {
   const K = Karte, C = $('kflaeche'), D = Math.min(devicePixelRatio || 1, 2.5); K.B = C.clientWidth; K.H = C.clientHeight; if (!K.B) return; if (C.width !== Math.round(K.B * D) || C.height !== Math.round(K.H * D)) { C.width = Math.round(K.B * D); C.height = Math.round(K.H * D); } karteGrenzen();
-  const c = C.getContext('2d'), s = KWELT(K.z), g = getComputedStyle($('karte')), F = K.farben ||= Object.fromEntries(['wasser', 'land', 'fluss', 'grenze', 'gau', 'schrift', 'staat'].map(n => [n, g.getPropertyValue('--k' + n).trim()])), nah = K.z >= 4.6;
+  const c = C.getContext('2d'), s = KWELT(K.z), g = getComputedStyle($('karte')), F = K.farben ||= Object.fromEntries(['wasser', 'land', 'fluss', 'grenze', 'gau', 'schrift', 'staat', 'wald', 'wiese', 'moor', 'sand', 'ort', 'haus', 'schutz', 'wasserwort', 'pfad', 'bahn', 'gasse', 'strasse', 'autobahn'].map(n => [n, g.getPropertyValue('--k' + n).trim()])), nah = K.z >= 4.6;
   c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = F.wasser; c.fillRect(0, 0, C.width, C.height); c.lineJoin = c.lineCap = 'round';
   const l = x => { const [a, b] = kBild(x.x, x.y), [a2, b2] = kBild(x.x2, x.y2); return a2 > -20 && b2 > -20 && a < K.B + 20 && b < K.H + 20; }, teile = [...K.daten.w.kacheln.filter(t => !(nah && t.eu)).map(t => ['w', t]), ...(nah ? K.daten.e.kacheln.map(t => ['e', t]) : [])].filter(([, t]) => l(t));
   const alle = (was, tu) => { for (const [satz, t] of teile) { const p = kartePfad(satz, t, was); if (!p) continue; const [x, y] = kBild(t.x, t.y), k = s / KEINHEIT * D; c.setTransform(k, 0, 0, k, x * D, y * D); tu(p, KEINHEIT / s); } };
@@ -51,24 +53,27 @@ function karteJetzt() {
   const strich = (was, farbe, b, muster = []) => { c.strokeStyle = farbe; alle(was, (p, px) => { c.lineWidth = b * px; c.setLineDash(muster.map(m => m * px)); c.stroke(p); }); c.setLineDash([]); };
   if (K.z >= 7) strich('bach', F.fluss, klemm((K.z - 6) * .45, .4, 1.4)); if (K.z >= 4) strich('fluss', F.fluss, klemm((K.z - 3) * .4, .5, 2.4)); c.fillStyle = F.wasser; alle('see', p => c.fill(p, 'evenodd'));
   if (K.z >= 5.6) strich('gau', F.gau, 1, [3, 3]); strich('grenze', F.grenze, klemm(K.z / 5, .7, 1.5)); c.setTransform(D, 0, 0, D, 0, 0);
+  const fein = detailAn() && detailMalen(c, F, D); c.setTransform(D, 0, 0, D, 0, 0); if (K.fein !== fein) { K.fein = fein; $('kquelle').firstElementChild.hidden = fein; $('kquelle').lastElementChild.hidden = !fein; }
   kartePins(); karteNamen(c, F);
 }
 function karteNamen(c, F) {
   const K = Karte, voll = K.kaesten.slice(), rein = (x, y, w, h) => { if (x < 4 || y < 4 || x + w > K.B - 4 || y + h > K.H - 4 || voll.some(k => x < k[2] && x + w > k[0] && y < k[3] && y + h > k[1])) return false; voll.push([x - 5, y - 3, x + w + 5, y + h + 3]); return true; };
   c.lineJoin = 'round'; c.textBaseline = 'middle'; const wort = (t, x, y, farbe) => { c.strokeStyle = F.land; c.lineWidth = 3; c.strokeText(t, x, y); c.fillStyle = farbe; c.fillText(t, x, y); };
+  if (K.fein) return detailNamen(c, F, rein, wort);
   if (K.z < 6.4) { c.textAlign = 'center'; c.font = `italic ${K.z < 4 ? 14 : 17}px "Old Standard",serif`; for (const [n, la, lo, ab] of K.daten.staaten) { if (ab > K.z + .4) continue; const [x, y] = kBild(kx(lo), ky(la)), w = c.measureText(n).width; if (x > -99 && x < K.B + 99 && rein(x - w / 2, y - 10, w, 20)) wort(n, x, y, F.staat); } }
   if (K.z < 4.3) return; c.textAlign = 'left'; const ab = 1000 * 2.3 ** (4.2 - K.z); let n = 0;
   for (const [name, la, lo, b] of K.daten.orte) { if (b < ab || n > 70) break; const [x, y] = kBild(kx(lo), ky(la)); if (x < 0 || y < 0 || x > K.B || y > K.H) continue; c.font = `${b > 500 ? 500 : 400} ${b > 500 ? 13.5 : 12}px Mona,sans-serif`; const w = c.measureText(name).width; if (!rein(x - 4, y - 8, w + 13, 16)) continue; n++; c.beginPath(); c.arc(x, y, b > 500 ? 2.6 : 2, 0, 7); c.fillStyle = F.schrift; c.fill(); wort(name, x + 7, y + .5, F.schrift); }
 }
+const PUNKTAB = 10, knopfVon = o => o.k || o.ort;
 // Was sich überdecken würde, wird zu einer Nadel zusammengefasst
 function kartePins() {
-  const K = Karte, G = []; for (const o of K.orte) { const [x, y] = kBild(o.x, o.y), g = G.find(g => Math.abs(g.x - x) < 66 && Math.abs(g.y - y) < 82); g ? g.l.push(o) : G.push({ x, y, l: [o] }); }
-  const da = new Set(), H = $('kpins'); K.gruppen = G; K.kaesten = ['kquelle', 'klos', 'kzoom'].map($).filter(e => e.offsetWidth).map(e => [e.offsetLeft, e.offsetTop, e.offsetLeft + e.offsetWidth, e.offsetTop + e.offsetHeight]); H.classList.toggle('blass', !!K.setzt);
+  const K = Karte, G = []; for (const o of K.z >= PUNKTAB && !alsGast() ? K.punkte : K.orte) { const [x, y] = kBild(o.x, o.y), g = G.find(g => Math.abs(g.x - x) < 66 && Math.abs(g.y - y) < 82); g ? g.l.push(o) : G.push({ x, y, l: [o] }); }
+  const da = new Set(), H = $('kpins'); K.gruppen = G; K.kaesten = ['kquelle', 'klos', 'kgenau', 'kzoom'].map($).filter(e => e.offsetWidth).map(e => [e.offsetLeft, e.offsetTop, e.offsetLeft + e.offsetWidth, e.offsetTop + e.offsetHeight]); H.classList.toggle('blass', !!K.setzt);
   for (const g of G) {
-    const k = g.l[0].ort, schl = g.l.map(o => o.ort + ':' + o.fs.length).join('|') + g.l[0].fs[0].id; da.add(k); let b = K.pins.get(k);
+    const k = knopfVon(g.l[0]), schl = g.l.map(o => knopfVon(o) + ':' + o.fs.length).join('|') + g.l[0].fs[0].id; da.add(k); let b = K.pins.get(k);
     if (!b) { b = neu('button', 'ko-pin'); b.type = 'button'; b.append(neu('img'), neu('span', 'ko-zahl'), neu('span', 'ko-name')); b.firstChild.draggable = false; b.firstChild.alt = ''; H.append(b); K.pins.set(k, b); }
-    b._g = g; if (b._s !== schl) { b._s = schl; const n = g.l.reduce((s, o) => s + o.fs.length, 0), t = g.l[0].ort + (g.l.length > 1 ? ' + ' + (g.l.length - 1) : ''); b.firstChild.src = bildK(g.l[0].fs[0]); b.children[1].textContent = n; b.children[1].hidden = n < 2; b.children[2].textContent = t; b.setAttribute('aria-label', `${t}, ${karteZahl(n)}`); }
-    const weg = g.x < -60 || g.y < -20 || g.x > K.B + 60 || g.y > K.H + 90; b.hidden = weg; if (weg) continue; b.style.transform = `translate(${Math.round(g.x * 2) / 2}px,${Math.round(g.y * 2) / 2}px)`; b.classList.toggle('an', K.offen?.some(o => g.l.some(x => x.ort === o)) || false); const w = Math.max(29, Math.min(66, b.children[2].textContent.length * 3.6)); K.kaesten.push([g.x - 29, g.y - 62, g.x + 29, g.y], [g.x - w, g.y, g.x + w, g.y + 22]);
+    b._g = g; if (b._s !== schl) { b._s = schl; const n = g.l.reduce((s, o) => s + o.fs.length, 0), t = (g.l[0].titel || g.l[0].ort) + (g.l.length > 1 ? ' + ' + (g.l.length - 1) : ''); b.firstChild.src = bildK(g.l[0].fs[0]); b.children[1].textContent = n; b.children[1].hidden = n < 2; b.children[2].textContent = t; b.setAttribute('aria-label', `${t}, ${karteZahl(n)}`); }
+    const weg = g.x < -60 || g.y < -20 || g.x > K.B + 60 || g.y > K.H + 90; b.hidden = weg; if (weg) continue; b.style.transform = `translate(${Math.round(g.x * 2) / 2}px,${Math.round(g.y * 2) / 2}px)`; b.classList.toggle('an', K.nur ? g.l.some(x => x.fs.some(f => K.nur.has(f.id))) : K.offen?.some(o => g.l.some(x => x.ort === o)) || false); b.classList.toggle('ko-grob', g.l.every(o => o.grob)); const w = Math.max(29, Math.min(66, b.children[2].textContent.length * 3.6)); K.kaesten.push([g.x - 29, g.y - 62, g.x + 29, g.y], [g.x - w, g.y, g.x + w, g.y + 22]);
   }
   for (const [k, b] of K.pins) if (!da.has(k)) { b.remove(); K.pins.delete(k); }
 }
@@ -115,7 +120,7 @@ function karteZoom(z, px, py, weich) { const K = Karte; cancelAnimationFrame(K.f
 // Mehrere Orte unter einer Nadel: erst näher heran, wenn sie sich dann trennen
 function pinTipp(g) {
   if (Karte.setzt) return; const X = g.l.map(o => o.x), Y = g.l.map(o => o.y), s = KWELT(karteMax()), weit = g.l.length > 1 && ((Math.max(...X) - Math.min(...X)) * s > 66 || (Math.max(...Y) - Math.min(...Y)) * s > 82);
-  if (weit) { if (Karte.offen) ortZu(); return karteZu(g.l, false, karteMax()); } ortAuf(g.l.map(o => o.ort));
+  if (weit) { if (Karte.offen) ortZu(); return karteZu(g.l, false, karteMax()); } ortAuf([...new Set(g.l.map(o => o.ort))], g.l[0].k && g.l.flatMap(o => o.fs.map(f => f.id)));
 }
 
 // ---------- Öffnen, Schließen, Verlauf ----------
@@ -124,38 +129,42 @@ function karteAuf(direkt) {
   schliess(false); if (bearbeiten) umschalten(false); Karte.da = false; const s = history.state; if (!direkt) history.pushState({ karte: [] }, '', '#karte'); else if (!s?.karte) history.replaceState({ karte: [], direkt: 1 }, '', '#karte'); karteStand(); $('kzu').focus({ preventScroll: true });
 }
 function karteWeg() { const s = history.state; if (!s?.karte) return karteAus(); if (s.direkt) { history.replaceState(null, '', '#' + seitenName(seite)); return karteAus(); } history.go(s.karte.length ? -2 : -1); }
-function karteAus() { if (!karteAn()) return; cancelAnimationFrame(Karte.flug); Karte.setzt = ''; Karte.offen = null; $('karte').hidden = true; leiste(); }
-const ortAuf = l => { const s = history.state, n = { karte: l, ...(s?.direkt ? { direkt: 1 } : {}) }; s?.karte?.length ? history.replaceState(n, '') : history.pushState(n, ''); karteStand(); }, ortZu = () => history.back();
+function karteAus() { if (!karteAn()) return; cancelAnimationFrame(Karte.flug); Karte.setzt = ''; Karte.offen = Karte.nur = null; $('karte').hidden = true; leiste(); }
+// nur = Kennungen: nicht der ganze Ort, sondern die Bilder eines Aufnahmepunkts
+const ortAuf = (l, nur) => { const s = history.state, n = { karte: l, ...(nur ? { nur } : {}), ...(s?.direkt ? { direkt: 1 } : {}) }; s?.karte?.length ? history.replaceState(n, '') : history.pushState(n, ''); karteStand(); }, ortZu = () => history.back();
 // Bringt die Karte auf den Stand des Verlaufs
 async function karteStand() {
-  const s = history.state?.karte; if (!s || !karteDa()) { if (s) history.replaceState(null, '', '#' + HASH.bilder); return karteAus(); } const auf = !karteAn(), K = Karte; $('karte').hidden = false; K.offen = s.length ? s : null; if (K.offen) K.setzt = '';
-  if (auf) { K.farben = null; $('ktafel').hidden = true; $('klaedt').hidden = !!K.daten; try { await karteHolen(); await karteOrte(); } catch (e) { $('klaedt').hidden = true; if (karteAn()) melden(e.message); return; } $('klaedt').hidden = true; if (!karteAn()) return; }
+  const s = history.state?.karte; if (!s || !karteDa()) { if (s) history.replaceState(null, '', '#' + HASH.bilder); return karteAus(); } const auf = !karteAn(), K = Karte; $('karte').hidden = false; K.offen = s.length ? s : null; K.nur = K.offen && !alsGast() && history.state.nur ? new Set(history.state.nur) : null; if (K.offen) K.setzt = '';
+  if (auf) { K.farben = null; $('ktafel').hidden = true; $('klaedt').hidden = !!K.daten; try { await karteHolen(); await karteOrte(); } catch (e) { $('klaedt').hidden = true; if (karteAn()) melden(e.message); return; } $('klaedt').hidden = true; if (!karteAn()) return; standorteAusOriginalen(); }
   karteFelder(); if (auf && !K.da) { K.da = true; K.offen ? karteZeigen(true) : karteZu(K.orte, true); } else if (K.offen) karteZeigen(auf); karteMalen();
 }
 // Den offenen Ort sichtbar halten, ohne unnötig zu springen
-function karteZeigen(sofort) { const l = Karte.orte.filter(o => Karte.offen.includes(o.ort)); if (l.length) { const { r, u } = karteRand(), K = Karte, frei = l.every(o => { const [x, y] = kBild(o.x, o.y); return x > 40 && y > 80 && x < K.B - r - 40 && y < K.H - u - 40; }); if (!frei || sofort || K.z < 6) karteZu(l, sofort, Math.max(K.z, 7)); } }
+function karteZeigen(sofort) { const l = Karte.nur ? Karte.punkte.filter(o => o.fs.some(f => Karte.nur.has(f.id))) : Karte.orte.filter(o => Karte.offen.includes(o.ort)); if (l.length) { const { r, u } = karteRand(), K = Karte, frei = l.every(o => { const [x, y] = kBild(o.x, o.y); return x > 40 && y > 80 && x < K.B - r - 40 && y < K.H - u - 40; }); if (!frei || sofort || K.z < 6) karteZu(l, sofort, Math.max(K.z, 7)); } }
 async function karteNeu() { if (!karteAn() || !Karte.daten) return; Karte.farben = null; await karteOrte(); if (!karteAn()) return; if (Karte.offen && !Karte.setzt && !Karte.offen.some(n => [...Karte.orte, ...Karte.fehlt].some(o => o.ort === n))) return ortZu(); karteFelder(); karteMalen(); }
 
 // ---------- Felder ----------
 function karteFelder() {
   const K = Karte, T = $('ktafel'), alt = T.scrollTop, L = $('klos'), S_ = $('ksetz'), mein = !alsGast(), n = K.fehlt.length; L.hidden = !mein || !n || !!K.setzt; L.textContent = n === 1 ? '1 Ort fehlt' : n + ' Orte fehlen'; L.onclick = () => ortAuf(K.fehlt.map(o => o.ort));
+  $('kgenau').hidden = !mein || !!K.setzt || !standorteFehlen().length; $('kgenau').classList.toggle('hoch', !L.hidden);
   $('kleer').hidden = !!K.orte.length || !!K.setzt; S_.hidden = !K.setzt; if (K.setzt) { const kn = (t, tu, art = '') => { const b = neu('button', 'tk ' + art, t); b.type = 'button'; b.onclick = tu; return b; }; S_.replaceChildren(neu('b', '', K.setzt), kn('Abbrechen', setzenEnde), kn('Hier setzen', setzen, 'ja')); } $('knadel').hidden = !K.setzt;
-  const l = K.offen && !K.setzt ? K.offen.map(o => [...K.orte, ...K.fehlt].find(x => x.ort === o)).filter(Boolean) : []; T.hidden = !l.length; $('karte').classList.toggle('mitort', !!l.length); if (!l.length) return T.replaceChildren();
+  const l = K.offen && !K.setzt ? K.offen.map(o => [...K.orte, ...K.fehlt].find(x => x.ort === o)).filter(Boolean).map(o => K.nur ? { ...o, fs: o.fs.filter(f => K.nur.has(f.id)) } : o).filter(o => o.fs.length) : []; T.hidden = !l.length; $('karte').classList.toggle('mitort', !!l.length); if (!l.length) return T.replaceChildren();
   const x = neu('button', 'sym ko-weg'); x.type = 'button'; x.innerHTML = I.zu; x.setAttribute('aria-label', 'Ort schließen'); x.onclick = ortZu;
   T.replaceChildren(x, ...l.map(o => {
     const d = neu('section'), k = neu('div', 'ko-kopf'), g = neu('div', 'ko-bilder'), u = neu('div', 'ko-knopf'), jahre = [...new Set(o.fs.map(f => f.jahr).filter(Boolean))].sort(), fehlt = !o.p, viele = l.length > 1 && o.fs.length > 6;
-    k.append(neu('h2', '', o.ort), neu('p', '', [karteZahl(o.fs.length), jahre.length > 1 ? jahre[0] + ' bis ' + jahre.at(-1) : jahre[0]].filter(Boolean).join(', ')));
+    k.append(neu('h2', '', o.ort), neu('p', '', [karteZahl(o.fs.length), jahre.length > 1 ? jahre[0] + ' bis ' + jahre.at(-1) : jahre[0]].filter(Boolean).join(', '))); if (K.nur) { const w = [...new Set(o.fs.filter(f => f.wo).map(f => f.wo.join()))]; k.append(neu('p', 'ko-wo', w.length === 1 ? woGenau(o.fs.find(f => f.wo)) ? woText(o.fs.find(f => f.wo).wo) : 'Standort nur auf etwa 1 km bekannt' : w.length ? w.length + ' Standorte' : 'Kein Standort in den Bilddaten')); }
     g.append(...(viele ? o.fs.slice(0, 6) : o.fs).map(f => { const b = neu('button'), i = neu('img'); b.type = 'button'; i.loading = 'lazy'; i.draggable = false; i.alt = ART[f.art].name; i.src = bildK(f); b.append(i); b.onclick = () => zeigen(f.id, o.fs); return b; }));
     if (gastWahl().filter.ort) { const b = neu('button', 'tk', 'In der Galerie'); b.type = 'button'; b.onclick = () => ordnerAuf({ ort: o.ort, zeit: '' }); u.append(b); }
-    if (mein) { const b = neu('button', 'tk', fehlt ? 'Auf die Karte setzen' : 'Verschieben'); b.type = 'button'; b.onclick = () => setzenAuf(o); fehlt ? u.prepend(b) : u.append(b); } d.append(k, g, u); return d;
+    if (mein && !K.nur && o.fs.some(f => f.wo)) { const b = neu('button', 'tk', 'Genaue Standorte'); b.type = 'button'; b.onclick = () => punkteZeigen(o.ort); u.prepend(b); }
+    if (mein && !K.nur) { const b = neu('button', 'tk', fehlt ? 'Auf die Karte setzen' : 'Verschieben'); b.type = 'button'; b.onclick = () => setzenAuf(o); fehlt ? u.prepend(b) : u.append(b); } d.append(k, g, u); return d;
   })); T.scrollTop = alt;
 }
+function punkteZeigen(ort) { const l = Karte.punkte.filter(o => o.ort === ort && o.fs[0].wo), X = l.map(o => o.x), Y = l.map(o => o.y); if (Math.max(Math.max(...X) - Math.min(...X), Math.max(...Y) - Math.min(...Y)) < 1e-6) return karteZu(l.slice(0, 1), false, l[0].grob ? 13 : 15); karteZu(l, false, 15); }
 // Von Hand setzen: die Karte unter die Nadel in der Mitte schieben
 function setzenAuf(o) { const K = Karte; K.setzt = o.ort; karteFelder(); if (o.p) karteFlug(o.x, o.y, Math.max(K.z, 8)); else karteMalen(); }
 function setzenEnde() { Karte.setzt = ''; karteFelder(); karteMalen(); }
-function setzen() { const K = Karte, ort = K.setzt, p = [kla(K.y), klo(K.x)].map(v => Math.round(v * 1000) / 1000); cancelAnimationFrame(K.flug); K.setzt = ''; history.replaceState({ ...history.state, karte: [ort] }, ''); K.offen = [ort]; aendern(s => { s.orte[ort] = p; }, { schritt: false, ruhig: true }); }
+function setzen() { const K = Karte, ort = K.setzt, p = [kla(K.y), klo(K.x)].map(v => Math.round(v * 1e5) / 1e5); cancelAnimationFrame(K.flug); K.setzt = ''; history.replaceState({ ...history.state, karte: [ort], nur: undefined }, ''); K.nur = null; K.offen = [ort]; aendern(s => { s.orte[ort] = p; }, { schritt: false, ruhig: true }); }
 
-$('kzu').onclick = karteWeg; $('kplus').onclick = () => karteZoom(Karte.z + 1, Karte.B / 2, Karte.H / 2, true); $('kminus').onclick = () => karteZoom(Karte.z - 1, Karte.B / 2, Karte.H / 2, true); $('kalle').onclick = () => { if (Karte.offen) ortZu(); setTimeout(() => karteZu(Karte.orte), Karte.offen ? 60 : 0); };
+$('kzu').onclick = karteWeg; $('kgenau').onclick = standortFenster; $('kplus').onclick = () => karteZoom(Karte.z + 1, Karte.B / 2, Karte.H / 2, true); $('kminus').onclick = () => karteZoom(Karte.z - 1, Karte.B / 2, Karte.H / 2, true); $('kalle').onclick = () => { if (Karte.offen) ortZu(); setTimeout(() => karteZu(Karte.orte), Karte.offen ? 60 : 0); };
 // Nach grossansicht.js und ordner.js: was die beiden beim Zurückgehen öffnen, steht dann schon im Verlauf
 addEventListener('popstate', () => { if (!document.body.classList.contains('bereit')) return; const s = history.state; if (s?.karte) karteStand(); else if (!s?.schau) karteAus(); });
 // Wechselt die Seite darunter, etwa zur Seite einer Art, macht die Karte Platz

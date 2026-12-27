@@ -43,14 +43,14 @@ with sync_playwright() as p:
     g.evaluate("karteFlug(kx(10.4),ky(51.5),3.2,true)");g.wait_for_timeout(300);v=g.evaluate("Karte.gruppen.find(g=>g.l.length>1)?.l.length");g.evaluate("pinTipp(Karte.gruppen.find(g=>g.l.length>1))");g.wait_for_timeout(800);ok('Sammelnadel geht auf',bool(v) and g.evaluate("$('ktafel').hidden&&Karte.gruppen.length>1"))
     # Von Hand setzen
     g.click('#klos');g.wait_for_timeout(300);ok('Fehlender Ort mit Bildern',g.inner_text('#ktafel h2')=='Geheimer Teich');g.click('text=Auf die Karte setzen');g.evaluate("karteFlug(kx(11.2346),ky(50.7777),9,true)");g.wait_for_timeout(300);s(g,'pc-setzen');g.click('text=Hier setzen');ruhe(g);g.wait_for_timeout(400)
-    ok('Ort gesetzt und gespeichert',g.evaluate("JSON.stringify(Echt.orte['Geheimer Teich'])")=='[50.778,11.235]' and g.evaluate("$('klos').hidden&&Karte.orte.some(o=>o.ort==='Geheimer Teich')"));s(g,'pc-gesetzt')
-    g.reload();ok('Neu laden auf #karte',warte(g,bereit));ok('Punkt ist noch da',g.evaluate("Karte.orte.some(o=>o.ort==='Geheimer Teich'&&o.p[0]===50.778)"));g.evaluate("karteWeg()");g.wait_for_timeout(500);ok('Schließen nach dem Neuladen',g.evaluate('!karteAn()'))
+    ok('Ort gesetzt und gespeichert',g.evaluate("JSON.stringify(Echt.orte['Geheimer Teich'])")=='[50.7777,11.2346]' and g.evaluate("$('klos').hidden&&Karte.orte.some(o=>o.ort==='Geheimer Teich')"));s(g,'pc-gesetzt')
+    g.reload();ok('Neu laden auf #karte',warte(g,bereit));ok('Punkt ist noch da',g.evaluate("Karte.orte.some(o=>o.ort==='Geheimer Teich'&&o.p[0]===50.7777)"));g.evaluate("karteWeg()");g.wait_for_timeout(500);ok('Schließen nach dem Neuladen',g.evaluate('!karteAn()'))
     for t in ('hell','schwarz'): g.evaluate("t=>{S.thema=t;neuzeichnen()}",t);g.evaluate('karteAuf()');g.wait_for_timeout(500);s(g,'pc-'+t);g.evaluate('karteWeg()');g.wait_for_timeout(400)
     g.evaluate("S.thema='dunkel';neuzeichnen();Speicher.merken()");ruhe(g)
     # Vorschau der Gästeansicht rechnet wie der Server
     vorschau=g.evaluate("(async()=>{gastAuf();await karteHolen();await karteOrte();const r=Object.fromEntries(Karte.orte.map(o=>[o.ort,o.p]));gastEnde();return r})()")
     code=g.evaluate("api('zugang').then(z=>z.code)")
-    genau=re.compile(r'50\.6[34]|11\.7[78]|50\.98|11\.03|50\.778|11\.235|51\.23|10\.57')
+    genau=re.compile(r'50\.6[34]|11\.7[78]|50\.98|11\.03|50\.777|11\.234|51\.23|10\.57')
     def gast(link=None,b_=1440,h=900,handy=False):
         c,q=seite(b_,h,handy,None)
         if link: q.goto(link)

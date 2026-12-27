@@ -1,5 +1,6 @@
 import { groesseLesen, jungLesen } from './groesse.js';
 import { raumLesen } from './lebensraum.js';
+import { kachel } from './kacheln.js';
 import { HERZEN, herzenLesen, herzSetzen } from './herzen.js';
 import { besuch } from './besuch.js';
 import { auswahlPruefen, auswahlLesen, auswahlFotos, auswahlStand, gastDarf, gastStand, gastAlben, orteGrob } from './auswahl.js';
@@ -93,6 +94,7 @@ async function wege(req, env, ctx) {
   if (w[0] === 'bild' && m === 'PUT') return ablegen(req, env, kennung(w[1]), w[2]);
   if (w[0] === 'art' && m === 'PUT') return eintragSichern(env, 'arten', kennung(w[1]), await text(req, 8000), 4000);
   if (w[0] === 'frei' && m === 'POST') return freistellen(req, env);
+  if (w[0] === 'kachel' && m === 'GET') { const r = await kachel(w[1], w[2], w[3], env); if (typeof r === 'number') throw new Halt(r, 'Die Karte lädt nicht.'); return r; }
   if (w[0] === 'holen' && m === 'GET') return holen(u.searchParams.get('u'));
   if (w[0] === 'groesse' && m === 'GET') return json(await groesse(u.searchParams));
   if (w[0] === 'zugang' && m === 'GET') { const z = await zugang(env, true), s = await env.DB.prepare('SELECT COUNT(*) n FROM fotos').first(); return json({ code: z.gastcode, passwort: !!z.besitzer, bilder: s.n, gesichert: +(await wert(env, 'gesichert') || 0), ...await speicher(env) }); }

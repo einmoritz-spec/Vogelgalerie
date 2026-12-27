@@ -1,4 +1,4 @@
-// Liest Artname, Ort und Datum direkt aus der Bilddatei. Nichts davon verlässt den Rechner, die GPS-Daten werden nicht hochgeladen.
+// Liest Artname, Ort und Datum direkt aus der Bilddatei. Der Aufnahmeort (gps) wird als wo am Foto gesichert, das nur der Besitzer bekommt (standort.js).
 const Lesen = (() => {
   async function exif(datei) {
     const d = new DataView(await datei.slice(0, 1 << 20).arrayBuffer()), aus = { texte: [] }; if (d.byteLength < 12 || d.getUint16(0) !== 0xffd8) return aus; let i = 2;
