@@ -8,3 +8,8 @@
 .artmonate{display:flex;margin-left:-6px;gap:3px;padding-top:2px}.artmonate i{width:25px;height:25px;border-radius:50%;display:grid;place-items:center;font:500 13px/1 Mona,system-ui,sans-serif;color:var(--leise)}.artmonate .an{background:var(--tinte);color:var(--grund)}
 .artwand{position:relative}.artwand.enge .ut{display:block}.artwand.enge :is(.ut1,.ut2){display:block}.artk{position:absolute}.artk .bild img{inset:0;width:100%;height:100%;object-fit:cover}
 @media(max-width:900px){#artseite{padding:0 14px}.artkopf{padding:4px 0 26px;gap:22px}.artkopf dl{gap:16px 34px}.artkopf dd{font-size:21px}}
+/* Zur vorherigen und nächsten Art: kurz oben, mit Namen unter den Bildern */
+.artoben{display:flex;align-items:center;justify-content:space-between}.artkurz{display:flex;gap:4px;margin-right:-10px;color:var(--leise)}@media(hover:hover){.artkurz .sym:not(:disabled):hover{color:var(--tinte)}}
+.artnav{display:flex;gap:24px;margin-top:44px;padding:18px 0 8px;border-top:1px solid #8883}.artnb{display:flex;align-items:center;gap:16px;min-height:64px;max-width:calc(50% - 12px);white-space:normal}.artnb[data-nb="1"]{margin-left:auto;text-align:right}.artnb svg{flex:none;color:var(--leise)}
+.artnb small{display:block;font-size:14px;color:var(--leise)}.artnb b{display:block;font:26px/1.15 var(--buch);overflow-wrap:break-word;hyphens:auto}@media(hover:hover){.artnb:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.16em}}
+@media(max-width:900px){.artnav{gap:16px;margin-top:30px}.artnb{gap:10px}.artnb b{font-size:20px}}

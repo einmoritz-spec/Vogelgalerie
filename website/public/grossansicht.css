@@ -4,3 +4,11 @@
 #text .gesch p{touch-action:pan-y}#schau.nah #text *{pointer-events:none}
 #schau.nah :is(#text,#vor,#nach,#aendern,#herz){opacity:0;pointer-events:none}#schau.nah #zu{opacity:.9;background:#0008;border-radius:50%;color:#fff}
 @media(prefers-reduced-motion:reduce){#band img.weich{transition:none}}
+/* PC: Die Knöpfe liegen auf dem Foto. Jeder hat deshalb einen eigenen Grund und ist auf hellen wie auf dunklen Bildern zu sehen, ebenso der Zähler */
+@media(min-width:901px){
+ #schau{--kn:#0c0c0ba6}[data-thema=hell] #schau{--kn:#ffffffd9}
+ #schau>button,#schau>div#herz{isolation:isolate;opacity:1;filter:none!important;border-radius:28px}#schau>button::before,#schau>div#herz::before{content:"";position:absolute;inset:5px;z-index:-1;border-radius:23px;background:var(--kn);transition:background .2s}
+ #schau>button:not(:disabled):hover::before{background:#0c0c0be0}[data-thema=hell] #schau>button:not(:disabled):hover::before{background:#fff}#schau>button svg{width:25px}
+ #schau>div#herz{padding:0 18px}#schau.nah #zu::before{content:none}
+ #handyzahl{position:absolute;left:22px;top:17px;height:46px;padding:0 17px;display:flex;align-items:center;border-radius:23px;background:var(--kn);font-size:15px;font-variant-numeric:tabular-nums;pointer-events:none;transition:opacity .25s}#handyzahl:empty{display:none}#schau:is(.pur,.nah) #handyzahl{opacity:0}
+}

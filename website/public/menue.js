@@ -11,11 +11,11 @@ function reiche() {
 }
 // Alles hinter dem Knopf oben rechts. Neben ihm stehen nur gesetzte Filter, damit man sieht, dass gefiltert ist
 const IMMENUE = ['menue', 'alle', 'art', 'kat', 'cm', 'ort', 'zeit', 'sort', 'ansicht'], MNAME = { alle: 'Filter', sort: 'Sortieren', ansicht: 'Ansicht' };
-const filterAn = k => k === 'cm' ? cmAn() : wahl[k].size > 0, filterZeigen = () => filterDa().filter(k => k !== 'kat' || S.kat.length || FOTOS.some(f => f.jung) || !alsGast());
+const filterAn = k => k === 'cm' ? cmAn() : wahl[k].size > 0, filterZeigen = () => seite === 'art' ? [] : filterDa().filter(k => k !== 'kat' || S.kat.length || FOTOS.some(f => f.jung) || !alsGast());
 const sortDa = () => seite === 'bilder' && gastWahl().filter.sort;
 const menueDa = () => !alsGast() || gastWahl().ansicht || sortDa() || filterZeigen().length > 0;
 function leiste() {
-  if (seite === 'plakat') return pLeiste(); if (seite === 'art') return $('werkz').replaceChildren();
+  if (seite === 'plakat') return pLeiste(); 
   const l = [], chip = (id, k, text, weg) => { const b = neu('button', 'knopf an'), x = neu('span', 'x'); b.id = id; b.setAttribute('aria-expanded', offen === k); x.innerHTML = I.kreuz; x.title = 'Entfernen'; x.onclick = e => { e.stopPropagation(); weg(); schliess(); neuzeichnen(); }; b.append(neu('span', '', text), x); b.onclick = () => auf(k, b); l.push(b); };
   const an = filterZeigen().filter(filterAn);
   const n = an.reduce((s, k) => s + (k === 'cm' ? 1 : wahl[k].size), 0); // viele Filter werden zu einem Knopf, sonst stößt er an den Umschalter
@@ -100,7 +100,7 @@ function inhalt() {
   } else if (offen === 'ansicht') {
     if (!alsGast() || !document.documentElement.dataset.auftakt) teile.push(neu('h3', '', 'Hintergrund'), themaReihe()); // das Papier der Startseite legt der Besitzer fest
     if (seite === 'tafel') teile.push(...lueckenKnopf(), ...Messhilfe.knopf(), neu('h3', '', 'Darstellung'), wahlreihe([['blatt', 'Zeichnung'], ['natur', 'Originalfoto']], S.tafel.bild, k => still(s => { s.tafel.bild = k; })), neu('h3', '', 'Anordnung'), wahlreihe([['frei', 'Verteilt'], ['reihe', 'Der Größe nach']], S.tafel.lage, k => still(s => { s.tafel.lage = k; })), neu('h3', '', 'Beschriftung'), ...[['lat', 'Lateinischer Name'], ['cm', 'Größe in cm'], ['leiste', 'Maßstab']].map(([k, n]) => schalter(n, S.tafel[k], () => still(s => { s.tafel[k] = !s.tafel[k]; }))));
-    else teile.push(...aussehenTeile());
+    else if (seite !== 'art') teile.push(...aussehenTeile());
   }
   if (offen === 'ansicht' && !alsGast()) { const zeile = (name, z, tu) => { const b = neu('button', 'kzeile'); b.append(neu('span', '', name), neu('span', 'z', z)); b.insertAdjacentHTML('beforeend', I.rechts); b.onclick = tu; return b; }; teile.push(zeile('Gästeansicht', S.gast.an ? 'Eigene' : 'Wie bei dir', gastAuf)); if (seite === 'bilder') teile.push(zeile('Startseite', startName(), startAuf), ...(S.start.art === 'wand' ? [zeile('Bühne auf der Startseite', S.buehne.an ? 'An' : 'Aus', buehneAuf)] : [])); teile.push(...logoTeil()); }
   if (offen === 'ansicht') teile.push(...kontoTeile());
@@ -108,7 +108,7 @@ function inhalt() {
 }
 
 // ---------- Bearbeiten ----------
-function umschalten(an = !bearbeiten) { bearbeiten = an; gewaehlt = vogelwahl = null; zuschneiden = false; document.body.classList.toggle('edit', an); schliess(); neuzeichnen(true); }
+function umschalten(an = !bearbeiten) { if (an && seite === 'art') geh('bilder'); bearbeiten = an; gewaehlt = vogelwahl = null; zuschneiden = false; document.body.classList.toggle('edit', an); schliess(); neuzeichnen(true); }
 function dock() {
   const d = $('dock'); d.hidden = !bearbeiten; if (!bearbeiten) return; const z0 = neu('div', 'dz'), z1 = neu('div', 'dz tun'), z2 = neu('div', 'dz unten2'), tk = (bild, name, tu, k = '') => { const b = neu('button', 'tk ' + k); if (bild) b.innerHTML = bild; b.append(neu('span', '', name)); b.onclick = tu; return b; };
   const fuss = () => { const r = tk(I.rueck, 'Rückgängig', zurueck, 'nurbild'); r.disabled = !Verlauf.length; r.title = 'Rückgängig'; z2.append(r, tk('', 'Zurücksetzen', () => aendern(s => { if (seite === 'tafel') s.tafel = kopie(GRUND.tafel); else if (Gast.an) Object.assign(s, Object.fromEntries(Object.entries(sichtVon(Echt)).filter(([k]) => ['reihe', 'groesse', 'schnitt', 'layout', 'sort'].includes(k)))); else Object.assign(s, { reihe: [...GRUND.reihe], groesse: {}, schnitt: {}, weg: [], layout: 'mosaik', sort: 'eigen' }); gewaehlt = vogelwahl = null; })), tk('', 'Fertig', () => umschalten(false), 'ja')); };

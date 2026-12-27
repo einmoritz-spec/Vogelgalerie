@@ -56,7 +56,6 @@
  #schau.handyzug{background:rgb(12 12 11/var(--deck,1))}[data-thema=hell] #schau.handyzug{background:rgb(255 255 255/var(--deck,1))}#schau.handyzug :is(#text,#handyzahl,#zu,#aendern,#herz){opacity:0;transition:none}
  #schau:not([hidden]){animation:handyein .18s}
 }
-@media(min-width:901px){#handyzahl{display:none}}
 /* Ab 700 px hat die Wand 24 px Rand, Kopf und Bereiche stehen damit bündig */
 @media(min-width:700px) and (max-width:900px){#kopf,#reiche,#artseite,#titel{padding-left:24px;padding-right:24px}}
 /* Handy quer: wenig Höhe, also flachere Leisten */

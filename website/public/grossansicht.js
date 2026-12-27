@@ -2,15 +2,27 @@
 // ---------- Zurück ----------
 // Jedes geöffnete Foto ist ein eigener Schritt im Verlauf. Wer nach dem Schließen woandershin will: zu(() => geh('tafel')), sonst kreuzen sich die beiden Schritte.
 let schrittWeg = null; // Schließen per Knopf nimmt den Schritt selbst zurück, das meldet der Browser erst etwas später
-const fotoSchritt = id => { if (!schrittWeg) history.pushState({ schau: id }, ''); };
+// Jedes Foto hat dabei seine eigene Adresse, #foto-<id>. von = Adresse der Seite darunter, dorthin führt das Schließen auch nach dem Neuladen
+const FOTOHASH = /^#foto-([\w-]+)$/, fotoAusHash = () => location.hash.match(FOTOHASH)?.[1] || '', seitenHash = () => fotoAusHash() ? history.state?.von || '' : location.hash;
+const fotoSchritt = id => { if (!schrittWeg) history.pushState({ schau: id, von: seitenHash() }, '', '#foto-' + id); };
 function fotoSchrittWeg(dann) { if (history.state?.schau && !schrittWeg) { schrittWeg = [dann]; history.back(); } else if (schrittWeg) schrittWeg.push(dann); else dann?.(); }
 addEventListener('popstate', e => {
   const da = e.state?.schau, auf = !$('schau').hidden;
   if (schrittWeg) { const l = schrittWeg; schrittWeg = null; if (auf) fotoSchritt(liste[nr].id); l.forEach(f => f?.()); return; } // inzwischen ist schon das nächste Foto offen
   if (auf && !da) { if ($('fenster')?.open) { if ($('fenster').dispatchEvent(new Event('cancel', { cancelable: true }))) $('fenster').close(); /* ungespeicherter Text bleibt offen */ fotoSchritt(liste[nr].id); } else zuklappen(); }
-  else if (!auf && da && liste.some(f => f.id === da)) zeigen(da, null, true);
+  else if (!auf && da) fotoAusAdresse();
 });
-if (history.state?.schau) history.back(); // neu geladen, während ein Foto offen war
+// Beim Blättern zieht die Adresse mit, aber erst wenn es ruhig ist: Browser erlauben nur wenige Wechsel in kurzer Zeit
+let adressUhr = 0;
+function fotoAdresse() { clearTimeout(adressUhr); adressUhr = setTimeout(() => { const id = liste[nr]?.id, s = history.state; if (id && s?.schau && s.schau !== id && !schrittWeg && !$('schau').hidden) history.replaceState({ ...s, schau: id }, '', '#foto-' + id); }, 200); }
+// Öffnet das Foto aus der Adresse: eingefügter Link, Neuladen oder „Vorwärts“. FOTO kennt nur, was der Server diesem Besucher gibt.
+// Ob es ein anderes Foto nicht gibt oder ob es verborgen ist, sagt die Meldung absichtlich nicht
+function fotoAusAdresse() {
+  const id = fotoAusHash(), f = FOTO[id]; if (!id || !$('schau').hidden) return; const s = ausHash(); if (history.state?.schau && (s !== seite || s === 'art' && artAusHash() !== Artseite.id)) geh(s, false);
+  const vorn = f && !$('buehne').hidden ? buehneFotos() : [], da = f && (sichtbar(f) || !alsGast() || vorn.includes(f)), aus = liste.includes(f) ? null : vorn.includes(f) ? vorn : [f];
+  if (da && history.state?.schau) return zeigen(id, aus, true);
+  history.replaceState(null, '', history.state?.schau ? seitenHash() || '#' + HASH.bilder : '#' + (seite === 'art' ? 'art-' + Artseite.id : HASH[seite])); if (da) zeigen(id, aus); else melden('Dieses Foto ist hier nicht zu sehen.');
+}
 
 // ---------- Zoom ----------
 // Das Bild wird um seine Mitte vergrößert (k) und verschoben (x, y)

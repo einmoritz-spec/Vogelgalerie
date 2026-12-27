@@ -8,7 +8,7 @@ function zeigen(id, aus, stumm) {
   vorher = document.activeElement; nr = Math.max(0, liste.findIndex(f => f.id === id)); $('schau').hidden = false; $('schau').classList.remove('pur'); document.documentElement.style.overflow = 'hidden';
   $('band').replaceChildren(...liste.map(f => { const g = neu('figure'), i = neu('img'); i.loading = 'lazy'; i.draggable = false; i.alt = ART[f.art].name; i.sizes = `min(100vw, ${Math.round(f.w / f.h * 1000) / 10}vh)`; i.srcset = bildSatz(f); g.append(i); return g; })); $('band').scrollTo({ left: nr * $('band').clientWidth, behavior: 'instant' }); beschriften(); $('zu').focus({ preventScroll: true });
 }
-function beschriften() { const f = liste[nr], a = ART[f.art]; $('text').replaceChildren(artName(a), ...(istJung(f) ? [neu('span', 'jmarke', 'Juvenil')] : []), ...(a.lat ? [neu('i', '', a.lat)] : []), ortZeile(f)); $('vor').disabled = !nr; $('nach').disabled = nr === liste.length - 1; geschichteZeigen(f); herzSchau(); farbFelder(f); }
+function beschriften() { const f = liste[nr], a = ART[f.art]; $('text').replaceChildren(artName(a), ...(istJung(f) ? [neu('span', 'jmarke', 'Juvenil')] : []), ...(a.lat ? [neu('i', '', a.lat)] : []), ortZeile(f)); $('vor').disabled = !nr; $('nach').disabled = nr === liste.length - 1; geschichteZeigen(f); herzSchau(); farbFelder(f); fotoAdresse(); }
 const blaettern = d => { zoomAus(); const n = klemm(nr + d, 0, liste.length - 1); $('band').scrollTo({ left: n * $('band').clientWidth, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth' }); };
 const zuklappen = () => { zoomAus(); $('schau').hidden = true; liste = holen(); document.documentElement.style.overflow = ''; vorher?.focus({ preventScroll: true }); };
 const zu = dann => { zuklappen(); fotoSchrittWeg(dann); }; // dann = was danach kommt, etwa eine andere Seite öffnen
@@ -17,6 +17,7 @@ $('zu').onclick = () => zu(); $('aendern').onclick = () => fotoAendern(liste[nr]
 addEventListener('keydown', e => {
   if ($('fenster') || hochAn && e.key !== 'Escape') return; if (hochAn) return hochladenZu();
   if (!$('schau').hidden) { if (e.key === 'Escape') zu(); if (e.key === 'ArrowLeft') { e.preventDefault(); blaettern(-1); } if (e.key === 'ArrowRight') { e.preventDefault(); blaettern(1); } return; }
+  if (seite === 'art' && ['ArrowLeft', 'ArrowRight'].includes(e.key) && !offen && !Mess && !document.querySelector('dialog[open]') && !e.altKey && !e.ctrlKey && !e.metaKey && !e.target.closest?.('input,textarea,select')) { const a = artNeben(e.key === 'ArrowRight' ? 1 : -1); if (a) { e.preventDefault(); artWeiter(a.id); } return; }
   if (e.key === 'Escape') { if (Mess) messenZu(); else if (offen) schliess(); else if (gewaehlt || vogelwahl) { gewaehlt = vogelwahl = null; zuschneiden = false; neuzeichnen(true); } else if (bearbeiten) umschalten(false); }
   if (bearbeiten && !Mess && (e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); zurueck(); }
 });
@@ -33,7 +34,7 @@ function geh(s, merken = true) {
 }
 for (const b of document.querySelectorAll('[data-geh]')) b.onclick = () => geh(b.dataset.geh);
 $('heim').onclick = () => { Gast.mehr = false; leeren(); klasse = ''; geh('bilder'); };
-const ausHash = () => artAusHash() ? 'art' : Object.keys(HASH).find(k => '#' + HASH[k] === location.hash && (k !== 'plakat' || !alsGast())) || 'bilder';
-addEventListener('hashchange', () => { const s = ausHash(); if (s !== seite || s === 'art' && artAusHash() !== Artseite.id) geh(s, false); });
+const ausHash = () => artAusHash() ? 'art' : Object.keys(HASH).find(k => '#' + HASH[k] === seitenHash() && (k !== 'plakat' || !alsGast())) || 'bilder';
+addEventListener('hashchange', () => { if (fotoAusHash()) return fotoAusAdresse(); const s = ausHash(); if (s !== seite || s === 'art' && artAusHash() !== Artseite.id) geh(s, false); });
 let letzte = 0; const breite = new ResizeObserver(() => { const w = document.documentElement.clientWidth; if (w !== letzte) { letzte = w; if (!Zug) neuzeichnen(true); Mess?.lege?.(); } }); breite.observe(document.body);
 matchMedia('(prefers-color-scheme:light)').addEventListener('change', () => S.thema === 'auto' && neuzeichnen(true));

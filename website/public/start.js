@@ -8,7 +8,7 @@ async function laden(immer) {
 }
 (async () => {
   try { await laden(); } catch (e) { document.body.classList.add('bereit'); melden(e.message); return; } document.body.classList.add('bereit'); gastRahmen();
-  await linkAusAdresse(); geh(ausHash(), false);
+  await linkAusAdresse(); geh(ausHash(), false); fotoAusAdresse();
   Promise.all(['16px "Old Standard"', 'italic 16px "Old Standard"'].map(x => document.fonts?.load(x))).then(() => { gelegt.clear(); if (seite === 'tafel') tafel(true); });
   abgleichStarten(); if (besitzer()) { nachholen(); if (location.hash === '#passwort') { history.replaceState(null, '', '/'); passwortFenster(); } }
   // Neues von anderen Geräten holen, wenn die Seite wieder nach vorn kommt

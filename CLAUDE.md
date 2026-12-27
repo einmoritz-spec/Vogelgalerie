@@ -25,6 +25,7 @@ python3 website/pruefen/loeschen.py    # Löschen einzeln und viele, Nachfrage, 
 python3 website/pruefen/einspielen.py  # Sicherung einspielen, fehlende Arten in „Echte Größe“ (nach seite.py)
 python3 website/pruefen/herzen.py      # Herzen von Gästen (nach seite.py)
 python3 website/pruefen/grossansicht.py # Großansicht: Zurück, Zoom, kein Original für Gäste (nach seite.py)
+python3 website/pruefen/fotolink.py    # Adresse je Foto, wer sie öffnen darf, Artseite: Menü und nächste Art, Zähler am PC (nach seite.py)
 python3 website/pruefen/buehne.py      # Bühne auf der Startseite (nach seite.py)
 python3 website/pruefen/startseite.py  # Käfer bis Schwan, Jahreskreis, Farben, auch als Gast (nach buehne.py)
 python3 website/pruefen/blick.py       # „Echte Größe“: Zeichnung, Originalfoto, Hervorheben (nach seite.py)

@@ -52,7 +52,7 @@
     const g = bild(); s.classList.remove('handyzug'); s.style.removeProperty('--deck'); g.style.scale = ''; if (zuK) { g.style.translate = ''; zu(); } else zurueckgleiten(g);
   });
 
-  // „3 / 17“ in der Großansicht
+  // „3 / 17“ in der Großansicht, auch am PC (grossansicht.css)
   const zahl = neu('div'); zahl.id = 'handyzahl'; s.append(zahl);
   const zaehlen = () => { zahl.textContent = s.hidden || liste.length < 2 ? '' : `${nr + 1} / ${liste.length}`; };
   new MutationObserver(zaehlen).observe($('text'), { childList: true }); new MutationObserver(() => { zaehlen(); farbe(); }).observe(s, { attributes: true, attributeFilter: ['hidden'] });
