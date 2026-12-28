@@ -15,13 +15,13 @@ with sync_playwright() as p:
         g.click('#k-menue');g.click('#k-ansicht');g.wait_for_timeout(700);g.evaluate("document.querySelector('.logos').scrollIntoView({block:'center'})");g.wait_for_timeout(400);g.screenshot(path=f'{Z}/logo-{n}-wahl.png')
         for l,i in('lino',1),('farbe',2),('stich',0):
             g.locator('.logos button').nth(i).click();g.wait_for_timeout(200);ok(f'{n}: {l} gewählt',ist(g).startswith(l+' '+l+'-dunkel') and g.locator('.logos .an').count()==1)
-        g.keyboard.press('Escape')
+        g.keyboard.press('Escape');g.evaluate("S.buehne.an=false") # auf dem großen Startbild ist das Logo immer hell (kino.py)
         for l in('stich','lino','farbe'):
             for t in('dunkel','hell','schwarz'):
                 g.evaluate("([l,t])=>{S.logo=l;S.thema=t;neuzeichnen(true)}",[l,t]);g.wait_for_timeout(350);ok(f'{n}: {l} {t}',f"{l}-{'hell' if t=='hell' else 'dunkel'}.webp" in ist(g));g.screenshot(path=f'{Z}/logo-{n}-{l}-{t}.png',clip={'x':0,'y':0,'width':w,'height':min(h,260)})
         g.evaluate("document.documentElement.dataset.auftakt='papier'");ok(n+': auf dem Papier der Startseite dunkel','-hell.webp' in ist(g));g.evaluate("delete document.documentElement.dataset.auftakt")
         g.evaluate("S.logo='farbe';S.thema='hell';neuzeichnen(true);geh('tafel')");g.wait_for_timeout(900);g.screenshot(path=f'{Z}/logo-{n}-tafel.png');g.evaluate("S.thema='dunkel';geh('plakat')");g.wait_for_timeout(600);g.screenshot(path=f'{Z}/logo-{n}-plakat.png');g.click('#heim');ok(n+': Logo führt zu den Bildern',g.evaluate('seite')=='bilder')
-        g.evaluate("S.logo='stich';Speicher.merken();neuzeichnen(true)");ruhe(g);c.close()
+        g.evaluate("S.buehne.an=true;S.logo='stich';Speicher.merken();neuzeichnen(true)");ruhe(g);c.close()
     # Gäste: dieselbe Fassung, aber keine Einstellung, auch nicht in der Vorschau und mit einem Link für eine Auswahl
     c,g=seite(1440,900,False);g.evaluate("S.logo='farbe';Speicher.merken();neuzeichnen(true)");ruhe(g);code=g.evaluate("api('zugang').then(z=>z.code)");l=g.evaluate("jpost('links',{name:'logo',tage:1,auswahl:{f:FOTOS.slice(0,3).map(f=>f.id)}})")
     cq,q=seite(360,740,True,None);r=q.request;ok('Anmeldeseite hat Symbole',all(r.get(U+x).status==200 for x in('logo/stich-symbol.png','symbol-192.png','logo/lino-512.png','logo/farbe.webmanifest')) and r.get(U+'logo.js').status==404)

@@ -9,7 +9,7 @@ const buehneDa = () => S.buehne.an && S.start.art === 'wand' && seite === 'bilde
 const buehneGewaehlt = () => S.buehne.fotos.map(i => FOTO[i]).filter(Boolean);
 function buehneFotos() {
   const b = S.buehne, eigen = b.auto ? [] : buehneGewaehlt().slice(0, BUEHNE_MAX[b.art]); if (!b.auto && !klasse) return eigen;
-  const hier = f => !klasse || ART[f.art].k === klasse, l = S.reihe.map(i => FOTO[i]).filter(f => f && sichtbar(f) && hier(f)), r = [...new Set([...eigen.filter(hier), ...l.filter(quer), ...l.filter(f => !quer(f))])].slice(0, b.auto ? BUEHNE_AUTO[b.art] : eigen.length);
+  const hier = f => !klasse || ART[f.art].k === klasse, l = S.reihe.map(i => FOTO[i]).filter(f => f && sichtbar(f) && hier(f)), r = [...new Set([...eigen.filter(hier), ...l.filter(f => quer(f) !== kinoHoch()), ...l.filter(f => quer(f) === kinoHoch())])].slice(0, b.auto ? BUEHNE_AUTO[b.art] : eigen.length);
   return r.length ? r : eigen;
 }
 // Was oben steht, kann unten wegbleiben. Leer wird die Wand dadurch nie, und ein kleiner Bereich bleibt vollständig.
@@ -26,8 +26,8 @@ const mitBuehne = l => buehneDa() ? [...buehneFotos().filter(f => !l.includes(f)
 // Titel und Zeile unter den Punkten, nur wenn selbst etwas eingetragen ist
 const buehneText = () => ['titel', 'text'].map(k => S.buehne[k].trim() || gastWahl()[k].trim());
 function buehne() {
-  const B = $('buehne'), b = S.buehne, fs = buehneDa() ? buehneFotos() : []; B.hidden = !fs.length; if (B.hidden) { B.replaceChildren(); Buehne.schl = ''; return; }
-  B.className = `b-${b.art} h-${b.hoehe}` + (b.rand ? ' rand' : '') + (buehneStellen() ? ' stellt' : ''); B.style.setProperty('--ecken', S.ecken + 'px'); B.style.setProperty('--luft', Math.round(Math.min(S.abstand, 24) * (innerWidth <= 700 ? .6 : 1)) + 'px');
+  const B = $('buehne'), b = S.buehne, fs = buehneDa() ? buehneFotos() : []; B.hidden = !fs.length; if (B.hidden) { B.replaceChildren(); Buehne.schl = ''; kinoLage(); return; }
+  B.className = `b-${b.art} h-${b.hoehe === 'voll' ? 'hoch' : b.hoehe}` + (b.rand ? ' rand' : '') + (buehneStellen() ? ' stellt' : ''); kinoLage(); B.style.setProperty('--ecken', S.ecken + 'px'); B.style.setProperty('--luft', Math.round(Math.min(S.abstand, 24) * (innerWidth <= 700 ? .6 : 1)) + 'px');
   const schl = JSON.stringify([b.art, buehneText(), b.namen, fs.map(f => [f.id, f.k, f.art, ortName(f), ART[f.art].name, ART[f.art].lat])]);
   if (schl !== Buehne.schl) {
     Buehne.schl = schl; Buehne.i = Math.max(0, fs.findIndex(f => f.id === Buehne.dran)); const band = neu('div', 'bband'), n = fs.length, [h, p] = buehneText(), unten = neu('div', 'bunter'); if (h) unten.append(neu('h1', '', h)); if (p) unten.append(neu('p', '', p));
@@ -50,7 +50,7 @@ function buehne() {
     const f = k._f = FOTO[k._f.id], z = Math.ceil(Math.max(k.clientWidth, k.clientHeight * f.w / f.h)) + 'px'; buehneLage(k._i, f); if (k._i.sizes !== z) k._i.sizes = z; const satz = bildSatz(f); if (k._satz !== satz) { k._i.loading = b.art === 'galerie' && k !== k.parentNode.firstChild ? 'lazy' : 'eager'; k._i.srcset = k._satz = satz; } k.classList.toggle('dran', buehneStellen() && b.art === 'raster' && f.id === Buehne.dran);
   }
   if (b.art === 'galerie') { const d = B.firstChild, x = Buehne.i * d.clientWidth; if (Math.abs(d.scrollLeft - x) > 1 && !Buehne.faehrt) d.scrollTo({ left: x, behavior: 'instant' }); }
-  buehneTakt();
+  kinoLage(); buehneTakt();
 }
 const buehnePunkte = () => $('buehne').querySelectorAll('.bpunkte i').forEach((p, i) => p.classList.toggle('an', i === Buehne.i));
 function buehneZu(i, sanft = true) {
@@ -103,7 +103,7 @@ PFELD.buehne = () => {
     else z.append(tk(I.plus, 'Bilder wählen', () => { Buehne.wahl = true; inhalt(); $('feld').scrollTop = 0; }));
   }
   if (z.firstChild) teile.push(z); teile.push(neu('p', 'bhin', 'Bild auf der Bühne ziehen: Ausschnitt'));
-  teile.push(neu('h3', '', 'Höhe'), wahlreihe([['flach', 'Flach'], ['mittel', 'Mittel'], ['hoch', 'Hoch']], b.hoehe, k => buehneAendern(b => { b.hoehe = k; })), neu('h3', '', 'Breite'), wahlreihe([[false, 'Randlos'], [true, 'Mit Rand']], b.rand, k => buehneAendern(b => { b.rand = k; })));
+  teile.push(neu('h3', '', 'Höhe'), wahlreihe([['flach', 'Flach'], ['mittel', 'Mittel'], ['hoch', 'Hoch'], ['voll', 'Voll']], b.hoehe, k => buehneAendern(b => { b.hoehe = k; })), neu('h3', '', 'Breite'), wahlreihe([[false, 'Randlos'], [true, 'Mit Rand']], b.rand, k => buehneAendern(b => { b.rand = k; })));
   const t = neu('div', 'btexte'); t.append(text('Titel', 'titel', 60), text('Text darunter', 'text', 160)); teile.push(neu('h3', '', 'Schrift'), t, schalter('Artnamen', b.namen, () => buehneAendern(b => { b.namen = !b.namen; })));
   if (b.art === 'galerie') teile.push(schalter('Von selbst blättern', b.weiter, () => { Buehne.ruhe = false; buehneAendern(b => { b.weiter = !b.weiter; }); })); teile.push(schalter('Bilder auch unten zeigen', b.doppelt, () => buehneAendern(b => { b.doppelt = !b.doppelt; })), fuss()); return teile;
 };

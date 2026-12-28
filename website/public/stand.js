@@ -45,7 +45,7 @@ const I = Object.fromEntries(Object.entries({
 
 // ---------- Einstellungen ----------
 const GRUND = {
-  v: 2, zeit: 0, thema: 'dunkel', design: 1, ut: { an: true, wann: 'immer', lage: 'unter', name: true, lat: false, ort: false, datum: false },
+  v: 2, zeit: 0, thema: 'dunkel', design: 2, ut: { an: true, wann: 'immer', lage: 'unter', name: true, lat: false, ort: false, datum: false },
   layout: 'mosaik', format: 'quer', gross: 0, abstand: 20, ecken: 0, sort: 'eigen', gruppe: '', saat: 1,
   reihe: [], groesse: {}, schnitt: {}, weg: [],
   // Kategorien: g = ganze Gruppen, a = einzelne Arten, f = einzelne Fotos, jeweils 1 dabei oder 0 nicht dabei. Ohne Eintrag gilt der Lebensraum der Art.
@@ -53,7 +53,7 @@ const GRUND = {
   // fotos = gewählte Fotos je Art (ohne Eintrag: das vorgeschlagene, leer: nicht auf der Tafel), fest = von Hand gelegte Tafeln je Auswahl
   tafel: { fotos: {}, spiegel: {}, vorn: [], fest: {}, lage: 'frei', lat: true, cm: true, leiste: true, bild: 'blatt' },
   // Bühne oben auf der Startseite, siehe buehne.js
-  buehne: { an: true, art: 'bild', auto: true, fotos: [], punkt: {}, hoehe: 'mittel', rand: false, titel: '', text: '', namen: true, weiter: false, doppelt: false },
+  buehne: { an: true, art: 'bild', auto: true, fotos: [], punkt: {}, hoehe: 'voll', rand: false, titel: '', text: '', namen: true, weiter: false, doppelt: false },
   // Womit die Startseite beginnt, siehe auftakt.js: wand, groesse (Käfer bis Schwan), jahr oder farben. darunter = Bilderwand danach zeigen
   start: { art: 'wand', darunter: true, groesse: { auto: true, zahl: 10, arten: [], bild: 'natur', grund: 'papier', richtung: 'auf', leiste: true }, jahr: { beginn: 'heute', ton: true, lat: true, ort: true, dreht: false }, farben: { zahl: 120, nach: 'farbe', wechsel: false, gemischt: true } },
   // Was Gäste sehen und dürfen, siehe gaeste.js. zahl = so viele Bilder auf der Startseite (0 = alle), mehr = Knopf für den Rest, neue = neue Fotos sofort zeigen, neues = Reihe „Neu seit deinem letzten Besuch“, liste = Artenliste, ansicht = was sie für sich umstellen: false, 'thema' (hell oder dunkel) oder true (alles)
@@ -65,7 +65,12 @@ const GRUND = {
 };
 const startVoll = x => { const g = kopie(GRUND.start), n = { ...g, ...(x || {}) }; for (const k of ['groesse', 'jahr', 'farben']) n[k] = { ...g[k], ...(x?.[k] || {}) }; return n; };
 // Einmalige Umstellung auf das einheitliche Design (Dezember 2026): Namen unter die Bilder, ohne Latein, und ein großes Bild am Anfang. Danach gilt wieder, was eingestellt ist
-const designNeu = s => { if (!s || s.design) return s; const n = { ...s, design: 1 }; if (n.ut) n.ut = { ...n.ut, lage: 'unter', lat: false }; if (n.abstand === 10) n.abstand = 20; if (n.buehne && !n.buehne.an) { const { fotos, punkt } = n.buehne; n.buehne = { ...kopie(GRUND.buehne), ...(punkt && { punkt }), ...(fotos && { fotos }) }; } if (n.gast?.sicht) n.gast = { ...n.gast, sicht: designNeu(n.gast.sicht) }; return n; };
+// 1 = einheitliches Design, 2 = Kino (Startbild über den ganzen Schirm)
+const designNeu = (s, von = s?.design || 0) => {
+  if (!s || von > 1) return s; const n = { ...s, design: 2 };
+  if (!von) { if (n.ut) n.ut = { ...n.ut, lage: 'unter', lat: false }; if (n.abstand === 10) n.abstand = 20; if (n.buehne && !n.buehne.an) { const { fotos, punkt } = n.buehne; n.buehne = { ...kopie(GRUND.buehne), ...(punkt && { punkt }), ...(fotos && { fotos }) }; } }
+  if (n.buehne?.an) n.buehne = { ...n.buehne, hoehe: 'voll', rand: false, ...(n.buehne.art === 'raster' && { art: 'galerie' }) }; if (n.gast?.sicht) n.gast = { ...n.gast, sicht: designNeu(n.gast.sicht, von) }; return n;
+};
 // roh = Fotos behalten, die dieses Gerät noch nicht kennt
 const ergaenzt = (s, roh) => { if ((s.v || 1) < 2) { s = { ...s, v: 2 }; delete s.tafel; } s = designNeu(s); const n = { ...kopie(GRUND), ...s }; n.ut = { ...GRUND.ut, ...(s.ut || {}) }; n.tafel = { ...kopie(GRUND.tafel), ...(s.tafel || {}) }; n.buehne = { ...kopie(GRUND.buehne), ...(s.buehne || {}) }; n.start = startVoll(s.start); n.reihe = [...GRUND.reihe.filter(i => !n.reihe.includes(i)), ...n.reihe.filter(i => roh || kennt(i))]; if (!roh) for (const c of n.kat) for (const i in c.f) if (!kennt(i)) delete c.f[i]; n.gast = gastErgaenzt(s.gast, i => roh || kennt(i)); return n; };
 // Echt = der gespeicherte Stand. S ist fast immer dasselbe, nur in der Gästeansicht eine Sicht darauf (gaeste.js). Senden und Abgleichen nehmen immer Echt
@@ -87,7 +92,7 @@ const Speicher = {
     }
     for (const k of NURHIER) if (k in h) S[k] = k === 'ut' ? { ...S.ut, ...h.ut } : h[k]; for (const k of NURTAFEL) if (h.tafel && k in h.tafel) S.tafel[k] = h.tafel[k];
   },
-  merken() { S.zeit = Date.now(); if (Gast.an) S.gast.an = true; if (besitzer()) { clearTimeout(this.uhr); this.uhr = setTimeout(() => this.senden(), 700); return; } try { const h = Object.fromEntries(NURHIER.map(k => [k, S[k]])); h.tafel = Object.fromEntries(NURTAFEL.map(k => [k, S.tafel[k]])); h.von = this.vorgabe; h.design = 1; localStorage.setItem('vogel-hier', JSON.stringify(h)); } catch { } }
+  merken() { S.zeit = Date.now(); if (Gast.an) S.gast.an = true; if (besitzer()) { clearTimeout(this.uhr); this.uhr = setTimeout(() => this.senden(), 700); return; } try { const h = Object.fromEntries(NURHIER.map(k => [k, S[k]])); h.tafel = Object.fromEntries(NURTAFEL.map(k => [k, S.tafel[k]])); h.von = this.vorgabe; h.design = 2; localStorage.setItem('vogel-hier', JSON.stringify(h)); } catch { } }
 };
 async function api(weg, o = {}) {
   let r; try { r = await fetch('/api/' + weg, o); } catch { throw new Error('Keine Verbindung.'); } if (r.status === 401) { location.reload(); throw new Error('Bitte neu anmelden.'); }

@@ -20,5 +20,5 @@ async function buehneBlende(alt, bild) {
 }
 // Wer weiter unten war, sieht den neuen Bereich von vorn. Die Leiste klebt dabei am Handy an derselben Stelle
 function wandAnfang() {
-  const R = $('reiche'); if (!mobil() || R.hidden) return; R.style.position = 'static'; const y = R.getBoundingClientRect().top + scrollY - $('kopf').offsetHeight; R.style.position = ''; if (scrollY > y) scrollTo({ top: y, behavior: 'instant' });
+  const R = $('reiche'); if (!mobil() || R.hidden) return; R.style.position = 'static'; const y = R.getBoundingClientRect().top + scrollY - $('kopf').offsetHeight + parseFloat(getComputedStyle(R).marginBottom); R.style.position = ''; if (scrollY > y) scrollTo({ top: y, behavior: 'instant' });
 }
