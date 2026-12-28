@@ -37,7 +37,7 @@ function geh(s, merken = true) {
   for (const b of document.querySelectorAll('[data-geh]')) b.dataset.geh === (unterseite(s) ? 'bilder' : s) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
   scrollTo(0, 0); neuzeichnen(true); if (y && !merken) scrollTo(0, y); if (merken) location.hash = seitenName(s); artStelle(s, merken); albumStelle(s, merken);
 }
-for (const b of document.querySelectorAll('[data-geh]')) b.onclick = () => geh(b.dataset.geh);
+for (const b of document.querySelectorAll('[data-geh]')) b.onclick = () => seiteWechsel(b);
 $('heim').onclick = () => {
   if (seite === 'art') return artZurueck(); if (seite === 'alben') return albumZurueck();
   Gast.mehr = false; leeren(); klasse = ''; geh('bilder'); };

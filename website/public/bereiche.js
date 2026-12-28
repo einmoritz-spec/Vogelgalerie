@@ -1,5 +1,8 @@
 // Umschalten zwischen Alle, Vögel, Insekten … auf der Startseite: Leiste und Bühne bleiben stehen, nur die Bilder wechseln mit einer weichen Blende.
-const sanftJa = () => !matchMedia('(prefers-reduced-motion:reduce)').matches;
+function bereichWaehlen(knopf) {
+  klasse = knopf.dataset.k; wahl.art.clear(); cm.von = cm.bis = null; schliess(false); vogelwahl = null;
+  pilleDann(knopf, seite === 'bilder' ? [$('albreihe'), $('bilder')] : [], () => seite === 'bilder' ? bereichWechsel() : neuzeichnen());
+}
 function bereichWechsel() {
   const B = $('buehne'), band = B.hidden ? null : B.firstChild, schl = Buehne.schl, alt = band && sanftJa() ? buehneAbbild(band) : null; neuzeichnen(true); wandAnfang();
   if (alt && !B.hidden && schl !== Buehne.schl) { B.append(alt); buehneBlende(alt, B.firstChild.querySelector('.bk img')); }

@@ -26,7 +26,7 @@ with sync_playwright() as p:
         g.evaluate(ALT);auf(g);ok('Zweiter Besuch: nur die neuen, Ausgeblendetes nicht',g.evaluate(REIHE)=='neu_a,neu_b');s(g,'handy')
         ok('Reihe passt in die Breite',g.evaluate('document.documentElement.scrollWidth<=innerWidth'));auf(g);ok('Bleibt während des Besuchs',g.evaluate(REIHE)=='neu_a,neu_b')
         g.click('.nbk >> nth=0');g.wait_for_timeout(300);ok('Großansicht blättert durch die neuen',g.evaluate("liste.map(f=>f.id).sort().join()")=='neu_a,neu_b');g.go_back();g.wait_for_timeout(400)
-        g.click('#rmulde button >> nth=1');g.wait_for_timeout(300);ok('Im Bereich bleibt die Reihe stehen, sonst spränge die Seite',g.evaluate(REIHE)!='');g.click('#rmulde button >> nth=0')
+        g.click('#rmulde button >> nth=1');g.wait_for_timeout(800);ok('Im Bereich bleibt die Reihe stehen, sonst spränge die Seite',g.evaluate(REIHE)!='');g.click('#rmulde button >> nth=0')
         g.click('#neues .sym');ok('Ausblenden',g.evaluate(REIHE)=='');auf(g);ok('Bleibt ausgeblendet',g.evaluate(REIHE)=='')
         m.evaluate("S.weg=[];Speicher.merken()");ruhe(m);auf(g);ok('Später Freigegebenes ist neu und holt die Reihe zurück','neu_c' in g.evaluate(REIHE))
         g.evaluate(ALT);auf(g);ok('Nächster Besuch: nichts mehr neu',g.evaluate(REIHE)=='')
@@ -50,7 +50,7 @@ with sync_playwright() as p:
             x.click('#alliste h2 button >> nth=0');ok(n+': Gruppe zuklappen',x.evaluate("document.querySelector('.alg').hidden"));x.click('#alliste h2 button >> nth=0')
             x.fill('#alsuche',A[:6]);ok(n+': Suche',x.locator('.alz:visible').count()==1 and x.evaluate("document.activeElement.id")=='alsuche');x.fill('#alsuche','gibtsnicht');ok(n+': nichts gefunden',x.locator('.alnix').count()==1);x.fill('#alsuche','')
             x.evaluate("scrollTo(0,200)");y=x.evaluate('scrollY');x.evaluate("a=>artAuf(a)",m.evaluate("FOTO.neu_a.art"));x.wait_for_timeout(300);ok(n+': öffnet die Art',x.evaluate('seite')=='art');x.go_back();x.wait_for_timeout(500);ok(n+': Zurück an dieselbe Stelle',x.evaluate('seite')=='arten' and abs(x.evaluate('scrollY')-y)<3)
-            x.click('#rmulde button >> nth=1');x.wait_for_timeout(200);ok(n+': Bereich gilt',0<x.locator('.alz').count()<len(soll));x.reload();x.wait_for_selector('.alz');ok(n+': Adresse bleibt',x.evaluate('seite')=='arten');cx.close()
+            x.click('#rmulde button >> nth=1');x.wait_for_timeout(700);ok(n+': Bereich gilt',0<x.locator('.alz').count()<len(soll));x.reload();x.wait_for_selector('.alz');ok(n+': Adresse bleibt',x.evaluate('seite')=='arten');cx.close()
         # Besitzer: Artenliste ja, Reihe nein, Bearbeiten führt zu den Bildern
         auf(m);ok('Besitzer: keine Reihe',m.evaluate(REIHE)=='');m.click('#k-menue');m.click('#m-arten');s(m,'pc-ich');m.click('#k-menue');m.click('#k-edit');ok('Bearbeiten führt zu den Bildern',m.evaluate("seite==='bilder'&&bearbeiten&&!$('dock').hidden"));m.evaluate("umschalten(false)")
         # Abschalten

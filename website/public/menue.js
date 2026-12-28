@@ -6,7 +6,7 @@ function reiche() {
   const R = $('reiche'), da = klassenDa().filter(k => seite === 'bilder' || k !== 'l'); R.hidden = da.length < 2 || seite !== 'tafel' && !gastWahl().reiche || ['plakat', 'art', 'alben'].includes(seite); if (R.hidden) return R.replaceChildren();
   // Mulde wie beim Umschalter. Die Knöpfe bleiben stehen, solange die Bereiche gleich sind, sonst könnte der weiche Knopf nicht gleiten
   const keys = seite === 'tafel' ? da : ['', ...da]; let m = R.firstElementChild;
-  if (!m || m.dataset.keys !== keys.join()) { m = neu('div'); m.id = 'rmulde'; m.dataset.keys = keys.join(); m.append(neu('i'), ...keys.map(k => { const b = neu('button', '', k ? KLASSEN[k] : 'Alle'); b.dataset.k = k; b.onclick = () => { klasse = k; wahl.art.clear(); cm.von = cm.bis = null; schliess(false); vogelwahl = null; seite === 'bilder' ? bereichWechsel() : neuzeichnen(); }; return b; })); R.replaceChildren(m); gleiter(m); }
+  if (!m || m.dataset.keys !== keys.join()) { m = neu('div'); m.id = 'rmulde'; m.dataset.keys = keys.join(); m.append(neu('i'), ...keys.map(k => { const b = neu('button', '', k ? KLASSEN[k] : 'Alle'); b.dataset.k = k; b.onclick = () => bereichWaehlen(b); return b; })); R.replaceChildren(m); gleiter(m); }
   for (const b of m.querySelectorAll('button')) { const an = b.dataset.k === Reich; if (an === b.hasAttribute('aria-current')) continue; if (an) { b.setAttribute('aria-current', 'true'); m.scrollTo({ left: b.offsetLeft - (m.clientWidth - b.offsetWidth) / 2, behavior: m.classList.contains('da') ? 'smooth' : 'instant' }); } else b.removeAttribute('aria-current'); }
 }
 // Alles hinter dem Knopf oben rechts. Neben ihm stehen nur gesetzte Filter, damit man sieht, dass gefiltert ist
