@@ -53,7 +53,7 @@ const GRUND = {
   // fotos = gewählte Fotos je Art (ohne Eintrag: das vorgeschlagene, leer: nicht auf der Tafel), fest = von Hand gelegte Tafeln je Auswahl
   tafel: { fotos: {}, spiegel: {}, vorn: [], fest: {}, lage: 'frei', lat: true, cm: true, leiste: true, bild: 'blatt' },
   // Bühne oben auf der Startseite, siehe buehne.js
-  buehne: { an: true, art: 'bild', auto: true, fotos: [], punkt: {}, hoehe: 'mittel', rand: false, titel: '', text: '', namen: false, weiter: false, doppelt: false },
+  buehne: { an: true, art: 'bild', auto: true, fotos: [], punkt: {}, hoehe: 'mittel', rand: false, titel: '', text: '', namen: true, weiter: false, doppelt: false },
   // Womit die Startseite beginnt, siehe auftakt.js: wand, groesse (Käfer bis Schwan), jahr oder farben. darunter = Bilderwand danach zeigen
   start: { art: 'wand', darunter: true, groesse: { auto: true, zahl: 10, arten: [], bild: 'natur', grund: 'papier', richtung: 'auf', leiste: true }, jahr: { beginn: 'heute', ton: true, lat: true, ort: true, dreht: false }, farben: { zahl: 120, nach: 'farbe', wechsel: false, gemischt: true } },
   // Was Gäste sehen und dürfen, siehe gaeste.js. zahl = so viele Bilder auf der Startseite (0 = alle), mehr = Knopf für den Rest, neue = neue Fotos sofort zeigen, neues = Reihe „Neu seit deinem letzten Besuch“, liste = Artenliste, ansicht = was sie für sich umstellen: false, 'thema' (hell oder dunkel) oder true (alles)

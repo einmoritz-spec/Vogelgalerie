@@ -22,29 +22,27 @@ const buehneLage = (i, f) => { const [x, y] = buehnePunkt(f, i.parentNode); i.st
 
 // Die Großansicht blättert durch beides: erst die Bühne, dann was darunter steht
 const mitBuehne = l => buehneDa() ? [...buehneFotos().filter(f => !l.includes(f)), ...l] : l;
-// Titel und Zeile unter dem Bild. Ohne eigenen Text der Name und was es zu sehen gibt
-function buehneText() {
-  const b = S.buehne, g = gastWahl(), n = FOTOS.filter(sichtbar), arten = new Set(n.map(f => f.art).filter(a => !ART[a].ohne)).size;
-  return [b.titel.trim() || g.titel.trim() || g.name.trim() || NAME, b.text.trim() || g.text.trim() || bilderText(n.length) + (arten ? `, ${arten} ${arten === 1 ? 'Art' : 'Arten'}` : '')];
-}
+// Titel und Zeile unter den Punkten, nur wenn selbst etwas eingetragen ist
+const buehneText = () => ['titel', 'text'].map(k => S.buehne[k].trim() || gastWahl()[k].trim());
 function buehne() {
   const B = $('buehne'), b = S.buehne, fs = buehneDa() ? buehneFotos() : []; B.hidden = !fs.length; if (B.hidden) { B.replaceChildren(); Buehne.schl = ''; return; }
   B.className = `b-${b.art} h-${b.hoehe}` + (b.rand ? ' rand' : '') + (buehneStellen() ? ' stellt' : ''); B.style.setProperty('--ecken', S.ecken + 'px'); B.style.setProperty('--luft', Math.round(Math.min(S.abstand, 24) * (innerWidth <= 700 ? .6 : 1)) + 'px');
-  const schl = JSON.stringify([b.art, buehneText(), b.namen, fs.map(f => [f.id, f.k, f.art, ART[f.art].name, ART[f.art].lat])]);
+  const schl = JSON.stringify([b.art, buehneText(), b.namen, fs.map(f => [f.id, f.k, f.art, ortName(f), ART[f.art].name, ART[f.art].lat])]);
   if (schl !== Buehne.schl) {
-    Buehne.schl = schl; Buehne.i = Math.max(0, fs.findIndex(f => f.id === Buehne.dran)); const band = neu('div', 'bband'), n = fs.length, [h, p] = buehneText(), unten = neu('div', 'bunter'), text = neu('div'); text.append(neu('h1', '', h), neu('p', b.text.trim() || gastWahl().text.trim() ? '' : 'bzahl', p)); unten.append(text); if (b.namen && b.art !== 'raster') unten.append(neu('div', 'bname'));
+    Buehne.schl = schl; Buehne.i = Math.max(0, fs.findIndex(f => f.id === Buehne.dran)); const band = neu('div', 'bband'), n = fs.length, [h, p] = buehneText(), unten = neu('div', 'bunter'); if (h) unten.append(neu('h1', '', h)); if (p) unten.append(neu('p', '', p));
     band.append(...fs.map(f => {
       const k = neu('button', 'bk'), i = neu('img'), name = ART[f.art].name; k.type = 'button'; k.setAttribute('aria-label', name); i.alt = ''; i.draggable = false; k._f = f; k._i = i; k.append(i);
       if (b.art === 'raster' && b.namen) { const d = neu('span', 'drauf fest'), u = neu('span', 'ut'), l = neu('span', 'ut1'); l.append(neu('b', '', name)); u.append(l); d.append(u); k.append(d); }
+      if (b.art !== 'raster' && b.namen) { const t = neu('span', 'btext'), a = ART[f.art]; t.append(neu('b', '', ortName(f) || a.name), ...(a.lat ? [neu('i', '', a.lat)] : [])); k.append(t); }
       k.onclick = () => { if (buehneStellen()) return; if (bearbeiten) return buehneAuf(); zeigen(f.id); }; k.addEventListener('pointerdown', e => buehneZiehen(e, k)); return k;
     }));
     const teile = [band];
     if (b.art === 'raster') { const gross = n % 2 && n > 1; band.classList.toggle('gross', !!gross); band.style.setProperty('--sp', gross ? 2 + (n - 1) / 2 : n < 4 ? n : n / 2); band.style.setProperty('--zl', n < 3 ? n : gross ? 2 + (n - 1) / 2 : n / 2); band.classList.toggle('eine', n < 3); }
     if (b.art === 'galerie' && n > 1) {
       for (const [d, bild, name] of [[-1, '<path d="M15 4l-8 8 8 8"/>', 'Vorheriges Bild'], [1, '<path d="M9 4l8 8-8 8"/>', 'Nächstes Bild']]) { const p = neu('button', 'bpf ' + (d < 0 ? 'li' : 're')); p.type = 'button'; p.innerHTML = `<svg viewBox="0 0 24 24">${bild}</svg>`; p.setAttribute('aria-label', name); p.onclick = () => { Buehne.ruhe = true; buehneZu(Buehne.i + d); }; teile.push(p); }
-      const p = neu('div', 'bpunkte'); p.append(...fs.map(() => neu('i'))); teile.push(p); band.addEventListener('scroll', () => { const i = Math.round(band.scrollLeft / band.clientWidth); if (i !== Buehne.i && fs[i]) { Buehne.i = i; buehneName(); } }, { passive: true });
+      const p = neu('div', 'bpunkte'); p.append(...fs.map(() => neu('i'))); teile.push(p); band.addEventListener('scroll', () => { const i = Math.round(band.scrollLeft / band.clientWidth); if (i !== Buehne.i && fs[i]) { Buehne.i = i; buehnePunkte(); } }, { passive: true });
     }
-    B.replaceChildren(...teile, unten); buehneName();
+    B.replaceChildren(...teile, ...(h || p ? [unten] : [])); buehnePunkte();
   }
   for (const k of B.querySelectorAll('.bk')) { // erst messen, dann laden: so holt der Browser gleich die passende Größe
     const f = k._f = FOTO[k._f.id], z = Math.ceil(Math.max(k.clientWidth, k.clientHeight * f.w / f.h)) + 'px'; buehneLage(k._i, f); if (k._i.sizes !== z) k._i.sizes = z; const satz = bildSatz(f); if (k._satz !== satz) { k._i.loading = b.art === 'galerie' && k !== k.parentNode.firstChild ? 'lazy' : 'eager'; k._i.srcset = k._satz = satz; } k.classList.toggle('dran', buehneStellen() && b.art === 'raster' && f.id === Buehne.dran);
@@ -52,10 +50,7 @@ function buehne() {
   if (b.art === 'galerie') { const d = B.firstChild, x = Buehne.i * d.clientWidth; if (Math.abs(d.scrollLeft - x) > 1 && !Buehne.faehrt) d.scrollTo({ left: x, behavior: 'instant' }); }
   buehneTakt();
 }
-function buehneName() {
-  const B = $('buehne'), k = B.querySelectorAll('.bk')[Buehne.i], n = B.querySelector('.bname'); if (n && k) { const a = ART[k._f.art]; n.replaceChildren(neu('b', '', a.name), ...(a.lat ? [neu('i', '', a.lat)] : [])); }
-  B.querySelectorAll('.bpunkte i').forEach((p, i) => p.classList.toggle('an', i === Buehne.i));
-}
+const buehnePunkte = () => $('buehne').querySelectorAll('.bpunkte i').forEach((p, i) => p.classList.toggle('an', i === Buehne.i));
 function buehneZu(i, sanft = true) {
   const d = $('buehne').querySelector('.bband'), n = d?.children.length; if (!n || S.buehne.art !== 'galerie') return; i = (i + n) % n; clearTimeout(Buehne.faehrt); Buehne.faehrt = setTimeout(() => { Buehne.faehrt = 0; }, 900);
   d.scrollTo({ left: i * d.clientWidth, behavior: sanft && !matchMedia('(prefers-reduced-motion:reduce)').matches ? 'smooth' : 'instant' });

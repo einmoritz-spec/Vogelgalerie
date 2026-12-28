@@ -21,7 +21,7 @@ body{font-size:var(--text)}
 /* Titel, Abschnitte, Namen */
 :is(#titel,.arttitel,#albseite,.alkopf,.bunter) h1{font:var(--titel)/1.04 var(--buch);letter-spacing:-.012em;hyphens:auto;overflow-wrap:break-word;font-variant-numeric:lining-nums;white-space:normal}
 #titel p,.arttitel p,.bunter p{font:italic var(--name)/1.3 var(--buch);color:var(--leise)}
-.albwann,.bunter .bzahl,#titel p.wo{font:500 var(--text)/1.4 Mona,system-ui,sans-serif;color:var(--leise)}
+.albwann,#titel p.wo{font:500 var(--text)/1.4 Mona,system-ui,sans-serif;color:var(--leise)}
 #titel{padding:16px var(--rd) 20px;display:block}#titel p,.arttitel p,.albwann,.bunter p{padding-top:8px}
 .alballe,.nbkopf h2,.gk,#alliste h2 span,#text b,#karte>header h1,.ko-kopf h2,:is(#fenster,#hoch>header,#loesch,#albfenster,.mkopf) h2,.kname{font:var(--ab)/1.15 var(--buch)}
 .albname,.albgitter .albname,.albband .albname,.artnb b,.altext b,.nbname{font:var(--name)/1.2 var(--buch)}.altext i,#text i,.gk i{font:italic 17px/1.3 var(--buch)}
@@ -33,11 +33,12 @@ body{font-size:var(--text)}
 .nbkopf{padding:0 calc(var(--rd) - 10px) 8px var(--rd)}.nbreihe,.albband{padding-inline:var(--rd);scroll-padding:0 var(--rd)}.alballe{margin-left:var(--rd)}#gastraus{margin-inline:var(--rd)}
 @media(min-width:901px){.blatt{margin:0 var(--rd)}}
 
-/* Startseite: großes Bild, darunter Titel und Zeile */
-#buehne{--h:64vh;margin-bottom:0}.bunter,.rand .bunter{display:flex;align-items:flex-start;justify-content:space-between;gap:8px 32px;padding:36px var(--rd) 32px}.rand .bunter{padding-inline:0}
-#buehne.rand{margin:0 var(--rd)}.bname{padding-top:10px;font-size:var(--text);color:var(--tinte)}.bname i{font:italic 17px/1.3 var(--buch);color:var(--leise)}
-@media(max-width:900px){.bunter,.rand .bunter{padding-block:24px;flex-direction:column}.bname{margin:0;padding:0;max-width:none;text-align:left}}
+/* Startseite: großes Bild mit dem Namen darauf, darunter die Punkte und, wenn eingetragen, Titel und Zeile */
+#buehne{--h:64vh;margin-bottom:18px}.bunter,.rand .bunter{padding:24px var(--rd) 8px}.rand .bunter{padding-inline:0}
+#buehne.rand{margin:0 var(--rd) 18px}
+@media(max-width:900px){#buehne,#buehne.rand{margin-bottom:8px}}
 @media(max-width:700px){#buehne{--h:68vw}#buehne.h-flach{--h:48vw}#buehne.h-hoch{--h:120vw}}
+@media(min-width:701px){#buehne.b-galerie.h-hoch{--h:calc(100svh - var(--kopf) - 40px)}} /* die Punkte bleiben mit im Bild */
 
 /* Seite je Art */
 .artkopf{display:block;padding:0 0 32px}.artgross{display:block;position:relative;overflow:hidden;background:var(--platz)}.artgross img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -54,6 +55,8 @@ body{font-size:var(--text)}
 /* Artenliste */
 .alkopf{padding:16px 0 16px}#alliste h2{border-color:var(--linie)}#artenliste #reiche{position:static;padding:0 0 20px;margin-right:calc(-1*var(--rd));background:none}
 @media(min-width:901px){.alkopf{align-items:center}#artenliste #reiche{margin-right:0}}
+/* Am Handy füllen die Bereiche genau die Breite zwischen den Rändern, erst bei vielen lassen sie sich schieben */
+@media(max-width:700px){#reiche{padding-right:var(--rd)}#rmulde{flex:1 1 0;min-width:0}#rmulde button{flex:1 0 auto;padding:0 10px}#artenliste #reiche{margin-right:0}}
 
 /* Schalter, Suchfelder, Knöpfe */
 .reihe{background:var(--wm);border-radius:var(--rund);padding:3px;box-shadow:var(--mulde)}.reihe button{border-radius:19px;font-size:var(--klein)}.reihe .an{background:var(--wk);box-shadow:var(--weich)}:is(.reihe.bilder,.logos,.aufarten){border-radius:var(--karte)}:is(.reihe.bilder,.logos,.aufarten) button{border-radius:15px}
