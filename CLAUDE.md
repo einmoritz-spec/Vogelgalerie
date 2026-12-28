@@ -47,6 +47,7 @@ python3 website/pruefen/logo.py        # Logo oben links, umstellen, Gäste (nac
 python3 website/pruefen/design.py      # Gleiche Titel und Ränder, Startbild, Pfeil zurück, Umstellung alter Stände, Anmeldeseite (direkt nach seite.py)
 python3 website/pruefen/karte.py       # Karte der Fotoorte, Gäste nur grob (direkt nach seite.py, ändert Orte)
 python3 website/pruefen/standort.py    # Genauer Aufnahmeort nur für den Besitzer, genaue Karte, Nachtragen, Gäste nicht (direkt nach seite.py, ändert Orte)
+python3 website/pruefen/umschalten.py  # Zwischen den Bereichen umschalten, ohne dass etwas springt (nach seite.py)
 python3 website/pruefen/handy.py       # Handy: Leisten, Wegziehen, Zurück (nach seite.py)
 node website/pruefen/groesse.mjs; node website/pruefen/lebensraum.mjs; node website/pruefen/auswahl.mjs
 ```

@@ -3,16 +3,17 @@
 const Buehne = { schl: '', i: 0, uhr: 0, ruhe: false, dran: null, wahl: false, such: '' };
 const BUEHNE_MAX = { bild: 1, raster: 9, galerie: 12 }, BUEHNE_AUTO = { bild: 1, raster: 5, galerie: 6 };
 const buehneStellen = () => offen === 'buehne';
-// Zu sehen nur auf der Startseite selbst, nicht wenn gefiltert oder ein Bereich gewählt ist
-const buehneDa = () => S.buehne.an && S.start.art === 'wand' && seite === 'bilder' && !klasse && !gefiltert();
+// Zu sehen nur auf der Startseite, nicht wenn gefiltert ist. In einem Bereich bleibt sie stehen und zeigt Bilder daraus, sonst spränge beim Umschalten die ganze Seite
+const buehneDa = () => S.buehne.an && S.start.art === 'wand' && seite === 'bilder' && !gefiltert();
 // Alle gewählten Fotos, auch die, für die in der jetzigen Form kein Platz ist
 const buehneGewaehlt = () => S.buehne.fotos.map(i => FOTO[i]).filter(Boolean);
 function buehneFotos() {
-  const b = S.buehne; if (!b.auto) return buehneGewaehlt().slice(0, BUEHNE_MAX[b.art]);
-  const l = S.reihe.map(i => FOTO[i]).filter(f => f && sichtbar(f)); return [...l.filter(quer), ...l.filter(f => !quer(f))].slice(0, BUEHNE_AUTO[b.art]);
+  const b = S.buehne, eigen = b.auto ? [] : buehneGewaehlt().slice(0, BUEHNE_MAX[b.art]); if (!b.auto && !klasse) return eigen;
+  const hier = f => !klasse || ART[f.art].k === klasse, l = S.reihe.map(i => FOTO[i]).filter(f => f && sichtbar(f) && hier(f)), r = [...new Set([...eigen.filter(hier), ...l.filter(quer), ...l.filter(f => !quer(f))])].slice(0, b.auto ? BUEHNE_AUTO[b.art] : eigen.length);
+  return r.length ? r : eigen;
 }
-// Was oben steht, kann unten wegbleiben. Leer wird die Wand dadurch nie.
-function ohneBuehne(l) { if (!buehneDa() || S.buehne.doppelt) return l; const oben = new Set(buehneFotos().map(f => f.id)), r = l.filter(f => !oben.has(f.id)); return r.length ? r : l; }
+// Was oben steht, kann unten wegbleiben. Leer wird die Wand dadurch nie, und ein kleiner Bereich bleibt vollständig.
+function ohneBuehne(l) { if (!buehneDa() || S.buehne.doppelt) return l; const oben = new Set(buehneFotos().map(f => f.id)), r = l.filter(f => !oben.has(f.id)); return r.length >= (klasse ? oben.size : 1) ? r : l; }
 // Ohne eigenen Ausschnitt sitzt das Tier in der Mitte. Ist es höher als die Bühne, bleibt der Kopf im Bild
 function buehnePunkt(f, k) {
   if (S.buehne.punkt[f.id]) return S.buehne.punkt[f.id]; if (!f.bx) return [.5, quer(f) ? .4 : .3]; const [cx, cy, bw, bh] = f.bx, s = Math.max(k.clientWidth / f.w, k.clientHeight / f.h) || 1, v = k.clientHeight / s, b = k.clientWidth / s;
@@ -40,11 +41,12 @@ function buehne() {
     if (b.art === 'raster') { const gross = n % 2 && n > 1; band.classList.toggle('gross', !!gross); band.style.setProperty('--sp', gross ? 2 + (n - 1) / 2 : n < 4 ? n : n / 2); band.style.setProperty('--zl', n < 3 ? n : gross ? 2 + (n - 1) / 2 : n / 2); band.classList.toggle('eine', n < 3); }
     if (b.art === 'galerie' && n > 1) {
       for (const [d, bild, name] of [[-1, '<path d="M15 4l-8 8 8 8"/>', 'Vorheriges Bild'], [1, '<path d="M9 4l8 8-8 8"/>', 'Nächstes Bild']]) { const p = neu('button', 'bpf ' + (d < 0 ? 'li' : 're')); p.type = 'button'; p.innerHTML = `<svg viewBox="0 0 24 24">${bild}</svg>`; p.setAttribute('aria-label', name); p.onclick = () => { Buehne.ruhe = true; buehneZu(Buehne.i + d); }; teile.push(p); }
-      const p = neu('div', 'bpunkte'); p.append(...fs.map(() => neu('i'))); teile.push(p); band.addEventListener('scroll', () => { const i = Math.round(band.scrollLeft / band.clientWidth); if (i !== Buehne.i && fs[i]) { Buehne.i = i; buehnePunkte(); } }, { passive: true });
+      band.addEventListener('scroll', () => { const i = Math.round(band.scrollLeft / band.clientWidth); if (i !== Buehne.i && fs[i]) { Buehne.i = i; buehnePunkte(); } }, { passive: true });
     }
+    if (b.art === 'galerie' && (n > 1 || klasse)) { const p = neu('div', 'bpunkte'); if (n > 1) p.append(...fs.map(() => neu('i'))); teile.push(p); } // im Bereich bleibt die Zeile auch bei einem Bild, damit nichts verrutscht
     B.replaceChildren(...teile, ...(h || p ? [unten] : [])); buehnePunkte();
   }
-  for (const k of B.querySelectorAll('.bk')) { // erst messen, dann laden: so holt der Browser gleich die passende Größe
+  for (const k of B.firstChild.querySelectorAll('.bk')) { // erst messen, dann laden: so holt der Browser gleich die passende Größe
     const f = k._f = FOTO[k._f.id], z = Math.ceil(Math.max(k.clientWidth, k.clientHeight * f.w / f.h)) + 'px'; buehneLage(k._i, f); if (k._i.sizes !== z) k._i.sizes = z; const satz = bildSatz(f); if (k._satz !== satz) { k._i.loading = b.art === 'galerie' && k !== k.parentNode.firstChild ? 'lazy' : 'eager'; k._i.srcset = k._satz = satz; } k.classList.toggle('dran', buehneStellen() && b.art === 'raster' && f.id === Buehne.dran);
   }
   if (b.art === 'galerie') { const d = B.firstChild, x = Buehne.i * d.clientWidth; if (Math.abs(d.scrollLeft - x) > 1 && !Buehne.faehrt) d.scrollTo({ left: x, behavior: 'instant' }); }

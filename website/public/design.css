@@ -76,3 +76,5 @@ body{font-size:var(--text)}
 
 /* Karte */
 #karte>header{padding-left:var(--rd);padding-right:calc(var(--rd) - 11px)}#kzoom,#klos{border-radius:var(--rund)}#kzoom .sym:first-child{border-radius:var(--rund) var(--rund) 0 0}#kzoom .sym:last-child{border-radius:0 0 var(--rund) var(--rund)}
+/* Auch ein Bereich mit wenigen Bildern füllt den Schirm, sonst rutschte die Seite beim Umschalten nach oben */
+#bilder{min-height:calc(100svh - var(--kopf) - 52px)}

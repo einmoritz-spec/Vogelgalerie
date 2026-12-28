@@ -20,8 +20,8 @@ addEventListener('popstate', () => {
   const v = Ordner.von; if (Ordner.jetzt && v?.hash === location.hash) { leeren(); for (const [k, l] of v.wahl) l.forEach(x => wahl[k].add(x)); Object.assign(cm, v.cm); klasse = v.klasse; neuzeichnen(true); scrollTo(0, v.y); }
   Ordner.jetzt = '';
 });
-// Überschrift der Wand: die Art, wenn nur eine zu sehen ist, sonst der gewählte Ort und die Zeit
+// Überschrift der Wand: die Art, wenn nur eine zu sehen ist (außer „Landschaft“ im Bereich Landschaften, das steht schon in der Leiste), sonst der gewählte Ort und die Zeit
 function wandTitel(eine) {
-  const T = $('titel'); if (gastTitel(T)) return; const ein = s => s.size === 1 ? [...s][0] : '', wo = [ein(wahl.ort), ein(wahl.zeit) && ftext.zeit(ein(wahl.zeit))].filter(Boolean), h = eine ? eine.name : wo.shift(); T.hidden = !h; if (!h) return;
+  const T = $('titel'); if (gastTitel(T)) return; const ein = s => s.size === 1 ? [...s][0] : '', wo = [ein(wahl.ort), ein(wahl.zeit) && ftext.zeit(ein(wahl.zeit))].filter(Boolean), h = eine && !(eine.ohne && klasse) ? eine.name : wo.shift(); T.hidden = !h; if (!h) return;
   T.replaceChildren(neu('h1', '', h), ...(eine?.lat ? [neu('p', '', eine.lat)] : []), ...(wo.length ? [neu('p', 'wo', wo.join(', '))] : []));
 }

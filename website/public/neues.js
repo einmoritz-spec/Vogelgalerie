@@ -9,7 +9,7 @@ function neuesMerken(b) {
 }
 function neuesSichern(alle) { try { alle ||= JSON.parse(localStorage.getItem(Neues.ort)).alle; localStorage.setItem(Neues.ort, JSON.stringify({ zeit: Date.now(), zu: Neues.zu, neu: [...Neues.ids], alle })); } catch { } }
 function neuesFotos() {
-  if (besitzer() || !S.gast.neues || Neues.zu || !Neues.ids.size || !startseite()) return []; const da = FOTOS.filter(sichtbar), l = da.filter(f => Neues.ids.has(f.id)); return l.length < da.length ? l : []; // ist alles neu, sagt die Reihe nichts
+  if (besitzer() || !S.gast.neues || Neues.zu || !Neues.ids.size || seite !== 'bilder' || gefiltert()) return []; const da = FOTOS.filter(sichtbar), l = da.filter(f => Neues.ids.has(f.id)); return l.length < da.length ? l : []; // ist alles neu, sagt die Reihe nichts
 }
 function neues() {
   const N = $('neues'), fs = neuesFotos(), schl = fs.map(f => f.id + f.k).join(); N.hidden = !fs.length; if (schl === Neues.schl) return; Neues.schl = schl; if (!fs.length) return N.replaceChildren(); // sonst bleibt die Reihe stehen, wo man sie hingeschoben hat
