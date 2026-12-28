@@ -56,7 +56,7 @@ body{font-size:var(--text)}
 .alkopf{padding:16px 0 16px}#alliste h2{border-color:var(--linie)}#artenliste #reiche{position:static;padding:0 0 20px;margin-right:calc(-1*var(--rd));background:none}
 @media(min-width:901px){.alkopf{align-items:center}#artenliste #reiche{margin-right:0}}
 /* Am Handy füllen die Bereiche genau die Breite zwischen den Rändern, erst bei vielen lassen sie sich schieben */
-@media(max-width:700px){#reiche{padding-right:var(--rd)}#rmulde{flex:1 1 0;min-width:0}#rmulde button{flex:1 0 auto;padding:0 10px}#artenliste #reiche{margin-right:0}}
+@media(max-width:700px){#reiche{padding-right:var(--rd)}#rmulde{flex:1 1 0;min-width:0}#rmulde button{flex:1 0 auto;padding:0 10px;text-align:center}#artenliste #reiche{margin-right:0}}
 
 /* Schalter, Suchfelder, Knöpfe */
 .reihe{background:var(--wm);border-radius:var(--rund);padding:3px;box-shadow:var(--mulde)}.reihe button{border-radius:19px;font-size:var(--klein)}.reihe .an{background:var(--wk);box-shadow:var(--weich)}:is(.reihe.bilder,.logos,.aufarten){border-radius:var(--karte)}:is(.reihe.bilder,.logos,.aufarten) button{border-radius:15px}
