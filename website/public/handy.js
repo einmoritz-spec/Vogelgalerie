@@ -49,7 +49,7 @@
 
   const s = $('schau'), bild = () => $('band').children[nr];
   ziehbar($('band'), () => Zoom.k === 1, dy => { const g = bild(); s.classList.add('handyzug'); s.style.setProperty('--deck', Math.max(.25, 1 - dy / 500)); g.style.translate = `0 ${dy}px`; g.style.scale = Math.max(.8, 1 - dy / 1600); }, zuK => {
-    const g = bild(); s.classList.remove('handyzug'); s.style.removeProperty('--deck'); g.style.scale = ''; if (zuK) { g.style.translate = ''; zu(); } else zurueckgleiten(g);
+    const g = bild(), auf = () => { s.classList.remove('handyzug'); s.style.removeProperty('--deck'); g.style.scale = ''; }; if (zuK) fluss(() => { auf(); g.style.translate = ''; zu(); }); else { auf(); zurueckgleiten(g); }
   });
 
   // „3 / 17“ in der Großansicht, auch am PC (grossansicht.css)

@@ -10,7 +10,7 @@
 .kino #reiche{position:relative;z-index:19;height:var(--kb);min-height:0;padding:8px var(--rd);margin-top:calc(-1*(var(--kb) + var(--ku) + env(safe-area-inset-bottom,0px)));margin-bottom:calc(var(--ku) + env(safe-area-inset-bottom,0px) + 14px);align-items:center}
 .aufbild :is(#kopf,#reiche){--tinte:#fff;--leise:#ffffffd0;--grund:#161615;--wm:#00000073;--wk:#fff;--wd:#0000;--wl:#0000;color:#fff}
 .aufbild #kopf{background:linear-gradient(#0009,#0000)}.aufbild #reiche{background:none}
-.aufbild #heim::after{background-image:var(--ld)!important}
+.aufbild:not(.unterseite) #heim::after{background-image:var(--ld)!important}
 .aufbild :is(#wechsel,#rmulde) button[aria-current],.aufbild :is(#wechsel,#rmulde).zieht .nah{color:#161615}
 @media(max-width:900px){.aufbild #kopf{background:none}.aufbild #kopf::before{background:linear-gradient(#0009,#0000);transition:translate var(--ruck)}}
 @media(max-height:480px){.kino .bpf{display:none}.kino .btext{padding-top:60px}.kino .btext b{font-size:34px}}

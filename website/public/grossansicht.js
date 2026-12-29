@@ -9,7 +9,7 @@ function fotoSchrittWeg(dann) { if (history.state?.schau && !schrittWeg) { schri
 addEventListener('popstate', e => {
   const da = e.state?.schau, auf = !$('schau').hidden;
   if (schrittWeg) { const l = schrittWeg; schrittWeg = null; if (auf) fotoSchritt(liste[nr].id); l.forEach(f => f?.()); return; } // inzwischen ist schon das nächste Foto offen
-  if (auf && !da) { if ($('fenster')?.open) { if ($('fenster').dispatchEvent(new Event('cancel', { cancelable: true }))) $('fenster').close(); /* ungespeicherter Text bleibt offen */ fotoSchritt(liste[nr].id); } else zuklappen(); }
+  if (auf && !da) { if ($('fenster')?.open) { if ($('fenster').dispatchEvent(new Event('cancel', { cancelable: true }))) $('fenster').close(); /* ungespeicherter Text bleibt offen */ fotoSchritt(liste[nr].id); } else fluss(() => zuklappen()); }
   else if (!auf && da) fotoAusAdresse();
 });
 // Beim Blättern zieht die Adresse mit, aber erst wenn es ruhig ist: Browser erlauben nur wenige Wechsel in kurzer Zeit

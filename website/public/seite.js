@@ -19,8 +19,8 @@ $('band').addEventListener('scroll', () => { const n = Math.round($('band').scro
 $('zu').onclick = () => zu(); $('aendern').onclick = () => fotoAendern(liste[nr]); $('vor').onclick = () => blaettern(-1); $('nach').onclick = () => blaettern(1);
 addEventListener('keydown', e => {
   if ($('fenster') || hochAn && e.key !== 'Escape') return; if (hochAn) return hochladenZu();
-  if (!$('schau').hidden) { if (e.key === 'Escape') zu(); if (e.key === 'ArrowLeft') { e.preventDefault(); blaettern(-1); } if (e.key === 'ArrowRight') { e.preventDefault(); blaettern(1); } return; }
-  if (seite === 'art' && ['ArrowLeft', 'ArrowRight'].includes(e.key) && !offen && !Mess && !document.querySelector('dialog[open]') && !e.altKey && !e.ctrlKey && !e.metaKey && !e.target.closest?.('input,textarea,select')) { const a = artNeben(e.key === 'ArrowRight' ? 1 : -1); if (a) { e.preventDefault(); artWeiter(a.id); } return; }
+  if (!$('schau').hidden) { if (e.key === 'Escape') fluss(() => zu()); if (e.key === 'ArrowLeft') { e.preventDefault(); blaettern(-1); } if (e.key === 'ArrowRight') { e.preventDefault(); blaettern(1); } return; }
+  if (seite === 'art' && ['ArrowLeft', 'ArrowRight'].includes(e.key) && !offen && !Mess && !document.querySelector('dialog[open]') && !e.altKey && !e.ctrlKey && !e.metaKey && !e.target.closest?.('input,textarea,select')) { const a = artNeben(e.key === 'ArrowRight' ? 1 : -1); if (a) { e.preventDefault(); fluss(() => artWeiter(a.id)); } return; }
   if (e.key === 'Escape') { if (Mess) messenZu(); else if (offen) schliess(); else if (gewaehlt || vogelwahl) { gewaehlt = vogelwahl = null; zuschneiden = false; neuzeichnen(true); } else if (bearbeiten) umschalten(false); }
   if (bearbeiten && !Mess && (e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); zurueck(); }
 });
@@ -30,7 +30,7 @@ function neuzeichnen(ruhig) { const ids = $('schau').hidden ? null : liste.map(f
 function seiteZeichnen(ruhig) {
   if (!document.body.classList.contains('bereit')) return;
   document.documentElement.dataset.thema = S.thema === 'auto' ? (matchMedia('(prefers-color-scheme:light)').matches ? 'hell' : 'dunkel') : S.thema;
-  if (Gast.an) datenSetzen({}); gastRahmen(); if (klasse && !klassenDa().includes(klasse)) klasse = ''; if (seite !== 'arten' && $('reiche').parentNode === $('artenliste')) $('albreihe').before($('reiche')); Reich = seite === 'tafel' ? tafelKlasse() : seite === 'arten' && klasse === 'l' ? '' : klasse; liste = holen(); neues(); buehne(); auftakt(); albenReihe(); reiche(); kinoLage(); leiste(); if (offen) inhalt(); if (seite === 'plakat') return plakat(ruhig); if (seite === 'art') return artSeite(); if (seite === 'arten') return artenListe(); if (seite === 'alben') return albenSeite(); seite === 'tafel' ? tafel(ruhig) : wand(ruhig); dock();
+  if (Gast.an) datenSetzen({}); gastRahmen(); if (klasse && !klassenDa().includes(klasse)) klasse = ''; if (seite !== 'arten' && $('reiche').parentNode === $('artenliste')) $('albreihe').before($('reiche')); Reich = seite === 'tafel' ? tafelKlasse() : seite === 'arten' && klasse === 'l' ? '' : klasse; liste = holen(); neues(); buehne(); auftakt(); albenReihe(); reiche(); kinoLage(); leiste(); if (offen) inhalt(); if (seite === 'plakat') return plakat(ruhig); if (seite === 'art') { artSeite(); return kinoLage(); } if (seite === 'arten') return artenListe(); if (seite === 'alben') { albenSeite(); return kinoLage(); } seite === 'tafel' ? tafel(ruhig) : wand(ruhig); dock();
 }
 function geh(s, merken = true) {
   if (s === 'plakat' && alsGast() || s === 'tafel' && !tafelDa() || s === 'arten' && !artenDa()) s = 'bilder'; if ((['plakat', 'art', 'arten', 'alben'].includes(s) || Gast.an) && s !== seite && bearbeiten) umschalten(false); if (s === 'art' && !merken) Artseite.id = artAusHash(); if (s === 'alben' && !merken) Album.id = albumAusHash(); seite = s; pgewaehlt = null; schliess(false); gewaehlt = vogelwahl = null; zuschneiden = false; const y = s === 'tafel' ? tafelWieder() : 0; document.body.dataset.seite = s; $('bilder').hidden = s !== 'bilder'; $('tafel').hidden = s !== 'tafel'; $('plakat').hidden = s !== 'plakat'; $('artseite').hidden = s !== 'art'; $('artenliste').hidden = s !== 'arten'; $('albseite').hidden = s !== 'alben';
@@ -44,6 +44,6 @@ $('heim').onclick = () => {
 const ausHash = () => artAusHash() ? 'art' : albenAusHash() ? 'alben' : Object.keys(HASH).find(k => '#' + HASH[k] === seitenHash() && (k !== 'plakat' || !alsGast()) && k !== 'alben') || 'bilder';
 // Zeigt die Adresse eine andere Seite, eine andere Art oder ein anderes Album?
 const woanders = s => s !== seite || s === 'art' && artAusHash() !== Artseite.id || s === 'alben' && albumAusHash() !== Album.id;
-addEventListener('hashchange', () => { if (fotoAusHash()) return fotoAusAdresse(); const s = ausHash(); if (woanders(s)) geh(s, false); });
+addEventListener('hashchange', () => { if (fotoAusHash()) return fotoAusAdresse(); const s = ausHash(); if (woanders(s)) fluss(() => geh(s, false)); });
 let letzte = 0; const breite = new ResizeObserver(() => { const w = document.documentElement.clientWidth; if (w !== letzte) { letzte = w; if (!Zug) neuzeichnen(true); Mess?.lege?.(); } }); breite.observe(document.body);
 matchMedia('(prefers-color-scheme:light)').addEventListener('change', () => S.thema === 'auto' && neuzeichnen(true));

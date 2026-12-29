@@ -44,11 +44,11 @@ function albenSeite() {
   if (Album.id && !albumDa(albumVon(Album.id))) { Album.id = ''; Album.von = null; history.replaceState(null, '', '#alben'); } const a = albumVon(Album.id);
   if (!a) {
     const l = albenDa(), g = neu('div', 'albgitter'); if (!l.length && alsGast()) return geh('bilder');
-    g.append(...l.map(x => albumKarte(x, '(max-width:700px) 92vw, 32vw'))); return A.replaceChildren(titel('Alben', I.plus, 'Neues Album', () => albumFenster()), l.length ? g : neu('p', 'albleer', 'Noch keine Alben.'));
+    g.append(...l.map(x => albumKarte(x, '(max-width:960px) 92vw, 48vw'))); return A.replaceChildren(titel('Alben', I.plus, 'Neues Album', () => albumFenster()), l.length ? g : neu('p', 'albleer', 'Noch keine Alben.'));
   }
   const fs = liste, kopf = neu('div', 'albkopf'), W = neu('div', 'albwand'), text = a.text.trim(), t = albumName(a), zeit = albumZeit(fs);
-  if (fs.length) { const f = albumBild(a, fs), b = neu('button', 'albtitelbild'); b.type = 'button'; b.setAttribute('aria-label', 'Titelbild öffnen'); b.append(albumBildchen(f, '100vw')); b.onclick = () => zeigen(f.id); kopf.append(b); }
-  kopf.append(titel(t, I.stift, 'Bearbeiten', () => albumFenster(a.id)), neu('p', 'albwann', [!t.includes(zeit) && zeit, bilderText(fs.length), a.privat && !alsGast() && 'nur für dich'].filter(Boolean).join(', ')), ...(text ? [neu('p', 'albtext', text)] : [])); A.replaceChildren(kopf, W); if (!fs.length) return;
+  const K = neu('div', 'kinobild'), T = neu('div', 'kinotext'); if (fs.length) { const f = albumBild(a, fs), b = neu('button', 'albtitelbild'); b.type = 'button'; b.setAttribute('aria-label', 'Titelbild öffnen'); b.append(albumBildchen(f, kinoBreit(f))); b.onclick = () => zeigen(f.id); K.style.setProperty('--v', f.w / f.h); K.append(b); kopf.append(K); }
+  const oben = [titel(t, I.stift, 'Bearbeiten', () => albumFenster(a.id)), neu('p', 'albwann', [!t.includes(zeit) && zeit, bilderText(fs.length), a.privat && !alsGast() && 'nur für dich'].filter(Boolean).join(', '))]; if (fs.length) { T.append(...oben); K.append(T); } else kopf.append(...oben); kopf.append(...(text ? [neu('p', 'albtext', text)] : [])); A.replaceChildren(kopf, W); if (!fs.length) return;
   // Ganze Bilder in gleich hohen Reihen, der Reise nach geordnet
   const B = W.clientWidth, r = rahmen(B), g = r.mob ? 10 : 20, ut = 30, L = ganz(fs, B, { ...r, g, ut, C: Math.min(r.C, fs.length + (r.mob ? 0 : 1)) }); W.style.height = L.hoehe + 'px';
   W.append(...L.out.map(({ f, x, y, w, h }) => {

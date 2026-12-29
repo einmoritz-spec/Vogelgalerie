@@ -205,7 +205,7 @@ function setzen() { const K = Karte, ort = K.setzt, p = [kla(K.y), klo(K.x)].map
 
 $('kzu').onclick = karteWeg; $('kgenau').onclick = standortFenster; $('kplus').onclick = () => karteZoom(Karte.z + 1, Karte.B / 2, Karte.H / 2, true); $('kminus').onclick = () => karteZoom(Karte.z - 1, Karte.B / 2, Karte.H / 2, true); $('kalle').onclick = () => { if (Karte.offen) ortZu(); setTimeout(() => karteZu(Karte.orte), Karte.offen ? 60 : 0); };
 // Nach grossansicht.js und ordner.js: was die beiden beim Zurückgehen öffnen, steht dann schon im Verlauf
-addEventListener('popstate', () => { if (!document.body.classList.contains('bereit')) return; const s = history.state; if (s?.karte) karteStand(); else if (!s?.schau) karteAus(); });
+addEventListener('popstate', () => { if (!document.body.classList.contains('bereit')) return; const s = history.state; if (s?.karte) karteStand(); else if (!s?.schau && karteAn()) fluss(() => karteAus()); });
 // Wechselt die Seite darunter, etwa zur Seite einer Art, macht die Karte Platz
 new MutationObserver(() => { const s = history.state; if (!s?.karte && !s?.schau) karteAus(); }).observe(document.body, { attributes: true, attributeFilter: ['data-seite'] });
 // Geänderte Angaben, neue Fotos oder ein anderes Design zeigt auch die offene Karte
