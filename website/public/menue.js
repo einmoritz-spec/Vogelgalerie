@@ -3,7 +3,7 @@ let offen = null, aufgeklappt = new Set(), suche = '', nurOffen = false;
 const mobil = () => innerWidth <= 900;
 // Vögel, Insekten, Pflanzen …: erscheint erst, wenn es Bilder aus mehr als einem Bereich gibt
 function reiche() {
-  const R = $('reiche'), da = klassenDa().filter(k => seite === 'bilder' || k !== 'l'); R.hidden = da.length < 2 || seite !== 'tafel' && !gastWahl().reiche || ['plakat', 'art', 'alben'].includes(seite); if (R.hidden) return R.replaceChildren();
+  const R = $('reiche'), da = klassenDa().filter(k => seite === 'bilder' || k !== 'l'); R.hidden = da.length < 2 || seite !== 'tafel' && !gastWahl().reiche || seite === 'plakat' || unterseite(seite); if (R.hidden) return R.replaceChildren();
   // Mulde wie beim Umschalter. Die Knöpfe bleiben stehen, solange die Bereiche gleich sind, sonst könnte der weiche Knopf nicht gleiten
   const keys = seite === 'tafel' ? da : ['', ...da]; let m = R.firstElementChild;
   if (!m || m.dataset.keys !== keys.join()) { m = neu('div'); m.id = 'rmulde'; m.dataset.keys = keys.join(); m.append(neu('i'), ...keys.map(k => { const b = neu('button', '', k ? KLASSEN[k] : 'Alle'); b.dataset.k = k; b.onclick = () => bereichWaehlen(b); return b; })); R.replaceChildren(m); gleiter(m); }

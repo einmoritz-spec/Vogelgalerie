@@ -1,14 +1,18 @@
 /* Artenliste (artenliste.js) */
 #artenliste{padding:0 24px}
-.alkopf{display:grid;grid-template-columns:auto minmax(180px,300px) auto;justify-content:start;align-items:end;gap:14px 36px;padding:14px 0 22px}.alkopf h1{font:clamp(44px,6vw,88px)/1 var(--buch);letter-spacing:-.015em;font-variant-numeric:lining-nums;white-space:nowrap}
+.alkopf{display:flex;align-items:center;gap:4px;min-height:44px;padding:16px 0 20px}.alkopf h1{flex:1;min-width:0}.alkopf .sym{flex:none;border-radius:22px}.alkopf>.sym:last-child,#alnach{margin-right:-10px}
+/* Die Suche nimmt die Zeile des Titels ein, solange sie offen ist */
+.alkopf:not(.sucht)>:is(#alsuche,#alzu),.sucht>:is(h1,#allupe,#alnach){display:none}.sucht #alsuche{flex:1;min-width:0;max-width:520px}.sucht{min-height:calc(var(--titel)*1.04 + 36px)}
+#alsuche::-webkit-search-cancel-button{display:none}
+#alsort{position:fixed;inset:auto;margin:0;border:0;padding:6px;min-width:210px;border-radius:var(--karte);background:var(--feld);color:var(--tinte);box-shadow:0 14px 44px -10px #000a,0 0 0 1px var(--linie);transition:opacity .18s,translate .18s,overlay .18s allow-discrete,display .18s allow-discrete;opacity:0;translate:0 -6px}#alsort:popover-open{opacity:1;translate:0 0}@starting-style{#alsort:popover-open{opacity:0;translate:0 -6px}}
+#alsort button{width:100%;min-height:46px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:20px;border-radius:13px;font-size:var(--text);text-align:left}#alsort [aria-checked=true]{background:var(--hauch)}@media(hover:hover){#alsort button:hover{background:var(--hauch)}}
+#alliste h2:first-child{border-top:0}
 #alsuche{width:100%;height:44px;border:0;border-bottom:1.5px solid var(--tinte);background:none;color:inherit;font:inherit;padding:0 6px;border-radius:0}#alsuche:focus{outline:0;border-bottom-width:2.5px}#alsuche::placeholder{color:var(--leise);opacity:1}
-.alnach .reihe{grid-auto-columns:auto}.alnach .reihe button{padding:0 13px;white-space:nowrap}
 #alliste h2{font:inherit;border-top:1px solid #8883}#alliste h2 button{width:100%;min-height:54px;display:flex;align-items:center;gap:12px}#alliste h2 span{font:25px/1.15 var(--buch)}#alliste h2 small{color:var(--leise);font-size:14px;padding-top:5px}#alliste h2 svg{transition:transform .2s;color:var(--leise)}#alliste h2 [aria-expanded=true] svg{transform:rotate(90deg)}
 .alg{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px 28px;padding:4px 0 28px}
 .alz{display:flex;align-items:center;gap:16px;text-align:left}.albild{flex:none;position:relative;width:96px;height:96px;overflow:hidden;background:var(--platz)}.albild img{position:absolute;max-width:none;pointer-events:none}
 .altext{display:grid;gap:1px}.altext b{font:22px/1.15 var(--buch);overflow-wrap:break-word;hyphens:auto}.altext i{font:italic 16px/1.3 var(--buch);color:var(--leise);overflow-wrap:break-word}.altext span{font-size:14px;color:var(--leise);padding-top:3px;font-variant-numeric:lining-nums}
 @media(hover:hover){.alz:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.16em}}
 .alnix{padding:8vh 0;font:24px/1.4 var(--buch)}
-@media(max-width:1100px){.alkopf{grid-template-columns:auto minmax(0,1fr)}.alnach{grid-column:1/-1;justify-self:start}}
-@media(max-width:900px){#artenliste{padding:0 12px}.alkopf{padding:4px 0 14px;gap:10px 22px}.alkopf h1{font-size:44px}.alkopf{grid-template-columns:minmax(0,1fr)}.alnach{width:100%}.alnach .reihe button{padding:0 6px;font-size:13px}.alg{gap:10px 22px;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));padding-bottom:20px}.alz{gap:13px}.albild{width:76px;height:76px}.altext b{font-size:20px}.altext span{font-size:13px}#alliste h2 span{font-size:23px}}
+@media(max-width:900px){#artenliste{padding:0 12px}.alg{gap:10px 22px;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));padding-bottom:20px}.alz{gap:13px}.albild{width:76px;height:76px}.altext b{font-size:20px}.altext span{font-size:13px}#alliste h2 span{font-size:23px}}
 @media(min-width:700px) and (max-width:900px){#artenliste{padding:0 24px}}
