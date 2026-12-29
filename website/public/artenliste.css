@@ -1,11 +1,17 @@
 /* Artenliste (artenliste.js) */
 #artenliste{padding:0 24px}
-.alkopf{display:flex;align-items:center;gap:4px;min-height:44px;padding:16px 0 20px}.alkopf h1{flex:1;min-width:0}.alkopf .sym{flex:none;border-radius:22px}.alkopf>.sym:last-child,#alnach{margin-right:-10px}
-/* Die Suche nimmt die Zeile des Titels ein, solange sie offen ist */
-.alkopf:not(.sucht)>:is(#alsuche,#alzu),.sucht>:is(h1,#allupe,#alnach){display:none}.sucht #alsuche{flex:1;min-width:0;max-width:520px}.sucht{min-height:calc(var(--titel)*1.04 + 36px)}
+.alkopf{position:relative;display:flex;align-items:center;min-height:calc(var(--titel)*1.04 + 36px);padding:16px 0 20px}.alkopf h1{flex:1;min-width:0;padding-right:92px;transition:opacity .25s ease-out .1s,translate .38s cubic-bezier(.32,.72,0,1)}
+/* Das Suchfeld ist die Lupe: ein runder Knopf, der nach links zur Mulde wächst, die Lupe wandert an seinem linken Rand mit. An die Stelle von Sortieren dreht sich das Kreuz */
+#alfeld{position:absolute;right:38px;top:16px;bottom:20px;margin-block:auto;height:44px;width:44px;overflow:hidden;border-radius:var(--rund);transition:width .38s cubic-bezier(.32,.72,0,1),background .3s,box-shadow .3s,outline-color .3s;outline:1.5px solid #0000}
+.sucht #alfeld{width:min(100% - 38px,420px);background:var(--wm);box-shadow:var(--mulde)}#alfeld:focus-within:has(#alsuche:focus){outline-color:var(--leise)}
+#allupe{position:absolute;left:0;top:0;width:44px;padding:0;border-radius:22px;transition:color .3s}.sucht #allupe{color:var(--leise);background:none;pointer-events:none}
+:is(#alnach,#alzu){position:absolute;right:-10px;top:16px;bottom:20px;margin-block:auto;border-radius:22px;transition:opacity .2s,rotate .38s cubic-bezier(.32,.72,0,1),scale .38s cubic-bezier(.32,.72,0,1),visibility 0s}
+.alkopf:not(.sucht) #alzu{opacity:0;visibility:hidden;rotate:-90deg;scale:.6;transition-delay:0s,0s,0s,.3s}.sucht #alnach{opacity:0;visibility:hidden;scale:.6;transition-delay:0s,0s,0s,.3s}
 #alsuche::-webkit-search-cancel-button{display:none}
 #alliste h2:first-child{border-top:0}
-#alsuche{width:100%;height:44px;border:0;border-bottom:1.5px solid var(--tinte);background:none;color:inherit;font:inherit;padding:0 6px;border-radius:0}#alsuche:focus{outline:0;border-bottom-width:2.5px}#alsuche::placeholder{color:var(--leise);opacity:1}
+#alsuche{position:absolute;inset:0;width:100%;height:44px;border:0;background:none;color:inherit;font:inherit;padding:0 18px 0 44px;border-radius:0;-webkit-appearance:none;appearance:none;transition:opacity .25s .1s,visibility 0s}#alsuche:focus{outline:0}#alsuche::placeholder{color:var(--leise);opacity:1}.alkopf:not(.sucht) #alsuche{opacity:0;visibility:hidden;transition:opacity .15s,visibility 0s .2s}
+@media(max-width:700px){.sucht #alfeld{width:calc(100% - 38px)}.sucht h1{opacity:0;translate:-14px;transition-duration:.12s,.38s;transition-delay:0s}}
+@media(prefers-reduced-motion:reduce){.alkopf *{transition:none!important}}
 #alliste h2{font:inherit;border-top:1px solid #8883}#alliste h2 button{width:100%;min-height:54px;display:flex;align-items:center;gap:12px}#alliste h2 span{font:25px/1.15 var(--buch)}#alliste h2 small{color:var(--leise);font-size:14px;padding-top:5px}#alliste h2 svg{transition:transform .2s;color:var(--leise)}#alliste h2 [aria-expanded=true] svg{transform:rotate(90deg)}
 .alg{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px 28px;padding:4px 0 28px}
 .alz{display:flex;align-items:center;gap:16px;text-align:left}.albild{flex:none;position:relative;width:96px;height:96px;overflow:hidden;background:var(--platz)}.albild img{position:absolute;max-width:none;pointer-events:none}

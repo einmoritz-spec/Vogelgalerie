@@ -26,7 +26,11 @@ function artenMalen() {
   }) : [neu('p', 'alnix', q ? 'Nichts gefunden.' : 'Dazu gibt es noch keine Bilder.')]));
 }
 const ARTNACH = { name: 'Name', zeit: 'Erste Aufnahme', anzahl: 'Anzahl der Fotos' };
-function artenSucheAuf(auf) { Artenliste.auf = auf; if (!auf) Artenliste.such = ''; artenListe(); (auf ? $('alsuche') : $('allupe')).focus({ preventScroll: true }); }
+// Das Feld wächst aus der Lupe heraus (nur Klasse und CSS). Die Liste wird dabei nicht neu gemalt, sonst ruckelt es; nach dem Schließen erst, wenn das Feld zu ist
+function artenSucheAuf(auf) {
+  const s = $('alsuche'), k = $('artenliste').firstChild; Artenliste.auf = auf; clearTimeout(Artenliste.spaeter); k.classList.toggle('sucht', auf); if (auf) return s.focus({ preventScroll: true }); $('allupe').focus({ preventScroll: true, focusVisible: false }); if (!Artenliste.such) return;
+  Artenliste.such = ''; const malen = () => { s.value = ''; artenMalen(); if (sanftJa()) $('alliste').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' }); }; sanftJa() ? Artenliste.spaeter = setTimeout(malen, 300) : malen();
+}
 // Kleines Feld unter dem Knopf. Als popover schließt es von selbst, auch mit „Zurück“ bei Android
 function artenSortieren(knopf) {
   const F = $('alsort'), r = knopf.getBoundingClientRect(); F.replaceChildren(...Object.entries(ARTNACH).map(([k, n]) => {
@@ -40,7 +44,8 @@ function artenListe() {
     s.id = 'alsuche'; s.type = 'search'; s.placeholder = 'Art oder Gruppe suchen'; s.setAttribute('aria-label', s.placeholder); s.oninput = () => { Artenliste.such = s.value; artenMalen(); }; s.onkeydown = e => { if (e.key === 'Escape') { e.stopPropagation(); artenSucheAuf(false); } };
     L.id = 'alliste'; F.id = 'alsort'; F.className = 'blase'; F.popover = 'auto'; F.setAttribute('role', 'menu'); addEventListener('scroll', () => F.matches(':popover-open') && F.hidePopover(), { passive: true });
     const o = knopf('alnach', 'ordnen', 'Sortieren', artenSortieren); o.popoverTargetElement = F; // öffnet und schließt es
-    k.append(neu('h1'), s, knopf('allupe', 'lupe', 'Suchen', () => artenSucheAuf(true)), o, knopf('alzu', 'zu', 'Suche schließen', () => artenSucheAuf(false))); A.append(k, L, F);
+    const f = neu('div'); f.id = 'alfeld'; f.append(knopf('allupe', 'lupe', 'Suchen', () => artenSucheAuf(true)), s);
+    k.append(neu('h1'), f, o, knopf('alzu', 'zu', 'Suche schließen', () => artenSucheAuf(false))); A.append(k, L, F);
   }
   const s = $('alsuche'); if (s.value !== Artenliste.such) s.value = Artenliste.such; A.firstChild.classList.toggle('sucht', !!(Artenliste.auf || Artenliste.such)); artenMalen();
 }

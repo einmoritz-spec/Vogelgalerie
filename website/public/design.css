@@ -61,7 +61,7 @@ body{font-size:var(--text)}
 
 /* Schalter, Suchfelder, Knöpfe */
 .reihe{background:var(--wm);border-radius:var(--rund);padding:3px;box-shadow:var(--mulde)}.reihe button{border-radius:19px;font-size:var(--klein)}.reihe .an{background:var(--wk);box-shadow:var(--weich)}:is(.reihe.bilder,.logos,.aufarten){border-radius:var(--karte)}:is(.reihe.bilder,.logos,.aufarten) button{border-radius:15px}
-:is(#suchfeld,#alsuche,#bsuche,#gsuche,#asuche,#katsuche,.lwerk input,.albwerk input,.awahl .suche input){height:44px;border:0!important;border-radius:var(--rund);padding:0 18px;background:var(--wm);box-shadow:var(--mulde)}:is(#suchfeld,#alsuche,#bsuche,#gsuche,#asuche,#katsuche,.lwerk input,.albwerk input,.awahl .suche input):focus{outline:1.5px solid var(--leise);outline-offset:0}
+:is(#suchfeld,#bsuche,#gsuche,#asuche,#katsuche,.lwerk input,.albwerk input,.awahl .suche input){height:44px;border:0!important;border-radius:var(--rund);padding:0 18px;background:var(--wm);box-shadow:var(--mulde)}:is(#suchfeld,#bsuche,#gsuche,#asuche,#katsuche,.lwerk input,.albwerk input,.awahl .suche input):focus{outline:1.5px solid var(--leise);outline-offset:0}
 :is(#fenster,#loesch,#albfenster,#mess,#hoch){--wm:#171716;--wk:#262624}[data-thema=schwarz] :is(#fenster,#loesch,#albfenster,#mess,#hoch){--wm:#0a0a0a;--wk:#1c1c1b}[data-thema=hell] :is(#fenster,#loesch,#albfenster,#mess,#hoch){--wm:#efedea;--wk:#fff;--wd:#2a241c33;--wl:#fff}
 .tk,.sym,.knopf,.wfuss .ja,#fertig button,#gastmehr{border-radius:var(--rund)}.gr,.op,.kzeile,.pfeil,.mzurueck,.lz,.groessen button{border-radius:10px}.tun .tk,.nurbild{border-radius:14px}
 :is(.fe,.artfeld) input,.fe select,.fe textarea{border-radius:14px}.artliste,#melde,#lauf{border-radius:var(--karte)}
