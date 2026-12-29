@@ -4,8 +4,6 @@
 /* Die Suche nimmt die Zeile des Titels ein, solange sie offen ist */
 .alkopf:not(.sucht)>:is(#alsuche,#alzu),.sucht>:is(h1,#allupe,#alnach){display:none}.sucht #alsuche{flex:1;min-width:0;max-width:520px}.sucht{min-height:calc(var(--titel)*1.04 + 36px)}
 #alsuche::-webkit-search-cancel-button{display:none}
-#alsort{position:fixed;inset:auto;margin:0;border:0;padding:6px;min-width:210px;border-radius:var(--karte);background:var(--feld);color:var(--tinte);box-shadow:0 14px 44px -10px #000a,0 0 0 1px var(--linie);transition:opacity .18s,translate .18s,overlay .18s allow-discrete,display .18s allow-discrete;opacity:0;translate:0 -6px}#alsort:popover-open{opacity:1;translate:0 0}@starting-style{#alsort:popover-open{opacity:0;translate:0 -6px}}
-#alsort button{width:100%;min-height:46px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:20px;border-radius:13px;font-size:var(--text);text-align:left}#alsort [aria-checked=true]{background:var(--hauch)}@media(hover:hover){#alsort button:hover{background:var(--hauch)}}
 #alliste h2:first-child{border-top:0}
 #alsuche{width:100%;height:44px;border:0;border-bottom:1.5px solid var(--tinte);background:none;color:inherit;font:inherit;padding:0 6px;border-radius:0}#alsuche:focus{outline:0;border-bottom-width:2.5px}#alsuche::placeholder{color:var(--leise);opacity:1}
 #alliste h2{font:inherit;border-top:1px solid #8883}#alliste h2 button{width:100%;min-height:54px;display:flex;align-items:center;gap:12px}#alliste h2 span{font:25px/1.15 var(--buch)}#alliste h2 small{color:var(--leise);font-size:14px;padding-top:5px}#alliste h2 svg{transition:transform .2s;color:var(--leise)}#alliste h2 [aria-expanded=true] svg{transform:rotate(90deg)}

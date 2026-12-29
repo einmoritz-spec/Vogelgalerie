@@ -75,7 +75,7 @@ function bestelle(blatt, a) {
   // Unter Nadeln und, in Ruhe, unter Knöpfen stehen keine Namen
   if (a.namen) {
     const W = KWELT(a.z); kaesten = K.gruppen.flatMap(g => { const x = (g.o.x - a.x) * W + a.B / 2, y = (g.o.y - a.y) * W + a.H / 2; return x < -70 || y < -30 || x > a.B + 70 || y > a.H + 70 ? [] : [[x - 29, y - 62, x + 29, y], [x - g.w, y, x + g.w, y + 22]]; });
-    if (a.scharf) { const x = (a.B - K.B) / 2, y = (a.H - K.H) / 2; for (const n of ['kquelle', 'klos', 'kgenau', 'kzoom']) { const e = $(n); if (e.offsetWidth) kaesten.push([x + e.offsetLeft, y + e.offsetTop, x + e.offsetLeft + e.offsetWidth, y + e.offsetTop + e.offsetHeight]); } }
+    if (a.scharf) { const x = (a.B - K.B) / 2, y = (a.H - K.H) / 2; for (const n of ['kquelle', 'kzu', 'kmehrk', 'kzoom']) { const e = $(n); if (e.offsetWidth) kaesten.push([x + e.offsetLeft, y + e.offsetTop, x + e.offsetLeft + e.offsetWidth, y + e.offsetTop + e.offsetHeight]); } }
   }
   const nr = K.nr = (K.nr || 0) + 1; K.wartet = { ...a, blatt, nr, v: K.v, t: performance.now(), farben: K.farben }; maler().then(m => m({ ...a, blatt, nr, F: K.farben, kaesten, viel: a.B * a.H / (K.B * K.H) }));
 }
@@ -114,15 +114,15 @@ async function pinBilder() {
 const karteZahl = n => n === 1 ? '1 Bild' : n + ' Bilder';
 
 // ---------- Bewegen ----------
-const karteRand = () => { const F = $('ktafel'), an = !F.hidden; return { r: (an && !mobil() ? F.offsetWidth : 0) + (an && mobil() ? 0 : 50), u: an && mobil() ? F.offsetHeight : 0 }; };
+const karteRand = () => { const F = $('ktafel'), an = !F.hidden; return { r: (an && !mobil() ? F.offsetWidth : 0) + (an && mobil() ? 0 : 50), u: an && mobil() ? F.offsetHeight : 0, o: $('kzu').parentNode.offsetHeight }; };
 function karteFlug(x, y, z, sofort) {
   Karte.rad = null; const K = Karte, von = { x: K.x, y: K.y, z: K.z }, t0 = performance.now(); cancelAnimationFrame(K.flug); z = klemm(z, 2, karteMax()); if (sofort || matchMedia('(prefers-reduced-motion:reduce)').matches) { Object.assign(K, { x, y, z }); return karteMalen(); }
   K.ziel = { x, y, z, bis: t0 + 420 }; const lauf = t => { const p = klemm((t - t0) / 420, 0, 1), e = 1 - (1 - p) ** 3; K.z = von.z + (z - von.z) * e; const a = KWELT(von.z), b = KWELT(z), q = Math.abs(z - von.z) < .01 ? e : (1 / KWELT(K.z) - 1 / a) / (1 / b - 1 / a); K.x = von.x + (x - von.x) * q; K.y = von.y + (y - von.y) * q; karteSofort(); if (p < 1) K.flug = requestAnimationFrame(lauf); }; K.flug = requestAnimationFrame(lauf);
 }
 // Alle diese Orte ins Bild, neben oder über dem offenen Feld
 function karteZu(l, sofort, zmax = 8) {
-  if (!l.length) return karteFlug(kx(10.4), ky(51.2), 5.6, sofort); const C = $('kmitte'), X = l.map(o => o.x), Y = l.map(o => o.y), a = Math.min(...X), b = Math.max(...X), c = Math.min(...Y), d = Math.max(...Y), { r, u } = karteRand(), B = C.clientWidth - r, H = C.clientHeight - u;
-  const z = Math.min(zmax, Math.log2(Math.max(60, B - 130) / 256 / Math.max(b - a, 1e-9)), Math.log2(Math.max(60, H - 170) / 256 / Math.max(d - c, 1e-9))), s = KWELT(klemm(z, 2, karteMax())); karteFlug((a + b) / 2 + r / 2 / s, (c + d) / 2 + (u / 2 - 26) / s, z, sofort);
+  if (!l.length) return karteFlug(kx(10.4), ky(51.2), 5.6, sofort); const C = $('kmitte'), X = l.map(o => o.x), Y = l.map(o => o.y), a = Math.min(...X), b = Math.max(...X), c = Math.min(...Y), d = Math.max(...Y), { r, u, o } = karteRand(), B = C.clientWidth - r, H = C.clientHeight - u - o;
+  const z = Math.min(zmax, Math.log2(Math.max(60, B - 130) / 256 / Math.max(b - a, 1e-9)), Math.log2(Math.max(60, H - 170) / 256 / Math.max(d - c, 1e-9))), s = KWELT(klemm(z, 2, karteMax())); karteFlug((a + b) / 2 + r / 2 / s, (c + d) / 2 + ((u - o) / 2 - 26) / s, z, sofort);
 }
 function karteZoom(z, px, py, weich) { const K = Karte; cancelAnimationFrame(K.flug); K.rad = null; z = klemm(z, 2, karteMax()); const s = KWELT(K.z), t = KWELT(z), dx = px - K.B / 2, dy = py - K.H / 2, x = K.x + dx / s - dx / t, y = K.y + dy / s - dy / t; if (weich) return karteFlug(x, y, z); Object.assign(K, { x, y, z }); karteMalen(); }
 // Mausrad: nicht springen, sondern der gewünschten Stufe zügig nachlaufen, der Punkt unter dem Zeiger bleibt stehen
@@ -153,7 +153,7 @@ function karteRad(dz, px, py) {
   new ResizeObserver(() => { if (!karteAn()) return; karteMass(); Karte.pbasis = null; Karte.v++; karteMalen(); }).observe(M);
   addEventListener('keydown', e => {
     if (!karteAn() || !$('schau').hidden || $('fenster') || $('zwist') || e.ctrlKey || e.metaKey || e.altKey) return; const w = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key], K = Karte;
-    if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); K.setzt ? setzenEnde() : K.offen ? ortZu() : karteWeg(); } else if (w && !e.target.closest('#ktafel')) { e.preventDefault(); e.stopImmediatePropagation(); karteFlug(K.x + w[0] * 120 / KWELT(K.z), K.y + w[1] * 120 / KWELT(K.z), K.z); } else if ('+-'.includes(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); karteZoom(K.z + (e.key === '+' ? 1 : -1), K.B / 2, K.H / 2, true); }
+    if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); if ($('kmehr').matches(':popover-open')) return $('kmehr').hidePopover(); K.setzt ? setzenEnde() : K.offen ? ortZu() : karteWeg(); } else if (w && !e.target.closest('#ktafel')) { e.preventDefault(); e.stopImmediatePropagation(); karteFlug(K.x + w[0] * 120 / KWELT(K.z), K.y + w[1] * 120 / KWELT(K.z), K.z); } else if ('+-'.includes(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); karteZoom(K.z + (e.key === '+' ? 1 : -1), K.B / 2, K.H / 2, true); }
   }, true);
 }
 // Mehrere Orte unter einer Nadel: erst näher heran, wenn sie sich dann trennen
@@ -165,7 +165,7 @@ function pinTipp(g) {
 // ---------- Öffnen, Schließen, Verlauf ----------
 // Karte und offener Ort sind je ein Schritt im Verlauf: { karte: [Orte] }, leer = nur die Karte. direkt = über die Adresse gekommen, davor liegt nichts
 function karteAuf(direkt) {
-  schliess(false); if (bearbeiten) umschalten(false); Karte.da = false; const s = history.state; if (!direkt) history.pushState({ karte: [] }, '', '#karte'); else if (!s?.karte) history.replaceState({ karte: [], direkt: 1 }, '', '#karte'); karteStand(); $('kzu').focus({ preventScroll: true });
+  schliess(false); if (bearbeiten) umschalten(false); Karte.da = false; const s = history.state; if (!direkt) history.pushState({ karte: [] }, '', '#karte'); else if (!s?.karte) history.replaceState({ karte: [], direkt: 1 }, '', '#karte'); karteStand(); $('kzu').focus({ preventScroll: true, focusVisible: false });
 }
 function karteWeg() { const s = history.state; if (!s?.karte) return karteAus(); if (s.direkt) { history.replaceState(null, '', '#' + seitenName(seite)); return karteAus(); } history.go(s.karte.length ? -2 : -1); }
 function karteAus() { if (!karteAn()) return; cancelAnimationFrame(Karte.flug); Karte.setzt = ''; Karte.offen = Karte.nur = null; $('karte').hidden = true; leiste(); }
@@ -178,13 +178,13 @@ async function karteStand() {
   if (auf) K.pz = K.vor = null; karteFelder(); if (auf && !K.da) { K.da = true; K.offen ? karteZeigen(true) : karteZu(K.orte, true); } else if (K.offen) karteZeigen(auf); karteMalen();
 }
 // Den offenen Ort sichtbar halten, ohne unnötig zu springen
-function karteZeigen(sofort) { const l = Karte.nur ? Karte.punkte.filter(o => o.fs.some(f => Karte.nur.has(f.id))) : Karte.orte.filter(o => Karte.offen.includes(o.ort)); if (l.length) { const { r, u } = karteRand(), K = Karte, frei = l.every(o => { const [x, y] = kBild(o.x, o.y); return x > 40 && y > 80 && x < K.B - r - 40 && y < K.H - u - 40; }); if (!frei || sofort || K.z < 6) karteZu(l, sofort, Math.max(K.z, 7)); } }
+function karteZeigen(sofort) { const l = Karte.nur ? Karte.punkte.filter(o => o.fs.some(f => Karte.nur.has(f.id))) : Karte.orte.filter(o => Karte.offen.includes(o.ort)); if (l.length) { const { r, u, o: oben } = karteRand(), K = Karte, frei = l.every(o => { const [x, y] = kBild(o.x, o.y); return x > 40 && y > 70 + oben && x < K.B - r - 40 && y < K.H - u - 40; }); if (!frei || sofort || K.z < 6) karteZu(l, sofort, Math.max(K.z, 7)); } }
 async function karteNeu() { if (!karteAn() || !Karte.daten) return; Karte.farben = null; await karteOrte(); Karte.pz = null; if (!karteAn()) return; if (Karte.offen && !Karte.setzt && !Karte.offen.some(n => [...Karte.orte, ...Karte.fehlt].some(o => o.ort === n))) return ortZu(); karteFelder(); karteMalen(); }
 
 // ---------- Felder ----------
 function karteFelder() {
-  Karte.v++; pinsMarkieren(); const K = Karte, T = $('ktafel'), alt = T.scrollTop, L = $('klos'), S_ = $('ksetz'), mein = !alsGast(), n = K.fehlt.length; L.hidden = !mein || !n || !!K.setzt; L.textContent = n === 1 ? '1 Ort fehlt' : n + ' Orte fehlen'; L.onclick = () => ortAuf(K.fehlt.map(o => o.ort));
-  $('kgenau').hidden = !mein || !!K.setzt || !standorteFehlen().length; $('kgenau').classList.toggle('hoch', !L.hidden);
+  Karte.v++; pinsMarkieren(); const K = Karte, T = $('ktafel'), alt = T.scrollTop, L = $('klos'), S_ = $('ksetz'), mein = !alsGast(), n = K.fehlt.length; L.hidden = !mein || !n || !!K.setzt; L.textContent = n === 1 ? '1 Ort fehlt' : n + ' Orte fehlen'; L.onclick = () => { $('kmehr').hidePopover(); ortAuf(K.fehlt.map(o => o.ort)); };
+  $('kgenau').hidden = !mein || !!K.setzt || !standorteFehlen().length; $('kmehrk').hidden = L.hidden && $('kgenau').hidden; // selten gebraucht, deshalb hinter einem Knopf
   $('kleer').hidden = !!K.orte.length || !!K.setzt; S_.hidden = !K.setzt; if (K.setzt) { const kn = (t, tu, art = '') => { const b = neu('button', 'tk ' + art, t); b.type = 'button'; b.onclick = tu; return b; }; S_.replaceChildren(neu('b', '', K.setzt), kn('Abbrechen', setzenEnde), kn('Hier setzen', setzen, 'ja')); } $('knadel').hidden = !K.setzt;
   const l = K.offen && !K.setzt ? K.offen.map(o => [...K.orte, ...K.fehlt].find(x => x.ort === o)).filter(Boolean).map(o => K.nur ? { ...o, fs: o.fs.filter(f => K.nur.has(f.id)) } : o).filter(o => o.fs.length) : []; T.hidden = !l.length; $('karte').classList.toggle('mitort', !!l.length); if (!l.length) return T.replaceChildren();
   const x = neu('button', 'sym ko-weg'); x.type = 'button'; x.innerHTML = I.zu; x.setAttribute('aria-label', 'Ort schließen'); x.onclick = ortZu;
@@ -203,7 +203,7 @@ function setzenAuf(o) { const K = Karte; K.setzt = o.ort; karteFelder(); if (o.p
 function setzenEnde() { Karte.setzt = ''; karteFelder(); karteMalen(); }
 function setzen() { const K = Karte, ort = K.setzt, p = [kla(K.y), klo(K.x)].map(v => Math.round(v * 1e5) / 1e5); cancelAnimationFrame(K.flug); K.setzt = ''; history.replaceState({ ...history.state, karte: [ort], nur: undefined }, ''); K.nur = null; K.offen = [ort]; aendern(s => { s.orte[ort] = p; }, { schritt: false, ruhig: true }); }
 
-$('kzu').onclick = karteWeg; $('kgenau').onclick = standortFenster; $('kplus').onclick = () => karteZoom(Karte.z + 1, Karte.B / 2, Karte.H / 2, true); $('kminus').onclick = () => karteZoom(Karte.z - 1, Karte.B / 2, Karte.H / 2, true); $('kalle').onclick = () => { if (Karte.offen) ortZu(); setTimeout(() => karteZu(Karte.orte), Karte.offen ? 60 : 0); };
+$('kzu').onclick = karteWeg; $('kgenau').onclick = () => { $('kmehr').hidePopover(); standortFenster(); }; $('kplus').onclick = () => karteZoom(Karte.z + 1, Karte.B / 2, Karte.H / 2, true); $('kminus').onclick = () => karteZoom(Karte.z - 1, Karte.B / 2, Karte.H / 2, true); $('kalle').onclick = () => { if (Karte.offen) ortZu(); setTimeout(() => karteZu(Karte.orte), Karte.offen ? 60 : 0); };
 // Nach grossansicht.js und ordner.js: was die beiden beim Zurückgehen öffnen, steht dann schon im Verlauf
 addEventListener('popstate', () => { if (!document.body.classList.contains('bereit')) return; const s = history.state; if (s?.karte) karteStand(); else if (!s?.schau && karteAn()) fluss(() => karteAus()); });
 // Wechselt die Seite darunter, etwa zur Seite einer Art, macht die Karte Platz

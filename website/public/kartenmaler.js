@@ -89,7 +89,7 @@ const kartenMaler = melde => {
     if (K.gezeigt) return detailNamen(c, F, K, rein, wort);
     if (K.z < 6.4) { c.textAlign = 'center'; c.font = `italic ${K.z < 4 ? 14 : 17}px "Old Standard",serif`; for (const [n, la, lo, ab] of daten.staaten) { if (ab > K.z + .4) continue; const [x, y] = kBild(kx(lo), ky(la)), w = c.measureText(n).width; if (x > -99 && x < K.B + 99 && rein(x - w / 2, y - 10, w, 20)) wort(n, x, y, F.staat); } }
     if (K.z < 4.3) return; c.textAlign = 'left'; const ab = 1000 * 2.3 ** (4.2 - K.z); let n = 0;
-    for (const [name, la, lo, b] of daten.orte) { if (b < ab || n > 70 * K.viel) break; const [x, y] = kBild(kx(lo), ky(la)); if (x < 0 || y < 0 || x > K.B || y > K.H) continue; c.font = `${b > 500 ? 500 : 400} ${b > 500 ? 13.5 : 12}px Mona,sans-serif`; const w = c.measureText(name).width; if (!rein(x - 4, y - 8, w + 13, 16)) continue; n++; c.beginPath(); c.arc(x, y, b > 500 ? 2.6 : 2, 0, 7); c.fillStyle = F.schrift; c.fill(); wort(name, x + 7, y + .5, F.schrift); }
+    for (const [name, la, lo, b] of daten.orte) { if (b < ab || n > 70 * K.viel) break; const [x, y] = kBild(kx(lo), ky(la)); if (x < 0 || y < 0 || x > K.B || y > K.H) continue; c.font = `${b > 500 ? 500 : 400} ${b > 500 ? 13.5 : 12}px Mona,sans-serif`; const w = c.measureText(name).width; if (!rein(x - 4, y - 8, w + 13, 16)) continue; n++; { const k = voll.at(-1); k[0] -= 26; k[1] -= 16; k[2] += 26; k[3] += 16; } /* Luft um die Städte, damit die eigenen Orte auffallen */ c.beginPath(); c.arc(x, y, b > 500 ? 2.6 : 2, 0, 7); c.fillStyle = F.schrift; c.fill(); wort(name, x + 7, y + .5, F.schrift); }
   }
 
   // ---------- Auftrag ----------

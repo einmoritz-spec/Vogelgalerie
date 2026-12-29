@@ -29,7 +29,7 @@ with sync_playwright() as p:
     try:
         # Adresse, Blättern, Neuladen, Schließen
         i0,i1,n,k=m.evaluate('[liste[0].id,liste[1].id,mitBuehne(liste).length,FOTO.link_0.k]')
-        m.click('#wand .k .bild >> nth=0');i0=m.evaluate('liste[nr].id');ok('Öffnen setzt die Adresse',bis(m,offen(i0)))
+        m.click('#wand .k .bild >> nth=0');m.wait_for_timeout(600);i0=m.evaluate('liste[nr].id');ok('Öffnen setzt die Adresse',bis(m,offen(i0)))
         m.evaluate("zu()");bis(m,zu);m.evaluate('zeigen(mitBuehne(liste)[0].id)');m.keyboard.press('ArrowRight');i1=m.evaluate('liste[1].id');ok('Blättern zieht die Adresse mit',bis(m,offen(i1)));ok('Zähler am PC',m.inner_text('#handyzahl')==f'2 / {n}' and m.locator('#handyzahl').is_visible())
         m.reload();ok('Neu geladen: dasselbe Foto offen',bis(m,offen(i1)) and m.evaluate('liste.length')==n);m.click('#zu');ok('Schließen führt zu den Bildern',bis(m,zu+"&&seite==='bilder'"))
         m.go_forward();ok('Vorwärts öffnet es wieder',bis(m,offen(i1)));m.go_back();ok('Zurück schließt',bis(m,zu))

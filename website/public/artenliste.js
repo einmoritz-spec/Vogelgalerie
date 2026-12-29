@@ -38,7 +38,7 @@ function artenListe() {
   const A = $('artenliste'); if (!A.firstChild) {
     const k = neu('div', 'alkopf'), s = neu('input'), L = neu('div'), F = neu('div'), knopf = (id, bild, name, tu) => { const b = neu('button', 'sym'); b.type = 'button'; b.id = id; b.innerHTML = I[bild]; b.setAttribute('aria-label', name); b.onclick = () => tu(b); return b; };
     s.id = 'alsuche'; s.type = 'search'; s.placeholder = 'Art oder Gruppe suchen'; s.setAttribute('aria-label', s.placeholder); s.oninput = () => { Artenliste.such = s.value; artenMalen(); }; s.onkeydown = e => { if (e.key === 'Escape') { e.stopPropagation(); artenSucheAuf(false); } };
-    L.id = 'alliste'; F.id = 'alsort'; F.popover = 'auto'; F.setAttribute('role', 'menu'); addEventListener('scroll', () => F.matches(':popover-open') && F.hidePopover(), { passive: true });
+    L.id = 'alliste'; F.id = 'alsort'; F.className = 'blase'; F.popover = 'auto'; F.setAttribute('role', 'menu'); addEventListener('scroll', () => F.matches(':popover-open') && F.hidePopover(), { passive: true });
     const o = knopf('alnach', 'ordnen', 'Sortieren', artenSortieren); o.popoverTargetElement = F; // öffnet und schließt es
     k.append(neu('h1'), s, knopf('allupe', 'lupe', 'Suchen', () => artenSucheAuf(true)), o, knopf('alzu', 'zu', 'Suche schließen', () => artenSucheAuf(false))); A.append(k, L, F);
   }
